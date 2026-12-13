@@ -15,7 +15,7 @@ describe("segments", () => {
   });
 
   it("retire les marques d'emphase et découpe aux bornes des empans", () => {
-    // empans de numrev : DESC couvre « *en gros* », astérisques compris
+    // empans de soduco : DESC couvre « *en gros* », astérisques compris
     const text = "Gabillot aîné, *en gros*, rue du Faubourg-Saint-Honoré, 3.";
     expect(
       segments(text, [span("SUBJ", 0, 13), span("DESC", 15, 24), span("ADDR", 26, 58)]),

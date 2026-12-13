@@ -1,6 +1,6 @@
 // Export de la sélection en CSV (docs/DESIGN.md, « Export ») : une ligne par nœud, dans l'ordre
 // de lecture ; une colonne par niveau de rubrique du chemin, une par
-// libellé d'empan. Textes tels que numrev les donne. Fonction pure.
+// libellé d'empan. Textes tels que soduco les donne. Fonction pure.
 
 import type { SpanLabel, SubgraphNode } from "../query/types.ts";
 import { ancestors, type LoadedVolume } from "../query/volume.ts";

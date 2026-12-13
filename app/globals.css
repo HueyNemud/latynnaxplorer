@@ -82,7 +82,7 @@ summary::-webkit-details-marker {
 
 /* ── Texte imprimé (components/PrintedText.tsx) ── */
 
-/* retours à la ligne de numrev gardés (groupes à accolade) */
+/* retours à la ligne de soduco gardés (groupes à accolade) */
 .printed {
   white-space: pre-line;
 }

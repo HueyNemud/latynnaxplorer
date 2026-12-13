@@ -31,7 +31,7 @@ export class QueryError extends Error {
   override name = "QueryError";
 }
 
-// Forme 8-4-4-4-12 seulement : les uuid de numrev ne sont pas tous d'une version RFC 4122.
+// Forme 8-4-4-4-12 seulement : les uuid de soduco ne sont pas tous d'une version RFC 4122.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Lit la requête dans les paramètres d'une URL ; les paramètres inconnus sont ignorés. */

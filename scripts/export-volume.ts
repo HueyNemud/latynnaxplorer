@@ -14,7 +14,7 @@ if (!dir) throw new Error("usage : node scripts/export-volume.ts data/<volume> [
 
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"));
 
-/** Le seul fichier du dossier du volume qui finit par `suffix` (livrable numrev). */
+/** Le seul fichier du dossier du volume qui finit par `suffix` (livrable soduco). */
 const exportFile = (suffix: string): string => {
   const names = readdirSync(dir).filter((name) => name.endsWith(suffix));
   if (names.length !== 1 || !names[0])

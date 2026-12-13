@@ -27,7 +27,7 @@
     "identifier": {
       "type": "string",
       "minLength": 1,
-      "description": "Nom du volume numrev, ex. 1807_AD75-PER292."
+      "description": "Nom du volume soduco, ex. 1807_AD75-PER292."
     },
     "title": {
       "$ref": "#/$defs/text"

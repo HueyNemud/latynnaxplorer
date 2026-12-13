@@ -89,11 +89,11 @@ d'ici.
 
 ## Liens temporels
 
-- Arcs entre entrées de volumes successifs, tirés de la jointure numrev
+- Arcs entre entrées de volumes successifs, tirés de la jointure soduco
   `<A>__<B>.<méthode>.join.csv` (colonnes `methode`, `certitude`,
   `niveau_incertitude`, `score`), dans un fichier par paire de volumes ;
   seules les paires appariées ?
-- numrev apparie aussi les rubriques entre volumes (cas 1-N) : arcs
+- soduco apparie aussi les rubriques entre volumes (cas 1-N) : arcs
   temporels entre rubriques, à part.
 - « Voisins temporels » et « composante » (lignée) par parcours de ces arcs
   jusqu'au point fixe (`docs/MODELE_DONNEES.md`, « Plus tard »).
@@ -104,7 +104,7 @@ d'ici.
 - L'adresse de la requête dans le fichier ou son nom, pour citer la
   sélection.
 - D'autres formats que CSV (JSON, Parquet).
-- Le texte sans les marques d'emphase de numrev (`*…*`).
+- Le texte sans les marques d'emphase de soduco (`*…*`).
 
 ## Écartées : analyse dans le site
 

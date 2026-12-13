@@ -1,4 +1,4 @@
-// Texte imprimé d'un nœud, tel que numrev le donne : emphase en italique, chaque empan dans un
+// Texte imprimé d'un nœud, tel que soduco le donne : emphase en italique, chaque empan dans un
 // seul élément `span-<libellé>` (fond coloré dans une ligne de la vue Liste,
 // docs/composants/noeud-liste.md), même coupé par l'emphase ou une correspondance ; chaque
 // correspondance du texte cherché dans un <mark>.

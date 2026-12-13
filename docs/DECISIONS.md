@@ -26,8 +26,8 @@ de revenir.
 
 ## Données et modèle (`docs/MODELE_DONNEES.md`)
 
-- numrev fait foi : export tel quel, validé contre ses JSON Schema, sans
-  rattrapage ; un défaut se demande à numrev (`docs/demandes/`).
+- soduco fait foi : export tel quel, validé contre ses JSON Schema, sans
+  rattrapage ; un défaut se demande à soduco (`docs/demandes/`).
 - Un fichier JSON par volume et un index des volumes ; JSON plutôt que
   Parquet ou YAML (lu nativement, sans dépendance) ; le fichier omet ce qui
   se déduit.
@@ -35,7 +35,7 @@ de revenir.
   ordre de lecture ; un groupe à accolade est un seul nœud.
 - Arcs jamais stockés : `member_of`, `child_of`, `follows` se déduisent
   des nœuds, et ne seront calculés que pour une vue qui les montre.
-- Rien ne suppose qu'une rubrique soit d'un seul tenant tant que numrev ne
+- Rien ne suppose qu'une rubrique soit d'un seul tenant tant que soduco ne
   le garantit pas.
 
 ## Requête (`docs/SCENARIOS.md`, `lib/query/`)

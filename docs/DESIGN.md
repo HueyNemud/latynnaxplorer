@@ -7,7 +7,7 @@ composant est dans sa fiche (`docs/composants/`).
 ## Objectif
 
 Un outil d'exploration visuelle, de sélection et d'export du contenu des
-annuaires extraits par numrev.
+annuaires extraits par soduco.
 
 ## Vocabulaire
 
@@ -16,9 +16,9 @@ anglais (« Section », « Subject »…).
 
 | Terme | Code | Ce que c'est |
 |---|---|---|
-| volume | `Volume` | un annuaire d'une année : un livrable numrev, un fichier |
-| nœud | `SubgraphNode` | ce que numrev extrait : une rubrique, une entrée ou un élément hors champ |
-| rubrique | `section` | une division de l'annuaire ; son texte est son **intitulé** (`heading` chez numrev) |
+| volume | `Volume` | un annuaire d'une année : un livrable soduco, un fichier |
+| nœud | `SubgraphNode` | ce que soduco extrait : une rubrique, une entrée ou un élément hors champ |
+| rubrique | `section` | une division de l'annuaire ; son texte est son **intitulé** (`heading` chez soduco) |
 | entrée | `entry` | une ligne de l'annuaire : une personne, une maison |
 | élément hors champ | `out_of_scope` | titre courant, numéro de page, note, texte libre |
 | empan | `Span` | un morceau d'une entrée, de libellé sujet (`SUBJ`), description (`DESC`) ou adresse (`ADDR`) |
@@ -46,7 +46,7 @@ anglais (« Section », « Subject »…).
 - Historien de l'art ou de l'architecture : un lieu précis ou une
   activité professionnelle.
 - Généalogiste qui suit une personne ou une maison de commerce.
-- L'équipe numrev, qui vérifie l'extraction contre la source.
+- L'équipe soduco, qui vérifie l'extraction contre la source.
 
 ## Domaines des données
 
@@ -173,7 +173,7 @@ UTF-8 avec BOM (pour les tableurs), virgules, fins de ligne CRLF
   `address`, le texte normalisé de ses empans ; `pages`, celles de ses
   ancres.
 - Plusieurs valeurs dans une case (empans de même libellé, pages) sont
-  séparées par ` | `. Les textes sont ceux de numrev, marques d'emphase
+  séparées par ` | `. Les textes sont ceux de soduco, marques d'emphase
   comprises.
 
 ## Représentation d'un nœud

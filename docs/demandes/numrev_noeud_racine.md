@@ -1,6 +1,6 @@
 # Demande à numrev : un vrai nœud racine par volume
 
-Prompt destiné à un agent qui travaille dans `../adresses_revolutionnaires`
+Prompt destiné à un agent qui travaille dans `../latynnaextract`
 (numrev). Rédigé le 2026-11-19 depuis latynnaxplorer.
 
 ---

@@ -5,8 +5,8 @@ le navigateur (`lib/query/`). Décisions : `docs/DECISIONS.md` ; requêtes :
 `docs/SCENARIOS.md`.
 
 Principes :
-- **numrev fait foi** : l'export reprend ses fichiers tels quels, sans
-  rattrapage. Les défauts de données se corrigent dans numrev.
+- **soduco fait foi** : l'export reprend ses fichiers tels quels, sans
+  rattrapage. Les défauts de données se corrigent dans soduco.
 - **Un seul type de nœud** : rubriques, entrées et éléments hors champ sont
   des nœuds, traités de la même manière.
 - **Le fichier ne porte que l'information** : ce qui se déduit est
@@ -15,8 +15,8 @@ Principes :
 ## 1. Les données sources
 
 `data/<volume>/` (hors Git) : `<volume>.document.json` et
-`<volume>.structure.json`, livrable numrev (format de référence :
-`../adresses_revolutionnaires/docs/format_export.md`, `numrev-document/1`,
+`<volume>.structure.json`, livrable soduco (format de référence :
+`../latynnaextract/docs/format_export.md`, `numrev-document/1`,
 `numrev-structure/2`), et `volume.json`, métadonnées Dublin Core écrites à
 la main. Fichiers de 1807 : 10,8 + 18,1 Mo.
 
@@ -34,7 +34,7 @@ Non repris : plages, blocs, mots et confiances OCR, `level` des titres,
 `kind` et `members` des entrées (groupes à accolade), `quality`, `id` et
 `pieces` des empans, provenance.
 
-Observations remontées à numrev (l'application ne les corrige pas) : 51
+Observations remontées à soduco (l'application ne les corrige pas) : 51
 entrées, 3 rubriques et 89 éléments hors champ sans ligne boîtée (pas
 d'ancre) ; 19 entrées simples à plusieurs SUBJ ; 197 renvois « voyez » non
 structurés ; nature des éléments hors champ non exportée.
@@ -44,15 +44,15 @@ structurés ; nature des éléments hors champ non exportée.
 Un volume est une liste de **nœuds** dans l'ordre de lecture. Un nœud
 (`SubgraphNode`, `lib/query/types.ts`) porte :
 
-- `id` (uuid numrev), `kind` (`section` pour une rubrique, `entry`,
-  `out_of_scope`), `parentId` (sa rubrique, `null` sous la racine numrev),
+- `id` (uuid soduco), `kind` (`section` pour une rubrique, `entry`,
+  `out_of_scope`), `parentId` (sa rubrique, `null` sous la racine soduco),
   `text` (l'intitulé d'une rubrique) ;
 - `documentReadingOrder` : son rang dans le volume, tous types confondus,
   celui de sa première ligne dans `document.json` ;
 - `spans` : les empans d'une entrée (SUBJ, DESC, ADDR), positions en points
   de code du texte brut, dans l'ordre du texte ;
 - `anchors` : par page touchée, l'union des boîtes de ses lignes (repère
-  numrev 0–1000) ; aucune ligne boîtée sur la page, pas d'ancre.
+  soduco 0–1000) ; aucune ligne boîtée sur la page, pas d'ancre.
 
 **Arcs**, jamais stockés : ils se déduisent des nœuds, et ne seront
 calculés que lorsqu'une vue en aura besoin. Aujourd'hui, la Liste montre
@@ -64,7 +64,7 @@ les rubriques par `parentId` et la contiguïté par l'ordre de lecture.
 | `child_of` | rubrique → rubrique | `parentId` |
 | `follows` | entrée → entrée suivante dans l'ordre de lecture, à travers les rubriques | l'ordre de lecture |
 
-numrev donne un seul arbre : tout objet a pour parent une rubrique (ou la
+soduco donne un seul arbre : tout objet a pour parent une rubrique (ou la
 racine). Un élément hors champ est rangé sous la rubrique ouverte à cet
 endroit, au sens de l'ordre de lecture. **Ordre de lecture et succession
 sont distincts** : l'ordre est un attribut de tous les nœuds, `follows` une
@@ -81,7 +81,7 @@ Choix à garder en tête :
 ## 3. Les fichiers
 
 `scripts/export-volume.ts data/<volume> [dossier]` valide les trois
-fichiers (`scripts/validate.ts`, contre les JSON Schema de numrev copiés
+fichiers (`scripts/validate.ts`, contre les JSON Schema de soduco copiés
 dans `scripts/schemas/` et `volume.schema.json` ; un fichier non conforme
 arrête l'export), écrit `<volume>.json` et l'ajoute à `index.json`. Une
 boucle dans les parents arrête l'export. Format : `lib/query/volume.ts`.

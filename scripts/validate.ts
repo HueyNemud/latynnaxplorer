@@ -1,13 +1,13 @@
 // Validation des fichiers d'un volume avant export : rien n'est exporté d'un fichier non conforme.
-// Les schémas numrev sont copiés de ../adresses_revolutionnaires/src/numrev/export/schemas/
-// (commit 2548ce1) ; à recopier quand numrev change de version de format.
+// Les schémas soduco sont copiés de ../latynnaextract/src/soduco/export/schemas/
+// (commit 2548ce1) ; à recopier quand soduco change de version de format.
 
 import { Ajv2020, type ValidateFunction } from "ajv/dist/2020.js";
 import documentSchema from "./schemas/numrev-document-1.schema.json" with { type: "json" };
 import structureSchema from "./schemas/numrev-structure-2.schema.json" with { type: "json" };
 import volumeSchema from "./schemas/volume.schema.json" with { type: "json" };
 
-/** Boîte [x0, y0, x1, y1], repère numrev 0–1000, origine en haut à gauche. */
+/** Boîte [x0, y0, x1, y1], repère soduco 0–1000, origine en haut à gauche. */
 export type Bbox = [number, number, number, number];
 
 /** Référence d'un nœud vers une ligne de document.json. */

@@ -186,7 +186,7 @@ plus petits.
 
 | À faire | À éviter |
 |---|---|
-| garder le texte de numrev tel quel | corriger, réordonner ou compléter le texte |
+| garder le texte de soduco tel quel | corriger, réordonner ou compléter le texte |
 | marquer les empans par un fond, le sujet en petites capitales | souligner, encadrer, écrire un nom dans le texte |
 | structurer par les guides, le retrait et les intitulés fixés | cadres de rubrique, filets de séparation, zébrage, bandeaux |
 | même élément et mêmes règles pour tous les types | variante ou cas particulier par type |

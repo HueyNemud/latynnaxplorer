@@ -1,6 +1,6 @@
 # Demande à numrev : marques Markdown restées dans deux intitulés de titres
 
-Prompt destiné à un agent qui travaille dans `../adresses_revolutionnaires`
+Prompt destiné à un agent qui travaille dans `../latynnaextract`
 (numrev). Rédigé le 2026-11-18 depuis latynnaxplorer.
 
 ---
