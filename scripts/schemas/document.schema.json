@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "numrev-document/1",
-  "title": "Couche documentaire d'un volume (numrev export)",
+  "title": "Couche documentaire d'un volume (soduco export)",
   "description": "Pages, blocs et lignes d'un volume, chaque ligne avec sa boîte, son texte OCR et son texte retenu. Voir docs/format_export.md.",
   "type": "object",
   "additionalProperties": false,

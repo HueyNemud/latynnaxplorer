@@ -3,8 +3,8 @@
 // (commit 2548ce1) ; à recopier quand soduco change de version de format.
 
 import { Ajv2020, type ValidateFunction } from "ajv/dist/2020.js";
-import documentSchema from "./schemas/numrev-document-1.schema.json" with { type: "json" };
-import structureSchema from "./schemas/numrev-structure-2.schema.json" with { type: "json" };
+import documentSchema from "./schemas/document.schema.json" with { type: "json" };
+import structureSchema from "./schemas/structure.schema.json" with { type: "json" };
 import volumeSchema from "./schemas/volume.schema.json" with { type: "json" };
 
 /** Boîte [x0, y0, x1, y1], repère soduco 0–1000, origine en haut à gauche. */
@@ -23,13 +23,13 @@ interface VolumeMeta {
 }
 
 /** Champs de <volume>.document.json lus par l'export. */
-interface NumrevDocument {
+interface SoducoDocument {
   volume: string;
   pages: { page: number; lines: { id: string; bbox_estimate: Bbox | null }[] }[];
 }
 
 /** Champs de <volume>.structure.json lus par l'export. */
-interface NumrevStructure {
+interface SoducoStructure {
   volume: string;
   root: string;
   titles: { id: string; parent: string; heading: string; lines: LineRef[] }[];
@@ -51,14 +51,14 @@ interface NumrevStructure {
 
 export interface VolumeFiles {
   volume: VolumeMeta;
-  document: NumrevDocument;
-  structure: NumrevStructure;
+  document: SoducoDocument;
+  structure: SoducoStructure;
 }
 
 const ajv = new Ajv2020();
 const validateVolumeMeta = ajv.compile<VolumeMeta>(volumeSchema);
-const validateDocument = ajv.compile<NumrevDocument>(documentSchema);
-const validateStructure = ajv.compile<NumrevStructure>(structureSchema);
+const validateDocument = ajv.compile<SoducoDocument>(documentSchema);
+const validateStructure = ajv.compile<SoducoStructure>(structureSchema);
 
 function conform<T>(validate: ValidateFunction<T>, data: unknown, file: string): T {
   if (validate(data)) return data;

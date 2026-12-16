@@ -1,14 +1,14 @@
-# Demande à numrev : marques Markdown restées dans deux intitulés de titres
+# Demande à soduco : marques Markdown restées dans deux intitulés de titres
 
 Prompt destiné à un agent qui travaille dans `../latynnaextract`
-(numrev). Rédigé le 2026-11-18 depuis latynnaxplorer.
+(soduco). Rédigé le 2026-11-18 depuis latynnaxplorer.
 
 ---
 
 ## Contexte
 
 Le projet voisin `../latynnaxplorer` (site d'exploration des annuaires) importe
-le livrable de `numrev export` en lecture seule, sans rien corriger : numrev
+le livrable de `soduco export` en lecture seule, sans rien corriger : soduco
 fait foi. Il affiche l'intitulé d'un titre (`heading` de
 `<volume>.structure.json`) tel quel, par exemple dans le chemin des rubriques
 au-dessus d'une entrée. `docs/format_export.md` décrit `heading` comme le
@@ -16,7 +16,7 @@ au-dessus d'une entrée. `docs/format_export.md` décrit `heading` comme le
 
 ## Constat
 
-Dans l'export de 1807 (`1807_AD75-PER292`, numrev `66c2e69` avec des
+Dans l'export de 1807 (`1807_AD75-PER292`, soduco `66c2e69` avec des
 modifications non commitées, exporté le 2026-10-30), deux titres gardent des
 marques dans `heading` :
 

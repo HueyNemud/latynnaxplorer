@@ -52,9 +52,9 @@ dépendances, choix discutables).
 
 À transmettre par l'utilisateur ; rien n'est contourné ici.
 
-- `docs/demandes/numrev_intitules_titres.md` : deux intitulés de titres
+- `docs/demandes/soduco_intitules_titres.md` : deux intitulés de titres
   gardent des marques Markdown (`##` au milieu, `\` final).
-- `docs/demandes/numrev_noeud_racine.md` : un vrai nœud racine par volume.
+- `docs/demandes/soduco_noeud_racine.md` : un vrai nœud racine par volume.
   Sans lui, 1807 a 133 racines, et ses 90 éléments hors champ à la racine ne
   se sélectionnent que par la recherche, réglage coché.
 

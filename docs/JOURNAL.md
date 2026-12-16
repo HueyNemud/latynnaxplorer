@@ -100,7 +100,7 @@ Ce qui a été fait, en bref, le plus récent en haut ; le détail est dans
 ## 2026-11-25 — Nettoyage (sprint 20)
 
 - Docs remises d'accord avec le code (requête vide, schéma des facettes),
-  mesures et demande à numrev traitée retirées ; le brief initial, dont la
+  mesures et demande à soduco traitée retirées ; le brief initial, dont la
   stack est abandonnée, est supprimé, ses règles d'or passent dans
   `CLAUDE.md`.
 - Code mort : calcul des arcs (`resolve`, `inducedArcs`, `nextEntry`),
@@ -276,9 +276,9 @@ Ce qui a été fait, en bref, le plus récent en haut ; le détail est dans
 
 ## 2026-10-30 — Modèle de données (PR #1)
 
-- Analyse de l'export numrev ; modèle v2 (une table de nœuds, arcs portés
+- Analyse de l'export soduco ; modèle v2 (une table de nœuds, arcs portés
   par des colonnes) ; validation et import ; éléments hors champ importés
-  après une demande à numrev ; index de lecture mesurés
+  après une demande à soduco ; index de lecture mesurés
   (`docs/MODELE_DONNEES.md`, section 4).
 - 1807 : 22 158 nœuds (846 hors champ), 45 673 empans, 22 017 ancres, 603
   rubriques sur 7 niveaux.
