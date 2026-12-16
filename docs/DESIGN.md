@@ -175,8 +175,9 @@ annuaire.
   déroule sa lignée. Les autres entrées de la lignée sont son contexte :
   montrées, ni comptées ni exportées.
 - **L'abscisse est le temps**, graduée en années, chaque volume à sa date
-  (`temporalStart`). La colonne du volume au focus est marquée, une fois
-  pour toute la colonne.
+  (`temporalStart`) ; la piste prend environ 3 rem par année, au plus 60 %
+  de la vue, le texte le reste. La colonne du volume au focus est marquée,
+  une fois pour toute la colonne.
 - **Un repère = une entrée, un trait = un lien.** Pas de trait, pas de
   lien : une lignée coupée se voit telle quelle. Tous les liens sont
   montrés, sans distinction.

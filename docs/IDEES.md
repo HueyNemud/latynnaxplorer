@@ -99,6 +99,10 @@ d'ici.
 - Beaucoup de volumes : télécharger les volumes entiers ne tient plus
   au-delà d'une dizaine ; un fichier plus léger (par volume, ses entrées et
   le texte de leurs entrées liées) serait à concevoir.
+- Sur plus d'une vingtaine d'années, les repères se chevauchent (simulé
+  sur un siècle : barres bosselées) : plafonner leur taille par l'écart
+  entre deux années (`min()` et unités de conteneur), pour que des volumes
+  successifs forment une barre continue, sans changer de mode.
 - Zoom et déplacement sur un siècle d'annuaires (`d3-zoom`).
 - Glisser une entrée de la Liste dans une collection : sprint à venir
   (`docs/SPRINTS.md`).

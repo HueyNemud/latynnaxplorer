@@ -96,13 +96,16 @@ function Volumes({ index }: { index: VolumeIndex }) {
   const { files: linkFiles, failed: linksFailed } = useDownloads(linkUrls, asLinks);
   const failed = volumesFailed || linksFailed;
   const volume = focused && loaded.get(focused.url);
-  // la Frise est prête quand tous ses fichiers le sont
-  const links = useMemo(
+  // la Frise est prête quand tous ses fichiers le sont : tous les volumes, leurs liens indexés
+  const all = useMemo(
     () =>
       timeline &&
       volumeUrls.every((url) => loaded.has(url)) &&
       linkUrls.every((url) => linkFiles.has(url))
-        ? indexLinks(linkUrls.map((url) => linkFiles.get(url) as LinksFile))
+        ? {
+            volumes: volumeUrls.map((url) => loaded.get(url) as LoadedVolume),
+            links: indexLinks(linkUrls.map((url) => linkFiles.get(url) as LinksFile)),
+          }
         : undefined,
     [timeline, volumeUrls, loaded, linkUrls, linkFiles],
   );
@@ -175,10 +178,16 @@ function Volumes({ index }: { index: VolumeIndex }) {
             <NoMatch />
           ) : shown.query.view !== "timeline" ? (
             <NodeList selection={selection} volume={shown.volume} search={shown.query} />
-          ) : links === undefined ? (
+          ) : all === undefined ? (
             <Waiting />
           ) : (
-            <Timeline selection={selection} volume={shown.volume} links={links} />
+            <Timeline
+              selection={selection}
+              volume={shown.volume}
+              volumes={all.volumes}
+              links={all.links}
+              search={shown.query}
+            />
           )}
         </div>
       </div>

@@ -1,7 +1,7 @@
 /* Feuille de style unique, par-dessus celle de Radix Themes (app/layout.tsx) : seulement ce que
    Radix n'a pas. Ordre : jetons, base, texte imprimé, styles partagés (ce qui se répète d'un
-   composant à l'autre, écrit une fois), puis chaque composant : barre, vue Liste, fiche,
-   facettes. Fiches de composant : docs/composants/. */
+   composant à l'autre, écrit une fois), puis chaque composant : barre, vue Liste, vue Frise,
+   fiche, facettes. Fiches de composant : docs/composants/. */
 
 /* ── Jetons ── */
 
@@ -373,6 +373,87 @@ details[open] > summary .chevron {
 /* page : l'information la moins importante, en petit, tout à droite */
 .page {
   text-align: right;
+}
+
+/* ── Vue Frise (components/Timeline.tsx, docs/DESIGN.md « Frise ») ── */
+
+/* En-tête (décompte, axe des années) et lignes : mêmes colonnes texte | piste, mêmes marges,
+   pour que l'axe tombe sur les repères ; l'en-tête reste en haut. La piste prend 3 rem par
+   année (--years, components/Timeline.tsx), au plus 60 % ; le texte, le reste. */
+.timeline-columns,
+.timeline-line {
+  grid-template-columns: minmax(0, 1fr) min(60%, calc(var(--years) * 3rem + 2 * var(--space-3)));
+}
+
+.timeline-columns {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-left: calc(var(--line-pad) + var(--icon) + 0.125rem);
+  background: var(--color-background);
+}
+
+/* le texte de l'entrée sur une ligne, coupé */
+.timeline-line .text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.timeline-line .text,
+.timeline-line .printed {
+  white-space: nowrap;
+}
+
+/* piste : les repères ne touchent pas les bords */
+.timeline .track {
+  position: relative;
+  align-self: stretch;
+  margin: 0 var(--space-3);
+}
+
+/* la colonne du volume au focus, d'une ligne à l'autre */
+.timeline-line .track::before {
+  content: "";
+  position: absolute;
+  left: var(--focus-x);
+  top: calc(-1 * var(--line-pad-y));
+  bottom: calc(-1 * var(--line-pad-y));
+  width: 1.25rem;
+  transform: translateX(-50%);
+  background: var(--accent-a3);
+}
+
+.tick,
+.mark,
+.link {
+  position: absolute;
+}
+
+.tick {
+  transform: translateX(-50%);
+}
+
+/* un repère par entrée, un trait par lien */
+.mark {
+  top: 50%;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--accent-9);
+}
+
+.link {
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: var(--gray-8);
+}
+
+/* lignée ouverte : l'année de chaque volume devant le texte de son entrée */
+.lead {
+  margin-right: var(--space-2);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── Fiche (components/NodeDetail.tsx) ── */

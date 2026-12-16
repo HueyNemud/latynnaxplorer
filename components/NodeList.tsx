@@ -2,16 +2,7 @@
 // par tranches ; tout nœud est une ligne qui déplie sa fiche juste dessous (<details> natif).
 
 import { ChevronRightIcon } from "@radix-ui/react-icons";
-import {
-  type CSSProperties,
-  memo,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type CSSProperties, memo, type ReactNode, useMemo, useState } from "react";
 import { withContext } from "../lib/query/explore.ts";
 import type { Query } from "../lib/query/query.ts";
 import type { SubgraphNode } from "../lib/query/types.ts";
@@ -19,9 +10,7 @@ import type { LoadedVolume } from "../lib/query/volume.ts";
 import { matches } from "../lib/text/matches.ts";
 import { NodeDetail } from "./NodeDetail.tsx";
 import { PrintedText } from "./PrintedText.tsx";
-
-/** Nœuds sélectionnés par tranche. */
-const STEP = 200;
+import { More, useTranches } from "./Tranches.tsx";
 
 /**
  * `selection` : les nœuds sélectionnés, dans l'ordre de lecture ; `volume` : leur volume, d'où
@@ -38,12 +27,7 @@ export function NodeList({
   search: Search;
 }) {
   // nombre de nœuds sélectionnés montrés, pour cette sélection ; une autre repart d'une tranche
-  const [shownOf, setShownOf] = useState({ selection, count: STEP });
-  const count = shownOf.selection === selection ? shownOf.count : STEP;
-  const more = useCallback(
-    () => setShownOf({ selection, count: count + STEP }),
-    [selection, count],
-  );
+  const { count, more } = useTranches(selection);
   // les nœuds montrés et leur contexte (rubriques ancêtres)
   const shown = useMemo(
     () => withContext(volume, selection.slice(0, count)),
@@ -95,24 +79,27 @@ export function NodeList({
 }
 
 /** Texte cherché et zones fouillées, dont la Liste surligne les correspondances. */
-type Search = Pick<Query, "text" | "zones">;
+export type Search = Pick<Query, "text" | "zones">;
 
 /**
  * Un nœud, quel que soit son type : seul son texte change. Sa fiche est rendue au premier
  * dépliage, puis gardée. Rendu une fois par texte cherché : une tranche de plus ne rend que ses
  * nœuds (son chemin ne dépend que du nœud).
  */
-const ListNode = memo(
+export const ListNode = memo(
   function ListNode({
     node,
     path,
     open,
     search,
+    lead,
   }: {
     node: SubgraphNode;
     path: SubgraphNode[];
     open: boolean;
     search: Search;
+    /** ce qui précède le texte (l'année du volume, dans la Frise) */
+    lead?: string;
   }) {
     const [unfolded, setUnfolded] = useState(open);
     return (
@@ -125,6 +112,7 @@ const ListNode = memo(
           <span className={`text text-${node.kind}`}>
             <ChevronRightIcon className="chevron" aria-hidden="true" />
             <span id={`text-${node.id}`} className="label">
+              {lead !== undefined && <span className="lead">{lead}</span>}
               {node.kind === "out_of_scope" && (
                 <span className="visually-hidden">Out of scope: </span>
               )}
@@ -143,29 +131,8 @@ const ListNode = memo(
   },
   (a, b) =>
     a.node === b.node &&
+    a.lead === b.lead &&
     a.open === b.open &&
     a.search.text === b.search.text &&
     a.search.zones?.join() === b.search.zones?.join(),
 );
-
-/**
- * Fin d'une Liste incomplète : appelle `onVisible` quand elle est à moins d'un écran du bas de la
- * zone qui défile (`.view-scroll`, components/Explorer.tsx). Une instance par tranche (clé), dont
- * l'observation commence par l'état présent : la tranche suivante suit si la fin reste proche.
- */
-function More({ onVisible }: { onVisible: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const end = ref.current;
-    if (end === null) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) onVisible();
-      },
-      { root: end.closest(".view-scroll"), rootMargin: "0px 0px 100% 0px" },
-    );
-    observer.observe(end);
-    return () => observer.disconnect();
-  }, [onVisible]);
-  return <div ref={ref} aria-hidden="true" />;
-}
