@@ -164,12 +164,12 @@ function Volumes({ index }: { index: VolumeIndex }) {
         ready={shown.volume === volume}
       />
       <div className={spanColors ? "view" : "view no-span-colors"}>
-        {/* la barre de la sélection, puis les réglages de l'application */}
+        {/* la recherche, puis au bord droit l'export et les réglages de l'application */}
         <Flex align="center" gap="3" pt="4" pb="2">
           <Flex align="center" gap="2" flexGrow="1" wrap="wrap">
             <SearchForm query={shown.query} />
-            <ExportButton selection={selection} volume={shown.volume} />
           </Flex>
+          <ExportButton selection={selection} volume={shown.volume} />
           <Settings
             outOfScope={outOfScope}
             onOutOfScope={setOutOfScope}
