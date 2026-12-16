@@ -1,8 +1,7 @@
 // Requête : ce que l'utilisateur demande, lisible depuis l'URL et réécrite à l'identique.
 // Filtres et scénarios : docs/SCENARIOS.md. Elle porte sur un seul volume ; tous les critères
 // sont facultatifs et se combinent (conjonction) ; un critère absent ne filtre rien : sans critère,
-// la requête sélectionne tout le volume. Elle dit aussi la vue qui la montre, sans que la
-// sélection en dépende.
+// la requête sélectionne tout le volume.
 
 import type { SpanLabel } from "./types.ts";
 
@@ -10,13 +9,7 @@ import type { SpanLabel } from "./types.ts";
 export type Zone = Lowercase<SpanLabel> | "other";
 export const ZONES: readonly Zone[] = ["subj", "desc", "addr", "other"];
 
-/** Vues : la Liste, et la Frise (docs/DESIGN.md). */
-export type View = "list" | "timeline";
-export const VIEWS: readonly View[] = ["list", "timeline"];
-
 export interface Query {
-  /** Vue qui montre la sélection ; absente : la Liste. */
-  view?: Exclude<View, "list">;
   /** Identifiant du volume interrogé ; absent : le premier de l'index. */
   volume?: string;
   /**
@@ -44,10 +37,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Lit la requête dans les paramètres d'une URL ; les paramètres inconnus sont ignorés. */
 export function parseQuery(params: URLSearchParams): Query {
   const query: Query = {};
-  const view = single(params, "view");
-  if (view !== undefined && !(VIEWS as readonly string[]).includes(view))
-    throw new QueryError(`« view » n'est pas une vue : ${view}`);
-  if (view === "timeline") query.view = view;
   const volume = single(params, "volume");
   if (volume) query.volume = volume;
   // répétable : chaque valeur est un sous-arbre de plus (union)
@@ -78,7 +67,6 @@ function single(params: URLSearchParams, name: string): string | undefined {
 /** Écrit la requête en paramètres d'URL ; parseQuery la relit à l'identique. */
 export function serializeQuery(query: Query): URLSearchParams {
   const params = new URLSearchParams();
-  if (query.view !== undefined) params.set("view", query.view);
   if (query.volume !== undefined) params.set("volume", query.volume);
   for (const subtree of query.subtree ?? []) params.append("subtree", subtree);
   if (query.text !== undefined) params.set("text", query.text);

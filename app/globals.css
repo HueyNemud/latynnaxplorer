@@ -1,7 +1,7 @@
 /* Feuille de style unique, par-dessus celle de Radix Themes (app/layout.tsx) : seulement ce que
    Radix n'a pas. Ordre : jetons, base, texte imprimé, styles partagés (ce qui se répète d'un
-   composant à l'autre, écrit une fois), puis chaque composant : barre, vue Liste, vue Frise,
-   fiche, facettes. Fiches de composant : docs/composants/. */
+   composant à l'autre, écrit une fois), puis chaque composant : barre, vue Liste et sa colonne
+   du temps, fiche, facettes. Fiches de composant : docs/composants/. */
 
 /* ── Jetons ── */
 
@@ -34,9 +34,8 @@ body {
   margin: 0;
 }
 
-/* Vue (à côté des facettes, ou seule) : la hauteur de la fenêtre, en étages de toute sa largeur
-   (Explorer : les onglets, la barre, puis la vue) ; le contenu de chacun collé aux panneaux,
-   64 rem de large au plus */
+/* Vue (à côté des facettes, ou seule) : la hauteur et la largeur de la fenêtre, en étages
+   (Explorer : la barre, puis la vue) ; le contenu de chacun collé aux panneaux */
 .view {
   display: flex;
   flex-direction: column;
@@ -45,7 +44,7 @@ body {
 
 .view > * {
   padding-left: var(--space-3);
-  padding-right: max(var(--space-5), 100% - 64rem - var(--space-3));
+  padding-right: var(--space-5);
 }
 
 /* listes : rien de la typographie par défaut (le site n'a pas de listes à puces) */
@@ -130,10 +129,9 @@ summary::-webkit-details-marker {
 
 /* ── Styles partagés ── */
 
-/* Texte secondaire : petit et atténué (en-tête de la Liste, pages, clés de la fiche, décomptes
-   et nom du volume des facettes, bandes de repli) ; chiffres alignés en colonne */
+/* Texte secondaire : petit et atténué (en-tête de la Liste, clés de la fiche, décomptes et nom
+   du volume des facettes, bandes de repli) ; chiffres alignés en colonne */
 .columns,
-.page,
 .node-detail dt,
 .tree-count,
 .volume-name,
@@ -142,7 +140,6 @@ summary::-webkit-details-marker {
   color: var(--gray-11);
 }
 
-.page,
 .tree-count {
   font-variant-numeric: tabular-nums;
 }
@@ -245,16 +242,34 @@ details[open] > summary .chevron {
 
 /* ── Vue Liste (components/NodeList.tsx, docs/composants/noeud-liste.md) ── */
 
-/* En-tête (décompte de la sélection, « Page ») et lignes : mêmes colonnes texte | page */
+/* En-tête (décompte de la sélection, axe des années) et lignes, rubriques comprises : mêmes
+   colonnes texte | piste (colonne du temps). La piste prend 3 rem par année (--years), et ce
+   qui dépasse 40 rem de texte sur un grand écran, au plus 60 % de la Liste (unités de
+   conteneur : la même largeur quel que soit le retrait de la rubrique), au bord droit, pour que
+   l'axe tombe sur les barres ; le texte prend le reste. */
+.list {
+  container-type: inline-size;
+}
+
 .columns,
 .line {
   display: grid;
-  grid-template-columns: 1fr 2.5rem;
+  grid-template-columns:
+    minmax(0, 1fr)
+    min(60cqi, max(100cqi - 40rem, calc(var(--years) * 3rem + 2 * var(--space-3))));
   gap: var(--space-4);
 }
 
+/* l'en-tête reste en haut, les intitulés fixés s'empilent dessous */
 .columns {
-  padding: 0 var(--line-pad) var(--space-1);
+  position: sticky;
+  top: 0;
+  z-index: 11;
+  box-sizing: border-box;
+  height: var(--heading-height);
+  align-items: center;
+  padding: 0 var(--line-pad);
+  background: var(--color-background);
 }
 
 /* Rubrique, contexte compris, à plat : marquée par son guide (à --guide-x), qui part de sa
@@ -310,6 +325,11 @@ details[open] > summary .chevron {
   background: var(--color-background);
 }
 
+/* une lignée dépliée : le texte seul, sans piste */
+.lineage .line {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* marge sous la fiche seulement : au-dessus, elle décalait la ligne cliquée */
 .detail {
   margin-bottom: var(--space-2);
@@ -329,12 +349,12 @@ details[open] > summary .chevron {
 }
 
 /* Intitulé fixé (ligne d'une rubrique, premier nœud de son contenu) : en haut tant que la
-   rubrique est visible, empilé sous ceux de ses parentes ; sa fiche n'est pas fixée. Il porte le
-   coude du guide, pour que le coude le suive une fois fixé ; un cache masque le guide qui monte
-   encore derrière lui. */
+   rubrique est visible, sous l'en-tête et ceux de ses parentes ; sa fiche n'est pas fixée. Il
+   porte le coude du guide, pour que le coude le suive une fois fixé ; un cache masque le guide qui
+   monte encore derrière lui. */
 .section > .node:first-child > .line {
   position: sticky;
-  top: calc(var(--depth) * var(--heading-height));
+  top: calc((var(--depth) + 1) * var(--heading-height));
   z-index: calc(10 - var(--depth));
   height: var(--heading-height);
 }
@@ -372,49 +392,17 @@ details[open] > summary .chevron {
   color: var(--gray-11);
 }
 
-/* page : l'information la moins importante, en petit, tout à droite */
-.page {
-  text-align: right;
-}
+/* ── Colonne du temps (components/Lineage.tsx, docs/DESIGN.md « Liste et temps ») ── */
 
-/* ── Vue Frise (components/Timeline.tsx, docs/DESIGN.md « Frise ») ── */
-
-/* En-tête (décompte, axe des années) et lignes : mêmes colonnes texte | piste, mêmes marges,
-   pour que l'axe tombe sur les repères ; l'en-tête reste en haut. La piste prend 3 rem par
-   année (--years, components/Timeline.tsx), au plus 60 % ; le texte, le reste. */
-.timeline-columns,
-.timeline-line {
-  grid-template-columns: minmax(0, 1fr) min(60%, calc(var(--years) * 3rem + 2 * var(--space-3)));
-}
-
-.timeline-columns {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding-left: calc(var(--line-pad) + var(--icon) + 0.125rem);
-  background: var(--color-background);
-}
-
-/* le texte de l'entrée sur une ligne, coupé */
-.timeline-line .text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.timeline-line .text,
-.timeline-line .printed {
-  white-space: nowrap;
-}
-
-/* piste : les repères ne touchent pas les bords */
-.timeline .track {
+/* piste : les barres ne touchent pas les bords */
+.list .track {
   position: relative;
   align-self: stretch;
   margin: 0 var(--space-3);
 }
 
 /* la colonne du volume au focus, d'une ligne à l'autre */
-.timeline-line .track::before {
+.list .line > .track::before {
   content: "";
   position: absolute;
   left: var(--focus-x);
@@ -435,11 +423,12 @@ details[open] > summary .chevron {
   transform: translateX(-50%);
 }
 
-/* la lignée, une barre continue : un trait par lien, une pastille par entrée (qui arrondit les
-   bouts) ; l'entrée survolée ou au focus dans la lignée ouverte, plus foncée et plus large */
+/* la lignée, une barre continue à hauteur de la première ligne du texte : un trait par lien, une
+   pastille par entrée (qui arrondit les bouts) ; l'entrée survolée ou au focus dans la lignée de
+   la fiche, plus foncée et plus large */
 .mark,
 .link {
-  top: 50%;
+  top: 0.5lh;
   height: 0.75rem;
   background: var(--accent-6);
 }
@@ -459,7 +448,16 @@ details[open] > summary .chevron {
   transform: translateY(-50%);
 }
 
-/* lignée ouverte : l'année de chaque volume devant le texte de son entrée */
+/* tronçon d'un lien sur des années sans annuaire : son contour seul */
+.link[data-empty] {
+  box-sizing: border-box;
+  border: 1.5px solid var(--accent-6);
+  border-left: none;
+  border-right: none;
+  background: none;
+}
+
+/* lignée dans la fiche : l'année de chaque volume devant le texte de son entrée */
 .lead {
   margin-right: var(--space-2);
   font-variant-numeric: tabular-nums;

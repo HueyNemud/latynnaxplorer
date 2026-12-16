@@ -1,5 +1,4 @@
-// Rendu par tranches, commun aux vues Liste et Frise : une tranche de plus quand la fin de la vue
-// approche (docs/DECISIONS.md, « Vue Liste »).
+// Rendu par tranches de la Liste : une tranche de plus quand la fin de la vue approche (docs/DECISIONS.md, « Vue Liste »).
 
 import { useCallback, useEffect, useRef, useState } from "react";
 

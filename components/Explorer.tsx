@@ -20,14 +20,13 @@ import {
   volumeName,
 } from "../lib/query/volume.ts";
 import { plainText } from "../lib/text/segments.ts";
+import { emptyYears, timeScale } from "../lib/timeline/scale.ts";
 import { ExportButton } from "./ExportButton.tsx";
 import { Facets } from "./Facets.tsx";
 import { NodeList } from "./NodeList.tsx";
 import { SearchForm } from "./SearchForm.tsx";
 import { Settings, useSetting } from "./Settings.tsx";
-import { Timeline } from "./Timeline.tsx";
 import { fetchJson, useDownloads } from "./useDownloads.ts";
-import { ViewTabs } from "./ViewTabs.tsx";
 
 const asLinks = (file: LinksFile) => file;
 
@@ -81,34 +80,40 @@ function Volumes({ index }: { index: VolumeIndex }) {
     if (focused) document.title = volumeName(focused);
   }, [focused]);
 
-  // la Liste ne télécharge que le volume au focus ; la Frise, tout ce qu'elle montre : tous les
-  // volumes et leurs liens
-  const timeline = query !== "bad-request" && query.view === "timeline";
+  // le volume au focus d'abord, pour montrer la Liste au plus tôt ; une fois là, tous les autres
+  // et les liens, pour la colonne du temps
+  const [everything, setEverything] = useState(false);
   const volumeUrls = useMemo(
-    () => (timeline ? volumes.map((v) => v.url) : focused ? [focused.url] : []),
-    [timeline, volumes, focused],
+    () => (everything ? volumes.map((v) => v.url) : focused ? [focused.url] : []),
+    [everything, volumes, focused],
   );
-  const { files: loaded, failed: volumesFailed } = useDownloads(volumeUrls, indexVolume);
+  const { files: loaded, failed } = useDownloads(volumeUrls, indexVolume);
   const linkUrls = useMemo(
-    () => (timeline ? index.links.map((l) => l.url) : []),
-    [timeline, index],
+    () => (everything ? index.links.map((l) => l.url) : []),
+    [everything, index],
   );
-  const { files: linkFiles, failed: linksFailed } = useDownloads(linkUrls, asLinks);
-  const failed = volumesFailed || linksFailed;
+  const { files: linkFiles } = useDownloads(linkUrls, asLinks);
   const volume = focused && loaded.get(focused.url);
-  // la Frise est prête quand tous ses fichiers le sont : tous les volumes, leurs liens indexés
+  if (volume && !everything) setEverything(true);
+  // tous les volumes et leurs liens indexés, une fois tous arrivés (un échec : pas de lignées)
   const all = useMemo(
     () =>
-      timeline &&
-      volumeUrls.every((url) => loaded.has(url)) &&
-      linkUrls.every((url) => linkFiles.has(url))
+      volumes.every((v) => loaded.has(v.url)) && index.links.every((l) => linkFiles.has(l.url))
         ? {
-            volumes: volumeUrls.map((url) => loaded.get(url) as LoadedVolume),
-            links: indexLinks(linkUrls.map((url) => linkFiles.get(url) as LinksFile)),
+            volumes: new Map(volumes.map((v) => [v.id, loaded.get(v.url) as LoadedVolume])),
+            links: indexLinks(index.links.map((l) => linkFiles.get(l.url) as LinksFile)),
           }
         : undefined,
-    [timeline, volumeUrls, loaded, linkUrls, linkFiles],
+    [volumes, loaded, index, linkFiles],
   );
+  // l'échelle du temps : les dates de tous les volumes de l'index, connues d'emblée
+  // l'échelle du temps et les années sans annuaire : les dates de tous les volumes de l'index,
+  // connues d'emblée
+  const { x, empty } = useMemo(() => {
+    const dates = volumes.map((v) => v.temporalStart);
+    const x = timeScale(dates);
+    return { x, empty: emptyYears(x, dates) };
+  }, [volumes]);
 
   // résultat montré : seulement une fois le volume chargé ; le dernier prêt reste affiché pendant
   // le chargement d'un autre
@@ -159,7 +164,6 @@ function Volumes({ index }: { index: VolumeIndex }) {
         ready={shown.volume === volume}
       />
       <div className={spanColors ? "view" : "view no-span-colors"}>
-        <ViewTabs query={shown.query} />
         {/* la barre de la sélection, puis les réglages de l'application */}
         <Flex align="center" gap="3" pt="4" pb="2">
           <Flex align="center" gap="2" flexGrow="1" wrap="wrap">
@@ -176,17 +180,14 @@ function Volumes({ index }: { index: VolumeIndex }) {
         <div className="view-scroll">
           {selection.length === 0 ? (
             <NoMatch />
-          ) : shown.query.view !== "timeline" ? (
-            <NodeList selection={selection} volume={shown.volume} search={shown.query} />
-          ) : all === undefined ? (
-            <Waiting />
           ) : (
-            <Timeline
+            <NodeList
               selection={selection}
               volume={shown.volume}
-              volumes={all.volumes}
-              links={all.links}
               search={shown.query}
+              x={x}
+              empty={empty}
+              lineages={all}
             />
           )}
         </div>
