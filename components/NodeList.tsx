@@ -93,6 +93,7 @@ export const ListNode = memo(
     open,
     search,
     lead,
+    onPoint,
   }: {
     node: SubgraphNode;
     path: SubgraphNode[];
@@ -100,6 +101,9 @@ export const ListNode = memo(
     search: Search;
     /** ce qui précède le texte (l'année du volume, dans la Frise) */
     lead?: string;
+    /** appelée quand la ligne est survolée ou prend le focus (true), puis les perd (false) ;
+     * hors de la comparaison du memo : elle ne doit dépendre que du nœud */
+    onPoint?: (pointed: boolean) => void;
   }) {
     const [unfolded, setUnfolded] = useState(open);
     return (
@@ -108,7 +112,15 @@ export const ListNode = memo(
         open={open}
         onToggle={(event) => event.currentTarget.open && setUnfolded(true)}
       >
-        <summary className="row line" aria-labelledby={`text-${node.id}`}>
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: <summary> est interactif, il ouvre son <details> */}
+        <summary
+          className="row line"
+          aria-labelledby={`text-${node.id}`}
+          onMouseEnter={onPoint && (() => onPoint(true))}
+          onMouseLeave={onPoint && (() => onPoint(false))}
+          onFocus={onPoint && (() => onPoint(true))}
+          onBlur={onPoint && (() => onPoint(false))}
+        >
           <span className={`text text-${node.kind}`}>
             <ChevronRightIcon className="chevron" aria-hidden="true" />
             <span id={`text-${node.id}`} className="label">

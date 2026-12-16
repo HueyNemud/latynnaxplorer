@@ -2,8 +2,9 @@
 
 // Vue Frise (docs/DESIGN.md, « Frise ») : la sélection disposée dans le temps, une ligne par
 // entrée sélectionnée et sa lignée, montrées par tranches. Une ligne est un <details> natif,
-// comme un nœud de la Liste : sa piste (un repère par entrée, un trait par lien) puis, ouverte,
-// toute sa lignée en éléments de la Liste.
+// comme un nœud de la Liste : sa piste (une barre continue, de la première à la dernière entrée
+// de la lignée) puis, ouverte, toute sa lignée en éléments de la Liste ; l'entrée survolée ou au
+// focus y est marquée sur la barre.
 
 import { ChevronRightIcon } from "@radix-ui/react-icons";
 import type { ScaleTime } from "d3-scale";
@@ -105,6 +106,8 @@ const LineageRow = memo(
     const years = steps.map((s) => s.volume.meta.temporalStart.slice(0, 4));
     // la lignée est rendue au premier dépliage, puis gardée
     const [unfolded, setUnfolded] = useState(open);
+    // l'entrée de la lignée ouverte survolée ou au focus, marquée sur la barre
+    const [pointed, setPointed] = useState<string>();
     return (
       <details
         className="node lineage"
@@ -142,7 +145,12 @@ const LineageRow = memo(
               );
             })}
             {steps.map((s) => (
-              <span key={s.node.id} className="mark" style={{ left: `${s.at}%` }} />
+              <span
+                key={s.node.id}
+                className="mark"
+                data-pointed={s.node.id === pointed || undefined}
+                style={{ left: `${s.at}%` }}
+              />
             ))}
           </span>
         </summary>
@@ -156,6 +164,7 @@ const LineageRow = memo(
                 open={false}
                 search={search}
                 lead={years[i]}
+                onPoint={(on) => setPointed(on ? s.node.id : undefined)}
               />
             ))}
         </div>

@@ -38,27 +38,17 @@ dépendances, choix discutables).
 | 21, barre et retours | #39 | barre qui passe à la ligne, menu Export, zone qui relance la recherche, icônes Radix |
 | 22, hors champ | #40 | hors champ écartés par défaut, menu des réglages de l'application (General, List) |
 | 24, volume au focus | #42 | sélection limitée au volume au focus, `volume` dans l'URL, seul ce volume téléchargé ; case ronde sur la vignette au focus |
+| 25, Frise | #44 | liens `splink` exportés, lignées, onglets List et Timeline, vue Frise (axe `d3-scale`, ligne ouverte sur sa lignée) |
 
-## En cours : sprint 25, Frise (`feat/frise`)
+## Prochain : sprint 26, collection (`feat/collection`)
 
-Suivre une entrée d'annuaire en annuaire par les liens de soduco
-(`docs/DESIGN.md`, « Frise »).
-
-1. Docs : modèle, concept, décisions ; demande de la jointure `splink` à
-   soduco.
-2. Export des liens depuis les appariements `splink` (`csv-parse`),
-   fixture complétée.
-3. Lignées dans `lib/`, testées sur la fixture.
-4. Chargement de plusieurs volumes.
-5. Choix de la vue, dans l'URL.
-6. Vue Frise (`d3-scale`) : maquettes sur captures, puis code.
+Des entrées retenues à la main, de tous les volumes, dans l'URL ; une
+vignette Collection dans le panneau Volumes, qu'on met au focus comme un
+volume ; on y glisse une ligne de la Liste (ou bouton « Pin » de la
+fiche). La Liste, la Frise et l'export montrent alors la collection.
 
 ## Ensuite
 
-- Sprint 26, collection : des entrées retenues à la main, de tous les
-  volumes, dans l'URL ; une vignette Collection dans le panneau Volumes,
-  qu'on met au focus comme un volume ; on y glisse une ligne de la Liste
-  (ou bouton « Pin » de la fiche).
 - Sprint 23, facettes (`feat/facettes`) :
   - Clear de Contents : « Clear sections », caché quand il ne sert pas mais
     gardant sa place (`visibility: hidden`), pour que l'arbre ne saute pas ;

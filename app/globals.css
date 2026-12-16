@@ -433,21 +433,28 @@ details[open] > summary .chevron {
   transform: translateX(-50%);
 }
 
-/* un repère par entrée, un trait par lien */
-.mark {
+/* la lignée, une barre continue : un trait par lien, une pastille par entrée (qui arrondit les
+   bouts) ; l'entrée survolée ou au focus dans la lignée ouverte, plus foncée et plus large */
+.mark,
+.link {
   top: 50%;
-  width: 0.5625rem;
-  height: 0.5625rem;
-  border-radius: 50%;
+  height: 0.75rem;
+  background: var(--accent-6);
+}
+
+.mark {
+  width: 0.75rem;
+  border-radius: 999px;
   transform: translate(-50%, -50%);
+}
+
+.mark[data-pointed] {
+  width: 1.75rem;
   background: var(--accent-9);
 }
 
 .link {
-  top: 50%;
-  height: 2px;
   transform: translateY(-50%);
-  background: var(--gray-8);
 }
 
 /* lignée ouverte : l'année de chaque volume devant le texte de son entrée */

@@ -25,6 +25,10 @@ Ce qui a été fait, en bref, le plus récent en haut ; le détail est dans
   `TextField.Slot` sans `side` se place selon son rang (le premier à
   gauche) ; un bouton `ghost` a des marges négatives : deux voisins se
   chevauchent.
+- **Texte masqué** (`.visually-hidden`, en position absolue) : il échappe
+  à l'`overflow: hidden` d'un parent non positionné et fait déborder la
+  vue ; le placer hors du texte coupé. Pas d'élément interactif dans un
+  `<summary>` : les repères de la Frise n'y sont pas des boutons.
 - **CSS** : `calc()` refuse un `0` sans unité dans une somme ; épaisseurs en
   pixels entiers (1,5 px s'affiche tantôt sur 1, tantôt sur 2) ; Firefox
   fond la marge haute d'un premier enfant dans celle de son parent, et
@@ -62,6 +66,20 @@ Ce qui a été fait, en bref, le plus récent en haut ; le détail est dans
   donner la base voulue (le champ de recherche : `16rem`).
 - **commitlint** : le sujet ne commence pas par une majuscule, même un
   nom de type (`renommer FacetVolume…`, pas `FacetVolume devient…`).
+
+## 2026-12-16 — Frise (sprint 25)
+
+- Liens tirés des appariements `splink` de soduco (`pnpm links:export`),
+  un fichier par paire de volumes successifs, vérifiés contre les volumes
+  exportés ; tous un pour un. Jointure `splink` demandée à soduco.
+- Lignées calculées dans le navigateur (`lib/query/lineage.ts`) : 47 ms
+  pour indexer les 40 555 liens.
+- Onglets List | Timeline au-dessus de la barre, vue dans l'URL (`view`) ;
+  la Frise télécharge tous les volumes et leurs liens.
+- Frise : axe des années (`d3-scale`), un repère par entrée, un trait par
+  lien, colonne du volume au focus ; une ligne s'ouvre sur sa lignée en
+  éléments de la Liste. Simulée sur 15 ans (lisible) et sur un siècle
+  (repères fondus en barres : `docs/IDEES.md`).
 
 ## 2026-11-25 — Volume au focus (sprint 24)
 
