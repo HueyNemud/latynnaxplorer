@@ -29,7 +29,9 @@ anglais (« Section », « Subject »…).
 | nœud désigné | `subtree` | un nœud dont la requête veut tout le sous-arbre |
 | zone | `Zone` | où chercher le texte : un libellé d'empan, ou `other` (hors empan) |
 | sélection | `selection` | les nœuds que donne la requête (le sous-graphe induit) |
-| contexte | `context` | les rubriques ancêtres de la sélection qui n'en font pas partie |
+| contexte | `context` | ce qu'une vue montre autour de la sélection sans qu'il en fasse partie : les rubriques ancêtres (Liste), les entrées liées des autres volumes (Frise) |
+| lien | `Link` | l'arc entre une entrée et la même personne ou maison dans le volume suivant, tiré de l'appariement de soduco |
+| lignée | `Lineage` | la chaîne des entrées reliées de proche en proche, au plus une par volume |
 | correspondance | `Match` | un endroit du texte d'un nœud où se trouve le texte cherché, dans les zones fouillées |
 | chemin | `path` | les rubriques au-dessus d'un nœud, de la racine à son parent |
 | fiche | `detail` | un nœud montré en détail |
@@ -79,7 +81,7 @@ indépendantes : **sélectionner** (des critères) et **afficher** (une vue).
 | Liste | ordre de lecture | `member_of` / `child_of` (rubriques), `follows` (contiguïté) |
 | Page | la page source | ordre de lecture |
 | Carte | la géographie | à définir (déménagements, par les liens temporels ?) |
-| Frise | la chronologie, une ligne par lignée | liens temporels |
+| Frise | la chronologie, une ligne par entrée sélectionnée et sa lignée | liens |
 
 ## Sélection et focus
 
@@ -158,6 +160,34 @@ puis les réglages de l'application.
   menu de cases à cocher, hors de l'URL, mémorisées dans le navigateur.
   Une section General (Show out-of-scope elements, décochée d'emblée),
   puis une par vue (List : Span colors, les fonds des empans).
+- **Vue** : après le trait, « List | Timeline » (`SegmentedControl` de
+  Radix) choisit la vue ; elle est dans l'URL (`view`), pour qu'un lien
+  partagé la rouvre. Changer de vue ne change pas la sélection.
+
+## Frise
+
+La sélection disposée dans le temps, pour suivre une entrée d'annuaire en
+annuaire.
+
+- **Une ligne par entrée sélectionnée**, dans l'ordre de lecture : son
+  étiquette (son texte sur une ligne, empans colorés), puis sa piste, où se
+  déroule sa lignée. Les autres entrées de la lignée sont son contexte :
+  montrées, ni comptées ni exportées.
+- **L'abscisse est le temps**, graduée en années, chaque volume à sa date
+  (`temporalStart`). La colonne du volume au focus est marquée, une fois
+  pour toute la colonne.
+- **Un repère = une entrée, un trait = un lien.** Pas de trait, pas de
+  lien : une lignée coupée se voit telle quelle. Tous les liens sont
+  montrés, sans distinction.
+- **Deux états, comme dans la Liste** : compacte (étiquette et piste), ou
+  ouverte par un clic sur la ligne ou un repère : sous la piste, toute la
+  lignée, une entrée par volume précédée de son année, chacune l'élément de
+  la Liste, fiche au dépliage. Ouvrir ne change que le focus.
+- **Densité** : une sélection d'une seule entrée ouvre sa ligne ; plusieurs
+  sont compactes, montrées par tranches de 200.
+- Seules les entrées ont des liens : la Frise dit combien de rubriques et
+  d'éléments hors champ elle laisse de côté.
+- La Frise télécharge tous les volumes qu'elle montre, entiers.
 
 ## Export
 
@@ -186,7 +216,7 @@ détaillée (sa fiche). Le contenu (texte, empans) est porté par toutes.
 | Liste | une ligne de texte imprimé, empans sur fond coloré, correspondances en jaune surligneur ; une rubrique est marquée par son guide de niveau, son intitulé fixé en haut | dépliée sous la ligne | maintenant |
 | Page | la boîte du nœud sur sa page (vignette) | la page, boîte surlignée | ancres présentes, images à venir (IIIF) |
 | Carte | un point | le point dans son quartier | après le géocodage |
-| Frise | un repère | sa date ; plus tard, ses entrées liées | date du volume maintenant, liens plus tard |
+| Frise | un repère sur la piste de sa ligne | la ligne ouverte : toute sa lignée | liens tirés de l'appariement `splink` de soduco |
 
 Une sélection d'un seul nœud est ce nœud dans toutes ses représentations
 disponibles, en fiche, chacune dans son contexte : pas de page « fiche » à

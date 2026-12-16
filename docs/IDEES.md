@@ -87,16 +87,20 @@ d'ici.
   langue dans l'URL ou préférence du navigateur). Le texte des annuaires
   n'est jamais traduit.
 
-## Liens temporels
+## Frise et liens
 
-- Arcs entre entrées de volumes successifs, tirés de la jointure soduco
-  `<A>__<B>.<méthode>.join.csv` (colonnes `methode`, `certitude`,
-  `niveau_incertitude`, `score`), dans un fichier par paire de volumes ;
-  seules les paires appariées ?
-- soduco apparie aussi les rubriques entre volumes (cas 1-N) : arcs
-  temporels entre rubriques, à part.
-- « Voisins temporels » et « composante » (lignée) par parcours de ces arcs
-  jusqu'au point fixe (`docs/MODELE_DONNEES.md`, « Plus tard »).
+- Certitude des liens, quand la jointure de soduco la donnera : ne montrer
+  que les liens sûrs, ou les tracer autrement.
+- Liens entre rubriques : soduco apparie aussi les rubriques entre volumes
+  (cas 1-N).
+- Lignées coupées par une année manquante : un appariement qui saute un
+  volume serait à demander à soduco.
+- Beaucoup de volumes : télécharger les volumes entiers ne tient plus
+  au-delà d'une dizaine ; un fichier plus léger (par volume, ses entrées et
+  le texte de leurs entrées liées) serait à concevoir.
+- Zoom et déplacement sur un siècle d'annuaires (`d3-zoom`).
+- Glisser une entrée de la Liste dans une collection : sprint à venir
+  (`docs/SPRINTS.md`).
 
 ## Export
 

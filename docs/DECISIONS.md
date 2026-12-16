@@ -23,6 +23,10 @@ de revenir.
 - Requêtes et règles des cases en fonctions pures de `lib/`, testées sur la
   fixture (`scripts/fixture.ts`).
 - Interface en anglais ; le texte des annuaires n'est jamais traduit.
+- Bibliothèques : d'une bibliothèque de référence, on ne prend que les
+  modules qui servent (`d3-scale` pour l'axe de la Frise, pas
+  `d3-selection`, qui disputerait le DOM à React) ; `csv-parse` lit les
+  CSV de soduco dans les scripts d'export.
 
 ## Données et modèle (`docs/MODELE_DONNEES.md`)
 
@@ -33,8 +37,14 @@ de revenir.
   se déduit.
 - Un seul type de nœud (rubrique, entrée, élément hors champ), un seul
   ordre de lecture ; un groupe à accolade est un seul nœud.
-- Arcs jamais stockés : `member_of`, `child_of`, `follows` se déduisent
-  des nœuds, et ne seront calculés que pour une vue qui les montre.
+- Arcs d'un volume jamais stockés : `member_of`, `child_of`, `follows`
+  se déduisent des nœuds, et ne seront calculés que pour une vue qui les
+  montre.
+- Liens entre volumes stockés, car ils ne se déduisent pas : un fichier
+  par paire de volumes successifs, les seules paires d'uuid, tirées de
+  l'appariement `splink` de soduco en attendant sa jointure ; lignées
+  calculées dans le navigateur. Tous les liens sont montrés, sans
+  distinction de certitude.
 - Rien ne suppose qu'une rubrique soit d'un seul tenant tant que soduco ne
   le garantit pas.
 
@@ -54,8 +64,9 @@ de revenir.
   tolérante »).
 - Zones de la recherche : aucune ou toutes = tout le texte, comme sans
   rubrique cochée = tout le volume.
-- Seul le volume au focus se télécharge ; un volume chargé reste en
-  mémoire. Une requête parcourt tout le volume, sans index.
+- La Liste ne télécharge que le volume au focus ; la Frise, tous les
+  volumes qu'elle montre, entiers. Un volume chargé reste en mémoire. Une
+  requête parcourt tout le volume, sans index.
 - Le contexte n'est jamais compté dans la sélection.
 - Export de la sélection en CSV, fabriqué dans le navigateur : une ligne
   par nœud, une colonne par niveau de rubrique et par libellé d'empan
@@ -80,6 +91,7 @@ de revenir.
 - Une barre de la sélection (critères, export) commune à toutes les vues,
   puis les réglages (`docs/DESIGN.md`, « Barre de la sélection et
   réglages »).
+- Une vue à la fois, choisie dans la barre et gardée dans l'URL (`view`).
 - Radix Themes pour toute l'interface (iris sur gris mauve), feuille
   importée entière, et ses icônes (`@radix-ui/react-icons`) ;
   `app/globals.css` ne garde que ce que Radix n'a pas. Écartés sur maquette : Primer React, shadcn/ui (Tailwind obligatoire).
@@ -104,6 +116,16 @@ de revenir.
 - Sélection montrée par tranches de 200 nœuds ; écartées : la pagination
   (lecture coupée) et la virtualisation (dépendance, mal accordée aux
   rubriques emboîtées et aux intitulés fixés).
+
+## Vue Frise (`docs/DESIGN.md`, « Frise »)
+
+- Une ligne par entrée sélectionnée et sa lignée, l'abscisse en années ;
+  les entrées liées des autres volumes sont du contexte.
+- Mêmes états et même densité que la Liste : ligne compacte ou ouverte
+  (toute la lignée, en éléments de la Liste) ; une seule entrée
+  sélectionnée ouvre sa ligne ; tranches de 200 lignes.
+- Dessinée en React et CSS, sur Radix ; l'échelle du temps et ses
+  graduations par `d3-scale`.
 
 ## Facettes (`docs/composants/facettes.md`)
 

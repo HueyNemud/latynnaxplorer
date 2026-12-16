@@ -39,14 +39,33 @@ dépendances, choix discutables).
 | 22, hors champ | #40 | hors champ écartés par défaut, menu des réglages de l'application (General, List) |
 | 24, volume au focus | #42 | sélection limitée au volume au focus, `volume` dans l'URL, seul ce volume téléchargé ; case ronde sur la vignette au focus |
 
-## Prochain : sprint 23, facettes (`feat/facettes`)
+## En cours : sprint 25, Frise (`feat/frise`)
 
-- Clear de Contents : « Clear sections », caché quand il ne sert pas mais
-  gardant sa place (`visibility: hidden`), pour que l'arbre ne saute pas ;
-  vérifié sur captures, case cochée puis décochée.
-- Écran étroit : sous 64 rem (panneaux 34,5 rem + Liste 30 rem), Volumes
-  et Contents repliés au chargement (`matchMedia`, lu une fois). Pas de
-  tiroir.
+Suivre une entrée d'annuaire en annuaire par les liens de soduco
+(`docs/DESIGN.md`, « Frise »).
+
+1. Docs : modèle, concept, décisions ; demande de la jointure `splink` à
+   soduco.
+2. Export des liens depuis les appariements `splink` (`csv-parse`),
+   fixture complétée.
+3. Lignées dans `lib/`, testées sur la fixture.
+4. Chargement de plusieurs volumes.
+5. Choix de la vue, dans l'URL.
+6. Vue Frise (`d3-scale`) : maquettes sur captures, puis code.
+
+## Ensuite
+
+- Sprint 26, collection : des entrées retenues à la main, de tous les
+  volumes, dans l'URL ; une vignette Collection dans le panneau Volumes,
+  qu'on met au focus comme un volume ; on y glisse une ligne de la Liste
+  (ou bouton « Pin » de la fiche).
+- Sprint 23, facettes (`feat/facettes`) :
+  - Clear de Contents : « Clear sections », caché quand il ne sert pas mais
+    gardant sa place (`visibility: hidden`), pour que l'arbre ne saute pas ;
+    vérifié sur captures, case cochée puis décochée.
+  - Écran étroit : sous 64 rem (panneaux 34,5 rem + Liste 30 rem), Volumes
+    et Contents repliés au chargement (`matchMedia`, lu une fois). Pas de
+    tiroir.
 
 ## Hors sprint : demandes à soduco
 
@@ -54,13 +73,16 @@ dépendances, choix discutables).
 
 - `docs/demandes/soduco_intitules_titres.md` : deux intitulés de titres
   gardent des marques Markdown (`##` au milieu, `\` final).
+- `docs/demandes/soduco_jointure_splink.md` : la jointure des
+  appariements `splink`, à la place des appariements bruts que lit la
+  Frise.
 - `docs/demandes/soduco_noeud_racine.md` : un vrai nœud racine par volume.
   Sans lui, 1807 a 133 racines, et ses 90 éléments hors champ à la racine ne
   se sélectionnent que par la recherche, réglage coché.
 
 ## Plus tard (non planifié)
 
-Vues Page (IIIF), Carte et Frise, avec leurs critères (page, zone,
-période) ; géocodage ; liens temporels, autres annuaires et « suivre » ;
+Vues Page (IIIF) et Carte, avec leurs critères (page, zone) ; critère de
+période posé sur la Frise ; géocodage ; « suivre » ; autres annuaires ;
 deux vues côte à côte. Pistes détaillées dans `docs/IDEES.md`. Chacun aura
 son sprint, proposé le moment venu.
