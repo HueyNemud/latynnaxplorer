@@ -145,7 +145,7 @@ describe("withVolume", () => {
 
   it("ajoute un volume, ou le remplace, dans l'ordre des dates", () => {
     const index = withVolume(
-      withVolume({ volumes: [] }, v("B", "1820-01-01")),
+      withVolume({ volumes: [], links: [] }, v("B", "1820-01-01")),
       v("A", "1807-01-01"),
     );
     expect(index.volumes.map((x) => x.id)).toEqual(["A", "B"]);

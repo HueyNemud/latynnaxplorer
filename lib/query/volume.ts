@@ -6,15 +6,34 @@ import { fold } from "./fold.ts";
 import type { Zone } from "./query.ts";
 import type { Anchor, NodeKind, Span, SubgraphNode, Volume } from "./types.ts";
 
-/** Index des volumes : leurs métadonnées, et l'adresse de leur fichier. */
+/** Index des volumes : leurs métadonnées et celles de leurs liens, et l'adresse des fichiers. */
 export interface VolumeIndex {
   /** dans l'ordre des dates */
   volumes: IndexedVolume[];
+  /** dans l'ordre des volumes de gauche */
+  links: IndexedLinks[];
 }
 
 export interface IndexedVolume extends Volume {
   /** adresse du fichier du volume, absolue ou relative à celle de l'index */
   url: string;
+}
+
+/** Les liens d'une paire de volumes successifs, dans l'index. */
+export interface IndexedLinks {
+  left: string;
+  right: string;
+  /** adresse du fichier de liens, absolue ou relative à celle de l'index */
+  url: string;
+}
+
+/** Fichier de liens d'une paire de volumes successifs (écrit par scripts/export-links.ts). */
+export interface LinksFile {
+  /** identifiants des volumes de gauche et de droite */
+  left: string;
+  right: string;
+  /** uuid de l'entrée de gauche puis de celle de droite, dans l'ordre de lecture de gauche */
+  links: [string, string][];
 }
 
 /** Nom d'un volume à l'écran : son année, puis son titre, sinon son identifiant. */
