@@ -58,7 +58,8 @@ Un volume est une liste de **nœuds** dans l'ordre de lecture. Un nœud
 stockés ; ils ne sont calculés que lorsqu'une vue en a besoin. Seuls les
 **liens**, entre volumes, sont stockés : ils ne se déduisent pas, ils
 viennent de l'appariement de soduco. La Liste montre les rubriques par
-`parentId` et la contiguïté par l'ordre de lecture ; la Frise, les liens.
+`parentId` et la contiguïté par l'ordre de lecture, et les liens
+sur sa colonne du temps.
 
 | Arc | Entre | Tiré de |
 |---|---|---|

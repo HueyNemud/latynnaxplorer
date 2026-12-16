@@ -38,14 +38,14 @@ dépendances, choix discutables).
 | 21, barre et retours | #39 | barre qui passe à la ligne, menu Export, zone qui relance la recherche, icônes Radix |
 | 22, hors champ | #40 | hors champ écartés par défaut, menu des réglages de l'application (General, List) |
 | 24, volume au focus | #42 | sélection limitée au volume au focus, `volume` dans l'URL, seul ce volume téléchargé ; case ronde sur la vignette au focus |
-| 25, Frise | #44 | liens `splink` exportés, lignées, onglets List et Timeline, vue Frise (axe `d3-scale`, ligne ouverte sur sa lignée) |
+| 25, Frise | #44 | liens `splink` exportés, lignées ; la Liste porte une colonne du temps (axe `d3-scale`, lignée en barre) à la place des pages ; une entrée liée déplie sa lignée ; vue collée aux panneaux et étirée à droite ; Export au bord droit |
 
 ## Prochain : sprint 26, collection (`feat/collection`)
 
 Des entrées retenues à la main, de tous les volumes, dans l'URL ; une
 vignette Collection dans le panneau Volumes, qu'on met au focus comme un
 volume ; on y glisse une ligne de la Liste (ou bouton « Pin » de la
-fiche). La Liste, la Frise et l'export montrent alors la collection.
+fiche). La Liste et l'export montrent alors la collection.
 
 ## Ensuite
 
@@ -65,7 +65,7 @@ fiche). La Liste, la Frise et l'export montrent alors la collection.
   gardent des marques Markdown (`##` au milieu, `\` final).
 - `docs/demandes/soduco_jointure_splink.md` : la jointure des
   appariements `splink`, à la place des appariements bruts que lit la
-  Frise.
+  Liste.
 - `docs/demandes/soduco_noeud_racine.md` : un vrai nœud racine par volume.
   Sans lui, 1807 a 133 racines, et ses 90 éléments hors champ à la racine ne
   se sélectionnent que par la recherche, réglage coché.
@@ -73,6 +73,6 @@ fiche). La Liste, la Frise et l'export montrent alors la collection.
 ## Plus tard (non planifié)
 
 Vues Page (IIIF) et Carte, avec leurs critères (page, zone) ; critère de
-période posé sur la Frise ; géocodage ; « suivre » ; autres annuaires ;
+période posé sur la colonne du temps ; géocodage ; « suivre » ; autres annuaires ;
 deux vues côte à côte. Pistes détaillées dans `docs/IDEES.md`. Chacun aura
 son sprint, proposé le moment venu.

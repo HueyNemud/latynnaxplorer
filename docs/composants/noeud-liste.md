@@ -1,8 +1,10 @@
 # Composant : nœud dans la vue Liste
 
 La vue Liste (`components/NodeList.tsx`) et la représentation d'un nœud
-qu'elle compose : sa ligne et sa fiche (`docs/DESIGN.md`, « Représentation
-d'un nœud »). Jetons et fiche de Radix Themes.
+qu'elle compose (`components/ListNode.tsx`) : sa ligne et sa fiche
+(`docs/DESIGN.md`, « Représentation d'un nœud »). Jetons et fiche de Radix
+Themes. Sa colonne du temps (axe, pistes, lignées) est décrite dans
+`docs/DESIGN.md`, « Liste et temps ».
 
 ## Principe
 
@@ -10,7 +12,7 @@ d'un nœud »). Jetons et fiche de Radix Themes.
   grâce aux **guides** (un filet à gauche de chaque rubrique, coudé vers sa
   ligne, terminé par une boule) et aux **intitulés fixés** en haut de la
   Liste.
-- **Un seul élément** pour tout nœud : une ligne (chevron, texte | page)
+- **Un seul élément** pour tout nœud : une ligne (chevron, texte | piste)
   qui déplie sa fiche juste dessous (`<details>` natif) ; deux états,
   survol et ouvert ; les types ne se distinguent que par leur texte.
 - **Par tranches** de 200 nœuds, avec leur contexte : la suivante s'ajoute
@@ -34,28 +36,30 @@ Relevé sur 1807 (22 158 nœuds) :
 | Hors champ : jusqu'à 1 405 caractères | une ligne, coupée par « … » ; texte entier dans la fiche |
 | Intitulés : 29 sur 603 au-delà de 90 caractères ; casse variable | une ligne, coupée par « … », en capitales ; entier dans la fiche |
 | 7 niveaux ; plus gros sous-arbre : 13 737 nœuds | guides serrés (environ 11 px par niveau) ; intitulés fixés et empilés |
-| Une page en général, deux pour 2 nœuds, aucune pour quelques-uns | première page à droite ; « p. 60 », « pp. 60–61 » ou « unknown page » dans la fiche |
+| Une page en général, deux pour 2 nœuds, aucune pour quelques-uns | dans la fiche : « p. 60 », « pp. 60–61 » ou « unknown page » |
 
 ## Anatomie
 
 ```
-22,158 selected                                                Page    ← en-tête des colonnes
-┌› MAIRIES DU CANTON DE PARIS.                                   198   ← rubrique (contexte), intitulé fixé
-│ ┌› III.E MAIRIE, COMPOSÉE DES DIVISIONS…                       199   ← sous-rubrique, intitulé empilé
-│ │ › [M. Rousseau], [maire], [rue des Jeuneurs, 9.]             199   ← entrée
-│ │ › Mairies du canton de Paris.                                200   ← élément hors champ (gris)
-│ │ ┌› TRIBUNAL DE PAIX.                                         200
-│ │ │╭ ⌄ [Juge de paix.] [M. Véron fils], [rue …, 34.]           200 ╮ ← nœud ouvert :
-│ │ ││   Text · empans · Type · Source · Identifier · chemin        │   ligne + fiche,
-│ │ │╰──────────────────────────────────────────────────────────────╯   en relief
+22,158 selected                        1803 1804 1805 1806 1807 1808   ← en-tête : décompte, axe
+┌› MAIRIES DU CANTON DE PARIS.                              ▐          ← rubrique (contexte), intitulé fixé
+│ ┌› III.E MAIRIE, COMPOSÉE DES DIVISIONS…                  ▐          ← sous-rubrique, intitulé empilé
+│ │ › [M. Rousseau], [maire], [rue des Jeuneurs, 9.]  ━━━━━━━━━━━━     ← entrée et sa lignée
+│ │ › Mairies du canton de Paris.                           ▐          ← élément hors champ (gris)
+│ │ ┌› TRIBUNAL DE PAIX.                                    ▐
+│ │ │╭ ⌄ [Juge de paix.] [M. Véron fils], [rue …, 34.]    ━━●━━━━╮ ← entrée liée ouverte :
+│ │ ││   › 1804 [Juge de paix.] [M. Véron], [rue …, 34.]            │   sa lignée, chaque
+│ │ ││   › 1807 [Juge de paix.] [M. Véron fils], [rue …, 34.]       │   entrée dépliant
+│ │ │╰──────────────────────────────────────────────────────────────╯   sa fiche
 │ │ •                                                                  ← fin de la rubrique
 ```
 
-- **Colonnes** : texte, puis page (largeur fixe, à droite), pour que
-  l'en-tête et toutes les lignes s'alignent. L'en-tête porte le décompte
-  de la sélection (les lignes de l'export, sans le contexte, même quand la
-  Liste n'en montre qu'une partie), puis « Page » ; en petit et atténué,
-  il ne reste pas fixé.
+- **Colonnes** : texte, puis piste (colonne du temps, à droite, la même
+  largeur à tous les niveaux), pour que l'en-tête et toutes les lignes
+  s'alignent. L'en-tête porte le décompte de la sélection (les lignes de
+  l'export, sans le contexte, même quand la Liste n'en montre qu'une
+  partie), puis l'axe des années ; en petit et atténué, il reste en haut,
+  les intitulés fixés dessous.
 
 ## Rubrique et guide
 
@@ -66,7 +70,7 @@ Relevé sur 1807 (22 158 nœuds) :
   les niveaux. Il part de la mi-hauteur de la ligne et se coude (rayon
   0,25 rem) vers son chevron.
 - **Retrait** : une sous-rubrique est en retrait à gauche seulement, son
-  guide sous le chevron de la rubrique parente ; la colonne des pages reste
+  guide sous le chevron de la rubrique parente ; la colonne du temps reste
   alignée à tous les niveaux.
 - **Contexte** : les rubriques ancêtres hors de la sélection sont montrées
   comme les autres, et ne contiennent que la sélection. Résultats d'une
@@ -115,7 +119,8 @@ texte (pas de liens), sur une ligne, intitulés séparés par « › », chacun
 borné à 16 rem et coupé par « … », sauf celui de la rubrique la plus
 proche. Un peu d'air dessous, aucun au-dessus (la ligne cliquée ne bouge
 pas). Rendue au premier dépliage, puis gardée ; une sélection d'un seul
-nœud la montre dépliée d'emblée.
+nœud la montre dépliée d'emblée. Une entrée liée déplie sa lignée à la
+place (`docs/DESIGN.md`, « Liste et temps »).
 
 ## États
 
@@ -166,8 +171,8 @@ blanc, sur `--gray-2` et sur les fonds des empans.
 
 Police **Fira Sans** pour toute l'interface (vraies petites capitales),
 chargée par `next/font` et servie avec le site. Lignes, intitulés et
-valeurs de la fiche à la même taille ; page, en-tête et clés de la fiche
-plus petits.
+valeurs de la fiche à la même taille ; en-tête et clés de la fiche plus
+petits.
 
 ## Accessibilité
 
@@ -177,7 +182,8 @@ plus petits.
   décoratifs.
 - `<details>` / `<summary>` natifs : rôle, état, clavier, Ctrl+F qui ouvre
   le nœud trouvé ; `display: contents` ne masque ni le `summary` ni son
-  état. Le `summary` est nommé par son texte seul, sans la page.
+  état. Le `summary` est nommé par son texte seul ; la piste est décorative
+  (la lignée se lit dans la fiche).
 - Un élément hors champ est précédé de « Out of scope », masqué à l'écran.
 - Les fonds des empans ne sont qu'une aide à l'œil : les libellés sont
   écrits dans la fiche.

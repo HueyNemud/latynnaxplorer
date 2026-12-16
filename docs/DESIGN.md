@@ -29,13 +29,13 @@ anglais (« Section », « Subject »…).
 | nœud désigné | `subtree` | un nœud dont la requête veut tout le sous-arbre |
 | zone | `Zone` | où chercher le texte : un libellé d'empan, ou `other` (hors empan) |
 | sélection | `selection` | les nœuds que donne la requête (le sous-graphe induit) |
-| contexte | `context` | ce qu'une vue montre autour de la sélection sans qu'il en fasse partie : les rubriques ancêtres (Liste), les entrées liées des autres volumes (Frise) |
+| contexte | `context` | ce qu'une vue montre autour de la sélection sans qu'il en fasse partie : les rubriques ancêtres et les entrées liées des autres volumes (Liste) |
 | lien | `Link` | l'arc entre une entrée et la même personne ou maison dans le volume suivant, tiré de l'appariement de soduco |
 | lignée | `Lineage` | la chaîne des entrées reliées de proche en proche, au plus une par volume |
 | correspondance | `Match` | un endroit du texte d'un nœud où se trouve le texte cherché, dans les zones fouillées |
 | chemin | `path` | les rubriques au-dessus d'un nœud, de la racine à son parent |
 | fiche | `detail` | un nœud montré en détail |
-| vue | — | la sélection disposée selon un domaine : Liste, Page, Carte, Frise |
+| vue | — | la sélection disposée selon un domaine : Liste, Page, Carte |
 | focus | `focus` | ce que l'on regarde, sans changer la sélection |
 | facettes | `Facets` | les panneaux Volumes et Contents, qui composent la sélection |
 | case | `checked` | la case à cocher d'une rubrique : cochée, couverte ou cochée en partie ; celle d'un volume est la **case ronde** |
@@ -78,10 +78,9 @@ indépendantes : **sélectionner** (des critères) et **afficher** (une vue).
 
 | Vue | Disposition | Arcs montrés |
 |---|---|---|
-| Liste | ordre de lecture | `member_of` / `child_of` (rubriques), `follows` (contiguïté) |
+| Liste | ordre de lecture, et le temps sur la colonne de droite | `member_of` / `child_of` (rubriques), `follows` (contiguïté), liens (lignées) |
 | Page | la page source | ordre de lecture |
 | Carte | la géographie | à définir (déménagements, par les liens temporels ?) |
-| Frise | la chronologie, une ligne par entrée sélectionnée et sa lignée | liens |
 
 ## Sélection et focus
 
@@ -152,44 +151,39 @@ puis les réglages de l'application.
     il ne lance rien.
   - Le champ, plus grand, soudé à son bouton Search ; Entrée ou Search
     lance la recherche, en gardant les rubriques cochées.
-  - Le bouton Export, qui ouvre le menu des formats (pour l'instant
-    « Export to CSV ») ; inactif quand rien n'est sélectionné.
-  - Faute de place, le champ (16 rem au moins) passe sous les zones, puis
-    Export sous la recherche.
-- **Réglages** : au bout de la barre, le bouton à roue dentée ouvre un
+  - Faute de place, le champ (16 rem au moins) passe sous les zones.
+  - Au bord droit, le bouton Export, qui ouvre le menu des formats (pour
+    l'instant « Export to CSV ») ; inactif quand rien n'est sélectionné.
+- **Réglages** : au bout de la barre, après Export, le bouton à roue dentée ouvre un
   menu de cases à cocher, hors de l'URL, mémorisées dans le navigateur.
   Une section General (Show out-of-scope elements, décochée d'emblée),
   puis une par vue (List : Span colors, les fonds des empans).
-- **Vue** : au-dessus de la barre, des onglets « List | Timeline »
-  (`TabNav` de Radix) choisissent la vue. Chacun est un lien : la vue est
-  dans l'URL (`view`), pour qu'un lien partagé la rouvre. Changer de vue
-  ne change pas la sélection.
 
-## Frise
+## Liste et temps
 
-La sélection disposée dans le temps, pour suivre une entrée d'annuaire en
-annuaire.
+La Liste montre aussi le temps, pour suivre une entrée d'annuaire en
+annuaire : à droite du texte, la colonne du temps, où chaque ligne a sa
+piste. Il n'y a pas de vue Frise à part.
 
-- **Une ligne par entrée sélectionnée**, dans l'ordre de lecture : son
-  étiquette (son texte sur une ligne, empans colorés), puis sa piste, où se
-  déroule sa lignée. Les autres entrées de la lignée sont son contexte :
-  montrées, ni comptées ni exportées.
-- **L'abscisse est le temps**, graduée en années, chaque volume à sa date
-  (`temporalStart`) ; la piste prend environ 3 rem par année, au plus 60 %
-  de la vue, le texte le reste. La colonne du volume au focus est marquée,
-  une fois pour toute la colonne.
-- **Un repère = une entrée, un trait = un lien.** Pas de trait, pas de
-  lien : une lignée coupée se voit telle quelle. Tous les liens sont
-  montrés, sans distinction.
-- **Deux états, comme dans la Liste** : compacte (étiquette et piste), ou
-  ouverte par un clic sur la ligne ou un repère : sous la piste, toute la
-  lignée, une entrée par volume précédée de son année, chacune l'élément de
-  la Liste, fiche au dépliage. Ouvrir ne change que le focus.
-- **Densité** : une sélection d'une seule entrée ouvre sa ligne ; plusieurs
-  sont compactes, montrées par tranches de 200.
-- Seules les entrées ont des liens : la Frise dit combien de rubriques et
-  d'éléments hors champ elle laisse de côté.
-- La Frise télécharge tous les volumes qu'elle montre, entiers.
+- **L'abscisse est le temps**, graduée en années dans l'en-tête, qui reste
+  en haut ; chaque volume au début de l'année où il commence
+  (`temporalStart`). Toute la période est montrée : la piste prend
+  environ 3 rem par année, et la place au-delà de 40 rem de texte, au plus
+  60 % de la vue ; le texte prend le reste, et passe à la ligne. La
+  colonne du volume au focus est marquée.
+- **La lignée d'une entrée est une barre continue** sur sa piste, à hauteur
+  de sa première ligne, de sa première à sa dernière entrée ; une entrée
+  sans lien, une pastille. Tous les liens sont montrés, sans distinction ;
+  sur les années où ne commence aucun annuaire, la barre n'est qu'un
+  contour.
+  Rubriques et éléments hors champ n'ont pas de lien : leur piste est vide.
+- **Une entrée liée déplie sa lignée**, pas sa fiche : une entrée par
+  volume précédée de son année, elle comprise, chacune l'élément de la
+  Liste (sans piste) qui déplie sa fiche. L'entrée survolée ou au focus y
+  est marquée sur la barre. Les entrées des autres volumes sont du
+  contexte : ni comptées ni exportées.
+- **Chargement** : la Liste paraît dès le volume au focus chargé ; les
+  barres, une fois tous les volumes et leurs liens arrivés.
 
 ## Export
 
@@ -215,10 +209,9 @@ détaillée (sa fiche). Le contenu (texte, empans) est porté par toutes.
 
 | Vue | Compacte | Fiche | Disponible |
 |---|---|---|---|
-| Liste | une ligne de texte imprimé, empans sur fond coloré, correspondances en jaune surligneur ; une rubrique est marquée par son guide de niveau, son intitulé fixé en haut | dépliée sous la ligne | maintenant |
+| Liste | une ligne de texte imprimé, empans sur fond coloré, correspondances en jaune surligneur, sa lignée en barre sur sa piste ; une rubrique est marquée par son guide de niveau, son intitulé fixé en haut | dépliée sous la ligne ; pour une entrée liée, sa lignée d'abord | maintenant |
 | Page | la boîte du nœud sur sa page (vignette) | la page, boîte surlignée | ancres présentes, images à venir (IIIF) |
 | Carte | un point | le point dans son quartier | après le géocodage |
-| Frise | un repère sur la piste de sa ligne | la ligne ouverte : toute sa lignée | liens tirés de l'appariement `splink` de soduco |
 
 Une sélection d'un seul nœud est ce nœud dans toutes ses représentations
 disponibles, en fiche, chacune dans son contexte : pas de page « fiche » à

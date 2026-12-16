@@ -50,7 +50,6 @@ d'ici.
 
 ## Accueil et barre
 
-- Des onglets des vues beaucoup plus saillants.
 - Une page d'accueil : ce qu'est le site, d'où viennent les annuaires.
 - Les critères actifs résumés dans la barre (rubriques cochées dans une
   branche repliée ou un autre volume), chacun retirable.
@@ -88,22 +87,28 @@ d'ici.
   langue dans l'URL ou préférence du navigateur). Le texte des annuaires
   n'est jamais traduit.
 
-## Frise et liens
+## Temps et liens
 
 - Certitude des liens, quand la jointure de soduco la donnera : ne montrer
-  que les liens sûrs, ou les tracer autrement.
+  que les liens sûrs, ou colorer chaque tronçon de la barre selon la sienne
+  (un trait par lien, déjà).
+- Les périodes sans annuaire d'après la date de fin des volumes
+  (`temporal.end` de soduco, à exporter), plutôt qu'à l'année.
 - Liens entre rubriques : soduco apparie aussi les rubriques entre volumes
   (cas 1-N).
 - Lignées coupées par une année manquante : un appariement qui saute un
   volume serait à demander à soduco.
-- Beaucoup de volumes : télécharger les volumes entiers ne tient plus
-  au-delà d'une dizaine ; un fichier plus léger (par volume, ses entrées et
-  le texte de leurs entrées liées) serait à concevoir.
-- Sur plus d'une vingtaine d'années, les repères se chevauchent (simulé
-  sur un siècle : barres bosselées) : plafonner leur taille par l'écart
-  entre deux années (`min()` et unités de conteneur), pour que des volumes
-  successifs forment une barre continue, sans changer de mode.
-- Zoom et déplacement sur un siècle d'annuaires (`d3-zoom`).
+- Poids : toute visite télécharge tous les volumes et leurs liens (7 Mo
+  compressés pour quatre volumes) ; au-delà d'une dizaine de
+  volumes, un fichier plus léger (par volume, ses entrées et le texte de
+  leurs entrées liées) serait à concevoir.
+- Un réglage pour masquer la colonne du temps, si elle gêne la lecture du
+  texte.
+- Quand la période ne tiendra plus dans la colonne (au-delà d'une
+  quinzaine d'années) : défilement ou zoom (`d3-zoom`). Un défilement de
+  l'axe, l'année du volume au focus à gauche, a été essayé puis retiré : il
+  cachait une partie des lignées et captait les gestes du navigateur
+  (page précédente / suivante sous Firefox).
 - Glisser une entrée de la Liste dans une collection : sprint à venir
   (`docs/SPRINTS.md`).
 

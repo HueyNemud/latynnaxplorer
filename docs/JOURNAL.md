@@ -28,7 +28,8 @@ Ce qui a été fait, en bref, le plus récent en haut ; le détail est dans
 - **Texte masqué** (`.visually-hidden`, en position absolue) : il échappe
   à l'`overflow: hidden` d'un parent non positionné et fait déborder la
   vue ; le placer hors du texte coupé. Pas d'élément interactif dans un
-  `<summary>` : les repères de la Frise n'y sont pas des boutons.
+  `<summary>` (Biome le croit statique : exception justifiée pour y
+  suivre le survol).
 - **CSS** : `calc()` refuse un `0` sans unité dans une somme ; épaisseurs en
   pixels entiers (1,5 px s'affiche tantôt sur 1, tantôt sur 2) ; Firefox
   fond la marge haute d'un premier enfant dans celle de son parent, et
@@ -74,12 +75,21 @@ Ce qui a été fait, en bref, le plus récent en haut ; le détail est dans
   exportés ; tous un pour un. Jointure `splink` demandée à soduco.
 - Lignées calculées dans le navigateur (`lib/query/lineage.ts`) : 47 ms
   pour indexer les 40 555 liens.
-- Onglets List | Timeline au-dessus de la barre, vue dans l'URL (`view`) ;
-  la Frise télécharge tous les volumes et leurs liens.
-- Frise : axe des années (`d3-scale`), un repère par entrée, un trait par
-  lien, colonne du volume au focus ; une ligne s'ouvre sur sa lignée en
-  éléments de la Liste. Simulée sur 15 ans (lisible) et sur un siècle
-  (repères fondus en barres : `docs/IDEES.md`).
+- Pas de vue Frise : essayée à part (onglets List | Timeline), elle
+  n'était que la Liste en mieux. La Liste porte donc une colonne du temps
+  à la place des pages : axe des années (`d3-scale`), lignée en barre
+  continue, colonne du volume au focus ; une entrée liée déplie sa
+  lignée, dont chaque entrée déplie sa fiche, l'entrée survolée marquée
+  sur la barre. La piste prend la place au-delà de 40 rem de texte ; sur
+  les années sans annuaire, une barre n'est qu'un contour. Un défilement
+  de l'axe (année du volume au focus à gauche) a été essayé puis retiré :
+  trop de mécanique pour une période qui tient déjà, et des gestes captés
+  au navigateur. Simulée sur 15 ans
+  (lisible) et sur un siècle (une barre par durée de présence).
+- Toute visite télécharge le volume au focus, puis les autres et les liens
+  (7 Mo compressés en tout) : la Liste paraît en 1,2 s, les barres en
+  2,3 s (serveur local).
+- Vue collée aux panneaux (12 px), plutôt que centrée.
 
 ## 2026-11-25 — Volume au focus (sprint 24)
 

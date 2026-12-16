@@ -24,7 +24,7 @@ de revenir.
   fixture (`scripts/fixture.ts`).
 - Interface en anglais ; le texte des annuaires n'est jamais traduit.
 - Bibliothèques : d'une bibliothèque de référence, on ne prend que les
-  modules qui servent (`d3-scale` pour l'axe de la Frise, pas
+  modules qui servent (`d3-scale` pour l'axe du temps, pas
   `d3-selection`, qui disputerait le DOM à React) ; `csv-parse` lit les
   CSV de soduco dans les scripts d'export.
 
@@ -64,8 +64,9 @@ de revenir.
   tolérante »).
 - Zones de la recherche : aucune ou toutes = tout le texte, comme sans
   rubrique cochée = tout le volume.
-- La Liste ne télécharge que le volume au focus ; la Frise, tous les
-  volumes qu'elle montre, entiers. Un volume chargé reste en mémoire. Une
+- Le volume au focus est téléchargé d'abord ; puis tous les autres,
+  entiers, et leurs liens, pour la colonne du temps. Un volume chargé reste
+  en mémoire. Une
   requête parcourt tout le volume, sans index.
 - Le contexte n'est jamais compté dans la sélection.
 - Export de la sélection en CSV, fabriqué dans le navigateur : une ligne
@@ -91,9 +92,6 @@ de revenir.
 - Une barre de la sélection (critères, export) commune à toutes les vues,
   puis les réglages (`docs/DESIGN.md`, « Barre de la sélection et
   réglages »).
-- Une vue à la fois, choisie par des onglets au-dessus de la barre et
-  gardée dans l'URL (`view`) ; écarté : un sélecteur au bout de la barre,
-  qui la fait passer à la ligne.
 - Radix Themes pour toute l'interface (iris sur gris mauve), feuille
   importée entière, et ses icônes (`@radix-ui/react-icons`) ;
   `app/globals.css` ne garde que ce que Radix n'a pas. Écartés sur maquette : Primer React, shadcn/ui (Tailwind obligatoire).
@@ -119,15 +117,21 @@ de revenir.
   (lecture coupée) et la virtualisation (dépendance, mal accordée aux
   rubriques emboîtées et aux intitulés fixés).
 
-## Vue Frise (`docs/DESIGN.md`, « Frise »)
+## Liste et temps (`docs/DESIGN.md`, « Liste et temps »)
 
-- Une ligne par entrée sélectionnée et sa lignée, l'abscisse en années ;
-  les entrées liées des autres volumes sont du contexte.
-- Mêmes états et même densité que la Liste : ligne compacte ou ouverte
-  (toute la lignée, en éléments de la Liste) ; une seule entrée
-  sélectionnée ouvre sa ligne ; tranches de 200 lignes.
+- Pas de vue Frise à part : la Liste porte une colonne du temps, à la
+  place de celle des pages (la page reste dans la fiche). Écartées : une
+  vue Frise à côté de la Liste, choisie par des onglets (deux fois la même
+  liste), et un réglage pour masquer la colonne (`docs/IDEES.md`).
+- La lignée, une barre continue sur un axe en années ; une entrée liée
+  déplie sa lignée, dont chaque entrée déplie sa fiche (entrée → lignée →
+  fiche, plutôt qu'entrée → fiche → lignée).
 - Dessinée en React et CSS, sur Radix ; l'échelle du temps et ses
   graduations par `d3-scale`.
+- Toute la période tient dans la colonne, sans défilement : essayé (axe
+  qui défile, l'année du volume au focus à gauche), il cachait une partie
+  des lignées et captait les gestes du navigateur, pour 6 ans qui tiennent
+  déjà (`docs/IDEES.md`).
 
 ## Facettes (`docs/composants/facettes.md`)
 
