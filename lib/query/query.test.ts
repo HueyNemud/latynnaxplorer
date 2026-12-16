@@ -22,15 +22,7 @@ describe("parseQuery", () => {
   });
 
   it("ignore les paramètres inconnus", () => {
-    expect(parseQuery(new URLSearchParams(`page=2&subtree=${ID}`))).toEqual({ subtree: [ID] });
-  });
-
-  it("lit la vue ; la Liste est celle par défaut", () => {
-    expect(parseQuery(new URLSearchParams(`view=timeline&subtree=${ID}`))).toEqual({
-      view: "timeline",
-      subtree: [ID],
-    });
-    expect(parseQuery(new URLSearchParams("view=list"))).toEqual({});
+    expect(parseQuery(new URLSearchParams(`view=list&subtree=${ID}`))).toEqual({ subtree: [ID] });
   });
 
   it("lit le texte cherché, blancs réduits", () => {
@@ -94,8 +86,6 @@ describe("parseQuery", () => {
     ["texte répété", "text=a&text=b"],
     ["volume répété", "volume=a&volume=b"],
     ["zone inconnue", "text=a&in=loc"],
-    ["vue inconnue", "view=map"],
-    ["vue répétée", "view=list&view=timeline"],
   ])("refuse un paramètre %s", (_, search) => {
     expect(() => parseQuery(new URLSearchParams(search))).toThrow(QueryError);
   });
@@ -113,7 +103,6 @@ describe("serializeQuery", () => {
     { subtree: [ID], text: "paix" },
     { volume: "1807_AD75", text: "paix" },
     { text: "paix", zones: ["desc", "other"] },
-    { view: "timeline", volume: "1807_AD75", text: "paix" },
     {},
   ])("est relue à l'identique par parseQuery : %o", (query) => {
     expect(parseQuery(serializeQuery(query))).toEqual(query);
