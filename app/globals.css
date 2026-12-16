@@ -35,7 +35,8 @@ body {
 }
 
 /* Vue (à côté des facettes, ou seule) : la hauteur de la fenêtre, en étages de toute sa largeur
-   (Explorer : la barre, puis la liste) ; le contenu de chacun centré, 64 rem de large au plus */
+   (Explorer : les onglets, la barre, puis la vue) ; le contenu de chacun collé aux panneaux,
+   64 rem de large au plus */
 .view {
   display: flex;
   flex-direction: column;
@@ -43,7 +44,8 @@ body {
 }
 
 .view > * {
-  padding-inline: max(var(--space-5), (100% - 64rem) / 2);
+  padding-left: var(--space-3);
+  padding-right: max(var(--space-5), 100% - 64rem - var(--space-3));
 }
 
 /* listes : rien de la typographie par défaut (le site n'a pas de listes à puces) */
