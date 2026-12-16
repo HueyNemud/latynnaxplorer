@@ -91,7 +91,9 @@ de revenir.
 - Une barre de la sélection (critères, export) commune à toutes les vues,
   puis les réglages (`docs/DESIGN.md`, « Barre de la sélection et
   réglages »).
-- Une vue à la fois, choisie dans la barre et gardée dans l'URL (`view`).
+- Une vue à la fois, choisie par des onglets au-dessus de la barre et
+  gardée dans l'URL (`view`) ; écarté : un sélecteur au bout de la barre,
+  qui la fait passer à la ligne.
 - Radix Themes pour toute l'interface (iris sur gris mauve), feuille
   importée entière, et ses icônes (`@radix-ui/react-icons`) ;
   `app/globals.css` ne garde que ce que Radix n'a pas. Écartés sur maquette : Primer React, shadcn/ui (Tailwind obligatoire).

@@ -41,6 +41,7 @@ export function SearchForm({ query }: { query: Query }) {
             go(parseQuery(params));
           }}
         >
+          {query.view !== undefined && <input type="hidden" name="view" value={query.view} />}
           {query.volume !== undefined && <input type="hidden" name="volume" value={query.volume} />}
           {/* clé : des boutons neufs à chaque requête, comme le champ */}
           <ZoneToggles key={zones?.join()} zones={zones} live={text !== undefined} />

@@ -49,6 +49,7 @@ function sameFacets(a: FacetsProps, b: FacetsProps): boolean {
     a.volumes === b.volumes &&
     a.focus === b.focus &&
     a.ready === b.ready &&
+    a.query.view === b.query.view &&
     a.query.text === b.query.text &&
     a.query.zones?.join() === b.query.zones?.join() &&
     a.sections.length === b.sections.length &&
@@ -166,11 +167,11 @@ export const Facets = memo(function Facets({
                     // les rubriques de celui-ci (les facettes remontées rouvrent Contents)
                     onClick={() => {
                       if (v.id === focus) return setPanels(2);
-                      const { text, zones } = query;
+                      const { view, text, zones } = query;
                       window.history.pushState(
                         null,
                         "",
-                        queryUrl(pathname, { volume: v.id, text, zones }),
+                        queryUrl(pathname, { view, volume: v.id, text, zones }),
                       );
                     }}
                   >

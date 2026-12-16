@@ -160,9 +160,10 @@ puis les réglages de l'application.
   menu de cases à cocher, hors de l'URL, mémorisées dans le navigateur.
   Une section General (Show out-of-scope elements, décochée d'emblée),
   puis une par vue (List : Span colors, les fonds des empans).
-- **Vue** : après le trait, « List | Timeline » (`SegmentedControl` de
-  Radix) choisit la vue ; elle est dans l'URL (`view`), pour qu'un lien
-  partagé la rouvre. Changer de vue ne change pas la sélection.
+- **Vue** : au-dessus de la barre, des onglets « List | Timeline »
+  (`TabNav` de Radix) choisissent la vue. Chacun est un lien : la vue est
+  dans l'URL (`view`), pour qu'un lien partagé la rouvre. Changer de vue
+  ne change pas la sélection.
 
 ## Frise
 

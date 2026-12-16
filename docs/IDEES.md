@@ -50,6 +50,7 @@ d'ici.
 
 ## Accueil et barre
 
+- Des onglets des vues beaucoup plus saillants.
 - Une page d'accueil : ce qu'est le site, d'où viennent les annuaires.
 - Les critères actifs résumés dans la barre (rubriques cochées dans une
   branche repliée ou un autre volume), chacun retirable.

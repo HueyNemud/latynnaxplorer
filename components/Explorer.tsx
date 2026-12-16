@@ -9,10 +9,12 @@ import { Flex, Spinner, Text } from "@radix-ui/themes";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { type Exploration, explore } from "../lib/query/explore.ts";
+import { indexLinks } from "../lib/query/lineage.ts";
 import { parseQuery, type Query, QueryError } from "../lib/query/query.ts";
 import { NodeNotFoundError } from "../lib/query/resolve.ts";
 import {
   indexVolume,
+  type LinksFile,
   type LoadedVolume,
   type VolumeIndex,
   volumeName,
@@ -23,7 +25,11 @@ import { Facets } from "./Facets.tsx";
 import { NodeList } from "./NodeList.tsx";
 import { SearchForm } from "./SearchForm.tsx";
 import { Settings, useSetting } from "./Settings.tsx";
+import { Timeline } from "./Timeline.tsx";
 import { fetchJson, useDownloads } from "./useDownloads.ts";
+import { ViewTabs } from "./ViewTabs.tsx";
+
+const asLinks = (file: LinksFile) => file;
 
 /** `index` : adresse de l'index des volumes, absolue ou relative à la page. */
 export function Explorer({ index }: { index: string }) {
@@ -52,7 +58,8 @@ export function Explorer({ index }: { index: string }) {
   return <Volumes index={loadedIndex} />;
 }
 
-/** Le volume de la requête, chargé à la demande, et la requête résolue dessus. */
+/** Les fichiers dont la vue a besoin, chargés à la demande, et la requête résolue sur le volume
+ * au focus. */
 function Volumes({ index }: { index: VolumeIndex }) {
   const { volumes } = index;
   const search = useSearchParams().toString();
@@ -74,10 +81,31 @@ function Volumes({ index }: { index: VolumeIndex }) {
     if (focused) document.title = volumeName(focused);
   }, [focused]);
 
-  // la Liste ne télécharge que le volume au focus
-  const volumeUrls = useMemo(() => (focused ? [focused.url] : []), [focused]);
-  const { files: loaded, failed } = useDownloads(volumeUrls, indexVolume);
+  // la Liste ne télécharge que le volume au focus ; la Frise, tout ce qu'elle montre : tous les
+  // volumes et leurs liens
+  const timeline = query !== "bad-request" && query.view === "timeline";
+  const volumeUrls = useMemo(
+    () => (timeline ? volumes.map((v) => v.url) : focused ? [focused.url] : []),
+    [timeline, volumes, focused],
+  );
+  const { files: loaded, failed: volumesFailed } = useDownloads(volumeUrls, indexVolume);
+  const linkUrls = useMemo(
+    () => (timeline ? index.links.map((l) => l.url) : []),
+    [timeline, index],
+  );
+  const { files: linkFiles, failed: linksFailed } = useDownloads(linkUrls, asLinks);
+  const failed = volumesFailed || linksFailed;
   const volume = focused && loaded.get(focused.url);
+  // la Frise est prête quand tous ses fichiers le sont
+  const links = useMemo(
+    () =>
+      timeline &&
+      volumeUrls.every((url) => loaded.has(url)) &&
+      linkUrls.every((url) => linkFiles.has(url))
+        ? indexLinks(linkUrls.map((url) => linkFiles.get(url) as LinksFile))
+        : undefined,
+    [timeline, volumeUrls, loaded, linkUrls, linkFiles],
+  );
 
   // résultat montré : seulement une fois le volume chargé ; le dernier prêt reste affiché pendant
   // le chargement d'un autre
@@ -128,6 +156,7 @@ function Volumes({ index }: { index: VolumeIndex }) {
         ready={shown.volume === volume}
       />
       <div className={spanColors ? "view" : "view no-span-colors"}>
+        <ViewTabs query={shown.query} />
         {/* la barre de la sélection, puis les réglages de l'application */}
         <Flex align="center" gap="3" pt="4" pb="2">
           <Flex align="center" gap="2" flexGrow="1" wrap="wrap">
@@ -142,29 +171,39 @@ function Volumes({ index }: { index: VolumeIndex }) {
           />
         </Flex>
         <div className="view-scroll">
-          {selection.length > 0 ? (
+          {selection.length === 0 ? (
+            <NoMatch />
+          ) : shown.query.view !== "timeline" ? (
             <NodeList selection={selection} volume={shown.volume} search={shown.query} />
+          ) : links === undefined ? (
+            <Waiting />
           ) : (
-            // vue vide : les critères ne trouvent rien (sans critère, tout est sélectionné)
-            <Flex
-              className="empty"
-              direction="column"
-              align="center"
-              justify="center"
-              gap="2"
-              minHeight="60vh"
-            >
-              <Text size="6" color="gray" aria-hidden="true">
-                ∅
-              </Text>
-              <Text size="2" color="gray">
-                No match
-              </Text>
-            </Flex>
+            <Timeline selection={selection} volume={shown.volume} links={links} />
           )}
         </div>
       </div>
     </div>
+  );
+}
+
+/** Vue vide : les critères ne trouvent rien (sans critère, tout est sélectionné). */
+function NoMatch() {
+  return (
+    <Flex
+      className="empty"
+      direction="column"
+      align="center"
+      justify="center"
+      gap="2"
+      minHeight="60vh"
+    >
+      <Text size="6" color="gray" aria-hidden="true">
+        ∅
+      </Text>
+      <Text size="2" color="gray">
+        No match
+      </Text>
+    </Flex>
   );
 }
 
