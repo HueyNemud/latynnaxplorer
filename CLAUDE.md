@@ -1,7 +1,7 @@
 # latynnaxplorer
 
 Site d'exploration des annuaires commerciaux de Paris traités par le projet
-voisin `../adresses_revolutionnaires` (numrev).
+voisin `../latynnaextract` (soduco).
 
 ## À lire d'abord
 
@@ -17,7 +17,7 @@ voisin `../adresses_revolutionnaires` (numrev).
   données, aux fonctionnalités (même mineures) ou aux dépendances.
 - Pas de rétro-compatibilité par défaut : le projet est en développement
   initial.
-- `data/` et le projet numrev sont en lecture seule.
+- `data/` et le projet soduco sont en lecture seule.
 - Les hooks Git ne sont jamais contournés (`--no-verify` interdit).
 
 ## Façon de travailler
@@ -35,7 +35,7 @@ voisin `../adresses_revolutionnaires` (numrev).
 - En fin de sprint ou d'étape : `docs/JOURNAL.md` (et `docs/DECISIONS.md`
   si une décision structurante a été prise) à jour dans la branche, puis
   `docs/SPRINTS.md` revu avec l'utilisateur.
-- Une demande au projet numrev s'écrit dans `docs/demandes/`, sous forme de
+- Une demande au projet soduco s'écrit dans `docs/demandes/`, sous forme de
   prompt que l'utilisateur transmet ; on n'y modifie rien.
 - Une idée écartée ou reportée va dans `docs/IDEES.md`, sans être faite.
 

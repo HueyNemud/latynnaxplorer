@@ -35,7 +35,7 @@ describe("toVolumeFile", () => {
     );
   });
 
-  it("rattache à la racine (null) les nœuds dont le parent est la racine numrev", () => {
+  it("rattache à la racine (null) les nœuds dont le parent est la racine soduco", () => {
     const parents = Object.fromEntries(file.nodes.map((n) => [n.id, n.parentId]));
     expect(parents).toEqual({ [T1]: null, [T2]: T1, [E1]: T2, [E2]: T2, [E3]: T1, [O1]: T2 });
   });

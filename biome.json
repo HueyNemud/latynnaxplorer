@@ -7,7 +7,12 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/*.md", "!scripts/schemas/numrev-*.schema.json"]
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!scripts/schemas/document.schema.json",
+      "!scripts/schemas/structure.schema.json"
+    ]
   },
   "formatter": {
     "enabled": true,

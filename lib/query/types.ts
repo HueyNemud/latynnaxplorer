@@ -13,7 +13,7 @@ export interface Span {
   normalized: string;
 }
 
-/** Boîte du nœud sur une page du PDF (repère numrev 0–1000, origine en haut à gauche). */
+/** Boîte du nœud sur une page du PDF (repère soduco 0–1000, origine en haut à gauche). */
 export interface Anchor {
   page: number;
   x0: number;
@@ -48,7 +48,7 @@ export interface FacetSection {
   id: string;
   /** rubrique parente ; null au premier niveau du volume */
   parentId: string | null;
-  /** intitulé tel que numrev le donne */
+  /** intitulé tel que soduco le donne */
   text: string;
   /** entrées du sous-arbre, la rubrique comprise, qui contiennent le texte cherché s'il y en a un */
   entries: number;

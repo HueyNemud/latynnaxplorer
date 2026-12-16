@@ -1,7 +1,7 @@
 # latynnaxplorer
 
 Exploration visuelle des annuaires commerciaux parisiens traités par la
-chaîne numrev (`../adresses_revolutionnaires`). Un site statique : chaque
+chaîne soduco (`../latynnaextract`). Un site statique : chaque
 annuaire est un fichier, téléchargé quand on en a besoin, et interrogé dans
 le navigateur (`lib/query/`). La sélection s'affiche dans la vue Liste, sous
 la barre de la sélection, avec à gauche les facettes de structure (volumes et
@@ -19,7 +19,7 @@ pnpm volume:export data/1807   # public/volumes/<volume>.json et index.json
 pnpm dev                       # site sur http://localhost:3000
 ```
 
-L'export se refait seulement quand le volume change (nouvel export numrev)
+L'export se refait seulement quand le volume change (nouvel export soduco)
 ou pour en ajouter un autre ; `public/volumes/` n'est pas versionné.
 
 Pour essayer le site tel qu'il sera mis en ligne, plus rapide que
@@ -57,8 +57,8 @@ La requête est dans l'URL (`docs/SCENARIOS.md`) :
 
 `data/` n'est pas versionné. Un volume occupe un dossier `data/<volume>/` :
 
-- `<volume>.document.json` et `<volume>.structure.json` : livrable numrev
-  (`numrev export`), copié de `annuaires/<volume>/` du projet numrev ;
+- `<volume>.document.json` et `<volume>.structure.json` : livrable soduco
+  (`soduco export`), copié de `annuaires/<volume>/` du projet soduco ;
 - `volume.json` : métadonnées Dublin Core écrites à la main, dont
   l'intervalle `temporal` (`start`, `end` en AAAA-MM-JJ).
 

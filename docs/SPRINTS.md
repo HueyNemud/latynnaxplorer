@@ -10,7 +10,7 @@ dépendances, choix discutables).
 
 | Sprint | PR | Résultat |
 |---|---|---|
-| Modèle de données | #1 | schéma, validation et import d'un volume numrev |
+| Modèle de données | #1 | schéma, validation et import d'un volume soduco |
 | 1, intégration continue | #2 | CI, `main` protégée, Renovate |
 | 2, requête → sous-graphe | #10 | `?subtree=`, sous-graphe induit, base de test |
 | Entretien | #7, #8, #11, #26, #27 | `postgres` v4, TypeScript 7, hooks sur tout ce que Biome vérifie |
@@ -48,13 +48,13 @@ dépendances, choix discutables).
   et Contents repliés au chargement (`matchMedia`, lu une fois). Pas de
   tiroir.
 
-## Hors sprint : demandes à numrev
+## Hors sprint : demandes à soduco
 
 À transmettre par l'utilisateur ; rien n'est contourné ici.
 
-- `docs/demandes/numrev_intitules_titres.md` : deux intitulés de titres
+- `docs/demandes/soduco_intitules_titres.md` : deux intitulés de titres
   gardent des marques Markdown (`##` au milieu, `\` final).
-- `docs/demandes/numrev_noeud_racine.md` : un vrai nœud racine par volume.
+- `docs/demandes/soduco_noeud_racine.md` : un vrai nœud racine par volume.
   Sans lui, 1807 a 133 racines, et ses 90 éléments hors champ à la racine ne
   se sélectionnent que par la recherche, réglage coché.
 

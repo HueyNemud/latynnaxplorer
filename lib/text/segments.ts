@@ -1,5 +1,5 @@
 // Découpe du texte imprimé d'un nœud en segments à rendre (docs/composants/noeud-liste.md).
-// Le texte de numrev porte l'emphase en Markdown (`*en gros*`, `\*` pour un astérisque) ; les
+// Le texte de soduco porte l'emphase en Markdown (`*en gros*`, `\*` pour un astérisque) ; les
 // empans y sont repérés en points de code du texte brut, marques comprises. Emphase et empans
 // ne s'emboîtent pas toujours (un empan peut commencer au milieu d'une emphase) : on découpe
 // aux bornes des deux, et à celles des correspondances du texte cherché (lib/text/matches.ts).

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "numrev-structure/2",
-  "title": "Couche structurée d'un volume (numrev export)",
+  "title": "Couche structurée d'un volume (soduco export)",
   "description": "Titres, entrées et éléments hors champ d'un volume, les empans SUBJ / DESC / ADDR des entrées et les membres des groupes à accolade, chacun renvoyant aux lignes de la couche documentaire. Voir docs/format_export.md.",
   "type": "object",
   "additionalProperties": false,

@@ -1,15 +1,15 @@
-# Demande à numrev : un vrai nœud racine par volume
+# Demande à soduco : un vrai nœud racine par volume
 
-Prompt destiné à un agent qui travaille dans `../adresses_revolutionnaires`
-(numrev). Rédigé le 2026-11-19 depuis latynnaxplorer.
+Prompt destiné à un agent qui travaille dans `../latynnaextract`
+(soduco). Rédigé le 2026-11-19 depuis latynnaxplorer.
 
 ---
 
 ## Contexte
 
 Le projet voisin `../latynnaxplorer` (site d'exploration des annuaires)
-importe le livrable de `numrev export` en lecture seule, sans rien corriger :
-numrev fait foi. On y sélectionne des nœuds par des critères qui se
+importe le livrable de `soduco export` en lecture seule, sans rien corriger :
+soduco fait foi. On y sélectionne des nœuds par des critères qui se
 combinent ; l'un d'eux est **un nœud et tout son sous-arbre** (rubrique,
 entrée ou élément hors champ, avec tous ses descendants). Pour ouvrir un
 annuaire entier, ou, plus tard, restreindre une recherche à un volume parmi
@@ -37,7 +37,7 @@ Aucun nœud ne désigne le volume entier.
    propre au volume (stable d'un export à l'autre, par exemple dérivé de
    l'identifiant du volume), le seul titre sans parent (`parent: null`).
 2. Lui donner un intitulé (`heading`, `text`) qui nomme le volume, par
-   exemple son titre : à numrev de dire d'où il vient (métadonnées du
+   exemple son titre : à soduco de dire d'où il vient (métadonnées du
    volume, page de titre). Il n'a pas de ligne dans le document : `lines`
    vide, `range` et `pages` à définir (vides, ou tout le volume).
 3. Garder les autres règles : les titres de premier niveau, et les entrées

@@ -1,4 +1,4 @@
-// Passage des fichiers validés d'un volume numrev à son fichier pour le navigateur
+// Passage des fichiers validés d'un volume soduco à son fichier pour le navigateur
 // (lib/query/volume.ts) : simple projection, sans correction. Ce qui se déduit est omis (ordre
 // de lecture, texte normalisé égal à celui de l'empan, empans et ancres absents).
 
@@ -78,7 +78,7 @@ export function toVolumeFile({ volume: meta, document, structure }: VolumeFiles)
     return order;
   };
 
-  // Un nœud par titre numrev (une rubrique), entrée et élément hors champ ; le texte d'une
+  // Un nœud par titre soduco (une rubrique), entrée et élément hors champ ; le texte d'une
   // rubrique est son intitulé (« heading »).
   const items = [
     ...structure.titles.map((t) => ({

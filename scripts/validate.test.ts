@@ -14,7 +14,7 @@ describe("validateVolume", () => {
     expect(() => validateVolume(files)).toThrow(/^structure\.json : non conforme.*\/entries\/0/);
   });
 
-  it("refuse une autre version du format numrev", () => {
+  it("refuse une autre version du format soduco", () => {
     const files = fixture();
     files.document.schema = "numrev-document/2";
     expect(() => validateVolume(files)).toThrow(/^document\.json : non conforme/);
