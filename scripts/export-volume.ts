@@ -35,9 +35,11 @@ const name = `${file.volume.id}.json`;
 writeFileSync(join(out, name), json);
 
 const indexPath = join(out, "index.json");
-const index: VolumeIndex = existsSync(indexPath)
-  ? JSON.parse(readFileSync(indexPath, "utf8"))
-  : { volumes: [] };
+const index: VolumeIndex = {
+  volumes: [],
+  links: [],
+  ...(existsSync(indexPath) ? JSON.parse(readFileSync(indexPath, "utf8")) : {}),
+};
 writeFileSync(
   indexPath,
   `${JSON.stringify(withVolume(index, { ...file.volume, url: name }), null, 2)}\n`,

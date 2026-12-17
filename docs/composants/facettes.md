@@ -32,15 +32,15 @@ Relevé sur 1807 :
 │   1810   │e│   ☐ DOCTEURS EN MÉDECINE.   335│n│                    │
 │          │s│   …                            │t│                    │
 └──────────┴─┴────────────────────────────────┴─┴────────────────────┘
-  Volumes  bande      Contents               bande  vue (centrée, 64 rem au plus)
+  Volumes  bande      Contents               bande  vue (collée, 64 rem au plus)
 ```
 
 ◉ case ronde (volume au focus seulement) ; ☑ case cochée ; ▣ case couverte ; ▶ encoche
 du volume au focus.
 
 Grille de trois colonnes collée au bord gauche de la fenêtre ; chaque
-panneau tient la hauteur de la fenêtre et défile à part. La vue est centrée
-dans la place qui reste, 64 rem au plus.
+panneau tient la hauteur de la fenêtre et défile à part. La vue suit, collée
+aux panneaux (12 px), 64 rem au plus ; la place qui reste est à droite.
 
 ## Panneau
 

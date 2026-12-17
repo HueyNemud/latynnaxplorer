@@ -23,6 +23,10 @@ de revenir.
 - Requêtes et règles des cases en fonctions pures de `lib/`, testées sur la
   fixture (`scripts/fixture.ts`).
 - Interface en anglais ; le texte des annuaires n'est jamais traduit.
+- Bibliothèques : d'une bibliothèque de référence, on ne prend que les
+  modules qui servent (`d3-scale` pour l'axe du temps, pas
+  `d3-selection`, qui disputerait le DOM à React) ; `csv-parse` lit les
+  CSV de soduco dans les scripts d'export.
 
 ## Données et modèle (`docs/MODELE_DONNEES.md`)
 
@@ -33,8 +37,14 @@ de revenir.
   se déduit.
 - Un seul type de nœud (rubrique, entrée, élément hors champ), un seul
   ordre de lecture ; un groupe à accolade est un seul nœud.
-- Arcs jamais stockés : `member_of`, `child_of`, `follows` se déduisent
-  des nœuds, et ne seront calculés que pour une vue qui les montre.
+- Arcs d'un volume jamais stockés : `member_of`, `child_of`, `follows`
+  se déduisent des nœuds, et ne seront calculés que pour une vue qui les
+  montre.
+- Liens entre volumes stockés, car ils ne se déduisent pas : un fichier
+  par paire de volumes successifs, les seules paires d'uuid, tirées de
+  l'appariement `splink` de soduco en attendant sa jointure ; lignées
+  calculées dans le navigateur. Tous les liens sont montrés, sans
+  distinction de certitude.
 - Rien ne suppose qu'une rubrique soit d'un seul tenant tant que soduco ne
   le garantit pas.
 
@@ -54,8 +64,10 @@ de revenir.
   tolérante »).
 - Zones de la recherche : aucune ou toutes = tout le texte, comme sans
   rubrique cochée = tout le volume.
-- Seul le volume au focus se télécharge ; un volume chargé reste en
-  mémoire. Une requête parcourt tout le volume, sans index.
+- Le volume au focus est téléchargé d'abord ; puis tous les autres,
+  entiers, et leurs liens, pour la colonne du temps. Un volume chargé reste
+  en mémoire. Une
+  requête parcourt tout le volume, sans index.
 - Le contexte n'est jamais compté dans la sélection.
 - Export de la sélection en CSV, fabriqué dans le navigateur : une ligne
   par nœud, une colonne par niveau de rubrique et par libellé d'empan
@@ -104,6 +116,22 @@ de revenir.
 - Sélection montrée par tranches de 200 nœuds ; écartées : la pagination
   (lecture coupée) et la virtualisation (dépendance, mal accordée aux
   rubriques emboîtées et aux intitulés fixés).
+
+## Liste et temps (`docs/DESIGN.md`, « Liste et temps »)
+
+- Pas de vue Frise à part : la Liste porte une colonne du temps, à la
+  place de celle des pages (la page reste dans la fiche). Écartées : une
+  vue Frise à côté de la Liste, choisie par des onglets (deux fois la même
+  liste), et un réglage pour masquer la colonne (`docs/IDEES.md`).
+- La lignée, une barre continue sur un axe en années ; une entrée liée
+  déplie sa lignée, dont chaque entrée déplie sa fiche (entrée → lignée →
+  fiche, plutôt qu'entrée → fiche → lignée).
+- Dessinée en React et CSS, sur Radix ; l'échelle du temps et ses
+  graduations par `d3-scale`.
+- Toute la période tient dans la colonne, sans défilement : essayé (axe
+  qui défile, l'année du volume au focus à gauche), il cachait une partie
+  des lignées et captait les gestes du navigateur, pour 6 ans qui tiennent
+  déjà (`docs/IDEES.md`).
 
 ## Facettes (`docs/composants/facettes.md`)
 

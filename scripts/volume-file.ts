@@ -129,6 +129,7 @@ export function toVolumeFile({ volume: meta, document, structure }: VolumeFiles)
 /** L'index, le volume y étant ajouté ou remplacé ; dans l'ordre des dates. */
 export function withVolume(index: VolumeIndex, volume: IndexedVolume): VolumeIndex {
   return {
+    ...index,
     volumes: [...index.volumes.filter((v) => v.id !== volume.id), volume].sort(
       (a, b) => a.temporalStart.localeCompare(b.temporalStart) || a.id.localeCompare(b.id),
     ),

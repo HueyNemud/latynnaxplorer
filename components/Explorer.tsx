@@ -1,57 +1,66 @@
 "use client";
 
 // Page d'exploration (docs/DESIGN.md) : les facettes, puis la barre et la vue. L'index des volumes
-// est lu à l'arrivée, le volume de la requête téléchargé quand on le demande, puis la requête de
-// l'URL résolue dessus (explore). Facettes et recherche changent
+// est lu à l'arrivée, les fichiers dont la vue a besoin téléchargés quand on les demande
+// (useDownloads), puis la requête de l'URL résolue sur le volume au focus (explore). Facettes et recherche changent
 // l'URL par l'API History, sans recharger la page ; Next garde useSearchParams à jour.
 
 import { Flex, Spinner, Text } from "@radix-ui/themes";
 import { useSearchParams } from "next/navigation";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { type Exploration, explore } from "../lib/query/explore.ts";
+import { indexLinks } from "../lib/query/lineage.ts";
 import { parseQuery, type Query, QueryError } from "../lib/query/query.ts";
 import { NodeNotFoundError } from "../lib/query/resolve.ts";
 import {
-  type IndexedVolume,
   indexVolume,
+  type LinksFile,
   type LoadedVolume,
-  type VolumeFile,
   type VolumeIndex,
   volumeName,
 } from "../lib/query/volume.ts";
 import { plainText } from "../lib/text/segments.ts";
+import { emptyYears, timeScale } from "../lib/timeline/scale.ts";
 import { ExportButton } from "./ExportButton.tsx";
 import { Facets } from "./Facets.tsx";
 import { NodeList } from "./NodeList.tsx";
 import { SearchForm } from "./SearchForm.tsx";
 import { Settings, useSetting } from "./Settings.tsx";
+import { fetchJson, useDownloads } from "./useDownloads.ts";
+
+const asLinks = (file: LinksFile) => file;
 
 /** `index` : adresse de l'index des volumes, absolue ou relative à la page. */
 export function Explorer({ index }: { index: string }) {
-  const [volumes, setVolumes] = useState<IndexedVolume[] | "error">();
+  const [loadedIndex, setLoadedIndex] = useState<VolumeIndex | "error">();
   useEffect(() => {
     let live = true;
     const base = new URL(index, window.location.href);
     fetchJson<VolumeIndex>(base.href)
-      .then(({ volumes }) => {
-        // adresses des volumes rendues absolues, relatives à celle de l'index
-        const resolved = volumes.map((v) => ({ ...v, url: new URL(v.url, base).href }));
-        if (live) setVolumes(resolved);
+      .then(({ volumes, links }) => {
+        // adresses des fichiers rendues absolues, relatives à celle de l'index
+        const absolute = <T extends { url: string }>(f: T) => ({
+          ...f,
+          url: new URL(f.url, base).href,
+        });
+        if (live) setLoadedIndex({ volumes: volumes.map(absolute), links: links.map(absolute) });
       })
-      .catch(() => live && setVolumes("error"));
+      .catch(() => live && setLoadedIndex("error"));
     return () => {
       live = false;
     };
   }, [index]);
 
-  if (volumes === undefined) return <Waiting />;
-  if (volumes === "error") return <Message>The list of volumes could not be loaded.</Message>;
-  if (volumes.length === 0) return <Message>No volume.</Message>;
-  return <Volumes volumes={volumes} />;
+  if (loadedIndex === undefined) return <Waiting />;
+  if (loadedIndex === "error") return <Message>The list of volumes could not be loaded.</Message>;
+  if (loadedIndex.volumes.length === 0) return <Message>No volume.</Message>;
+  return <Volumes index={loadedIndex} />;
 }
 
-/** Le volume de la requête, chargé à la demande, et la requête résolue dessus. */
-function Volumes({ volumes }: { volumes: IndexedVolume[] }) {
+/** Les fichiers dont la vue a besoin, chargés à la demande, et la requête résolue sur le volume
+ * au focus. */
+function Volumes({ index }: { index: VolumeIndex }) {
+  const { volumes } = index;
   const search = useSearchParams().toString();
   const query = useMemo(() => {
     try {
@@ -71,19 +80,40 @@ function Volumes({ volumes }: { volumes: IndexedVolume[] }) {
     if (focused) document.title = volumeName(focused);
   }, [focused]);
 
-  // volumes chargés, gardés pour un retour immédiat ; téléchargés une fois chacun
-  const [loaded, setLoaded] = useState<ReadonlyMap<string, LoadedVolume>>(new Map());
-  const [failed, setFailed] = useState(false);
-  const requested = useRef(new Set<string>());
-  useEffect(() => {
-    if (focused === undefined || requested.current.has(focused.id)) return;
-    const { id, url } = focused;
-    requested.current.add(id);
-    fetchJson<VolumeFile>(url)
-      .then((file) => setLoaded((loaded) => new Map(loaded).set(id, indexVolume(file))))
-      .catch(() => setFailed(true));
-  }, [focused]);
-  const volume = focused && loaded.get(focused.id);
+  // le volume au focus d'abord, pour montrer la Liste au plus tôt ; une fois là, tous les autres
+  // et les liens, pour la colonne du temps
+  const [everything, setEverything] = useState(false);
+  const volumeUrls = useMemo(
+    () => (everything ? volumes.map((v) => v.url) : focused ? [focused.url] : []),
+    [everything, volumes, focused],
+  );
+  const { files: loaded, failed } = useDownloads(volumeUrls, indexVolume);
+  const linkUrls = useMemo(
+    () => (everything ? index.links.map((l) => l.url) : []),
+    [everything, index],
+  );
+  const { files: linkFiles } = useDownloads(linkUrls, asLinks);
+  const volume = focused && loaded.get(focused.url);
+  if (volume && !everything) setEverything(true);
+  // tous les volumes et leurs liens indexés, une fois tous arrivés (un échec : pas de lignées)
+  const all = useMemo(
+    () =>
+      volumes.every((v) => loaded.has(v.url)) && index.links.every((l) => linkFiles.has(l.url))
+        ? {
+            volumes: new Map(volumes.map((v) => [v.id, loaded.get(v.url) as LoadedVolume])),
+            links: indexLinks(index.links.map((l) => linkFiles.get(l.url) as LinksFile)),
+          }
+        : undefined,
+    [volumes, loaded, index, linkFiles],
+  );
+  // l'échelle du temps : les dates de tous les volumes de l'index, connues d'emblée
+  // l'échelle du temps et les années sans annuaire : les dates de tous les volumes de l'index,
+  // connues d'emblée
+  const { x, empty } = useMemo(() => {
+    const dates = volumes.map((v) => v.temporalStart);
+    const x = timeScale(dates);
+    return { x, empty: emptyYears(x, dates) };
+  }, [volumes]);
 
   // résultat montré : seulement une fois le volume chargé ; le dernier prêt reste affiché pendant
   // le chargement d'un autre
@@ -134,12 +164,12 @@ function Volumes({ volumes }: { volumes: IndexedVolume[] }) {
         ready={shown.volume === volume}
       />
       <div className={spanColors ? "view" : "view no-span-colors"}>
-        {/* la barre de la sélection, puis les réglages de l'application */}
+        {/* la recherche, puis au bord droit l'export et les réglages de l'application */}
         <Flex align="center" gap="3" pt="4" pb="2">
           <Flex align="center" gap="2" flexGrow="1" wrap="wrap">
             <SearchForm query={shown.query} />
-            <ExportButton selection={selection} volume={shown.volume} />
           </Flex>
+          <ExportButton selection={selection} volume={shown.volume} />
           <Settings
             outOfScope={outOfScope}
             onOutOfScope={setOutOfScope}
@@ -148,25 +178,17 @@ function Volumes({ volumes }: { volumes: IndexedVolume[] }) {
           />
         </Flex>
         <div className="view-scroll">
-          {selection.length > 0 ? (
-            <NodeList selection={selection} volume={shown.volume} search={shown.query} />
+          {selection.length === 0 ? (
+            <NoMatch />
           ) : (
-            // vue vide : les critères ne trouvent rien (sans critère, tout est sélectionné)
-            <Flex
-              className="empty"
-              direction="column"
-              align="center"
-              justify="center"
-              gap="2"
-              minHeight="60vh"
-            >
-              <Text size="6" color="gray" aria-hidden="true">
-                ∅
-              </Text>
-              <Text size="2" color="gray">
-                No match
-              </Text>
-            </Flex>
+            <NodeList
+              selection={selection}
+              volume={shown.volume}
+              search={shown.query}
+              x={x}
+              empty={empty}
+              lineages={all}
+            />
           )}
         </div>
       </div>
@@ -174,10 +196,25 @@ function Volumes({ volumes }: { volumes: IndexedVolume[] }) {
   );
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url} : ${response.status}`);
-  return response.json() as Promise<T>;
+/** Vue vide : les critères ne trouvent rien (sans critère, tout est sélectionné). */
+function NoMatch() {
+  return (
+    <Flex
+      className="empty"
+      direction="column"
+      align="center"
+      justify="center"
+      gap="2"
+      minHeight="60vh"
+    >
+      <Text size="6" color="gray" aria-hidden="true">
+        ∅
+      </Text>
+      <Text size="2" color="gray">
+        No match
+      </Text>
+    </Flex>
+  );
 }
 
 function Waiting() {

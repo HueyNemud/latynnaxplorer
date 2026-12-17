@@ -54,15 +54,27 @@ Un volume est une liste de **nœuds** dans l'ordre de lecture. Un nœud
 - `anchors` : par page touchée, l'union des boîtes de ses lignes (repère
   soduco 0–1000) ; aucune ligne boîtée sur la page, pas d'ancre.
 
-**Arcs**, jamais stockés : ils se déduisent des nœuds, et ne seront
-calculés que lorsqu'une vue en aura besoin. Aujourd'hui, la Liste montre
-les rubriques par `parentId` et la contiguïté par l'ordre de lecture.
+**Arcs** : ceux d'un volume se déduisent de ses nœuds et ne sont jamais
+stockés ; ils ne sont calculés que lorsqu'une vue en a besoin. Seuls les
+**liens**, entre volumes, sont stockés : ils ne se déduisent pas, ils
+viennent de l'appariement de soduco. La Liste montre les rubriques par
+`parentId` et la contiguïté par l'ordre de lecture, et les liens
+sur sa colonne du temps.
 
-| Arc | Entre | Déduit de |
+| Arc | Entre | Tiré de |
 |---|---|---|
 | `member_of` | entrée ou élément hors champ → rubrique | `parentId` |
 | `child_of` | rubrique → rubrique | `parentId` |
 | `follows` | entrée → entrée suivante dans l'ordre de lecture, à travers les rubriques | l'ordre de lecture |
+| lien (`Link`) | entrée → la même personne ou maison dans le volume suivant | l'appariement de soduco (fichier de liens) |
+
+**Liens et lignées.** soduco n'apparie que des volumes successifs, entrée à
+entrée, un pour un : une entrée a au plus un lien vers le volume précédent
+et un vers le suivant. La **lignée** d'une entrée (`Lineage`) est la chaîne
+des entrées reliées de proche en proche, au plus une par volume ; elle
+s'arrête au premier volume où le lien manque. Elle se calcule dans le
+navigateur (`lib/`), jamais stockée. Un lien qui bifurquerait (une entrée
+liée à deux) arrête l'export.
 
 soduco donne un seul arbre : tout objet a pour parent une rubrique (ou la
 racine). Un élément hors champ est rangé sous la rubrique ouverte à cet
@@ -86,13 +98,34 @@ dans `scripts/schemas/` et `volume.schema.json` ; un fichier non conforme
 arrête l'export), écrit `<volume>.json` et l'ajoute à `index.json`. Une
 boucle dans les parents arrête l'export. Format : `lib/query/volume.ts`.
 
-**L'index** liste les volumes dans l'ordre des dates ; `url` est relative
-à l'index ou absolue :
+`scripts/export-links.ts <A>__<B>.splink.csv [dossier]` lit un appariement
+de soduco (`../latynnaextract/annuaires/alignments/`), vérifie que ses deux
+volumes sont exportés et que chaque uuid y est une entrée, écrit
+`<A>__<B>.links.json` et l'ajoute à `index.json`. Source temporaire :
+l'appariement `splink` brut, sans les corrections des relecteurs, en
+attendant sa jointure (`<A>__<B>.splink.join.csv`, demandée à soduco :
+`docs/demandes/soduco_jointure_splink.md`) ; seuls les uuid sont repris,
+présents dans les deux.
+
+**L'index** liste les volumes dans l'ordre des dates, puis les fichiers de
+liens ; `url` est relative à l'index ou absolue :
 
 ```json
 { "volumes": [
-  { "id": "1807_AD75-PER292", "title": null, "temporalStart": "1807-01-01",
-    "url": "1807_AD75-PER292.json" } ] }
+    { "id": "1807_AD75-PER292", "title": null, "temporalStart": "1807-01-01",
+      "url": "1807_AD75-PER292.json" } ],
+  "links": [
+    { "left": "1807_AD75-PER292", "right": "1808_AD75-PER292",
+      "url": "1807_AD75-PER292__1808_AD75-PER292.links.json" } ] }
+```
+
+**Le fichier de liens** d'une paire de volumes donne ses liens, uuid de
+gauche puis de droite, dans l'ordre de lecture du volume de gauche :
+
+```json
+{ "left": "1807_AD75-PER292", "right": "1808_AD75-PER292",
+  "links": [ [ "94314853-0eff-5081-a0ed-da8768ec40b2",
+               "6f27e297-15ef-5ea4-a370-b183e9e8d256" ] ] }
 ```
 
 **Le fichier d'un volume** donne ses métadonnées et ses nœuds dans l'ordre
@@ -139,4 +172,5 @@ sélection est son rendu : la Liste la montre par tranches
 - **Géocodage** : un résultat par empan ADDR (nœud et rang), géométrie,
   score, méthode ; critère par secteur de la carte. À trancher : point
   seul ou géométrie de voie pour les adresses sans numéro (1 130 en 1807).
-- **Liens temporels** : `docs/IDEES.md`.
+- **Liens** : leur certitude, quand la jointure de soduco la donnera ;
+  liens entre rubriques (`docs/IDEES.md`).

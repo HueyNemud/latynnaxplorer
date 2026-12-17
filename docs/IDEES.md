@@ -87,16 +87,30 @@ d'ici.
   langue dans l'URL ou préférence du navigateur). Le texte des annuaires
   n'est jamais traduit.
 
-## Liens temporels
+## Temps et liens
 
-- Arcs entre entrées de volumes successifs, tirés de la jointure soduco
-  `<A>__<B>.<méthode>.join.csv` (colonnes `methode`, `certitude`,
-  `niveau_incertitude`, `score`), dans un fichier par paire de volumes ;
-  seules les paires appariées ?
-- soduco apparie aussi les rubriques entre volumes (cas 1-N) : arcs
-  temporels entre rubriques, à part.
-- « Voisins temporels » et « composante » (lignée) par parcours de ces arcs
-  jusqu'au point fixe (`docs/MODELE_DONNEES.md`, « Plus tard »).
+- Certitude des liens, quand la jointure de soduco la donnera : ne montrer
+  que les liens sûrs, ou colorer chaque tronçon de la barre selon la sienne
+  (un trait par lien, déjà).
+- Les périodes sans annuaire d'après la date de fin des volumes
+  (`temporal.end` de soduco, à exporter), plutôt qu'à l'année.
+- Liens entre rubriques : soduco apparie aussi les rubriques entre volumes
+  (cas 1-N).
+- Lignées coupées par une année manquante : un appariement qui saute un
+  volume serait à demander à soduco.
+- Poids : toute visite télécharge tous les volumes et leurs liens (7 Mo
+  compressés pour quatre volumes) ; au-delà d'une dizaine de
+  volumes, un fichier plus léger (par volume, ses entrées et le texte de
+  leurs entrées liées) serait à concevoir.
+- Un réglage pour masquer la colonne du temps, si elle gêne la lecture du
+  texte.
+- Quand la période ne tiendra plus dans la colonne (au-delà d'une
+  quinzaine d'années) : défilement ou zoom (`d3-zoom`). Un défilement de
+  l'axe, l'année du volume au focus à gauche, a été essayé puis retiré : il
+  cachait une partie des lignées et captait les gestes du navigateur
+  (page précédente / suivante sous Firefox).
+- Glisser une entrée de la Liste dans une collection : sprint à venir
+  (`docs/SPRINTS.md`).
 
 ## Export
 

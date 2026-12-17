@@ -16,11 +16,13 @@ Prérequis : Node 26, pnpm 12, et un volume dans `data/<volume>/` (voir
 ```bash
 pnpm install
 pnpm volume:export data/1807   # public/volumes/<volume>.json et index.json
+pnpm links:export ../latynnaextract/annuaires/alignments/<A>__<B>.splink.csv
 pnpm dev                       # site sur http://localhost:3000
 ```
 
-L'export se refait seulement quand le volume change (nouvel export soduco)
-ou pour en ajouter un autre ; `public/volumes/` n'est pas versionné.
+L'export se refait seulement quand le volume ou l'appariement change
+(nouvel export soduco) ou pour en ajouter un ; les liens d'une paire
+s'exportent après ses deux volumes. `public/volumes/` n'est pas versionné.
 
 Pour essayer le site tel qu'il sera mis en ligne, plus rapide que
 `pnpm dev` :
@@ -49,6 +51,7 @@ La requête est dans l'URL (`docs/SCENARIOS.md`) :
 | `pnpm dev` | site en développement (Next.js) |
 | `pnpm build` | site statique dans `out/` |
 | `pnpm volume:export data/<volume> [dossier]` | valide un volume et l'exporte, l'ajoute à l'index (`public/volumes` par défaut) |
+| `pnpm links:export <A>__<B>.splink.csv [dossier]` | vérifie l'appariement de deux volumes exportés, exporte leurs liens, les ajoute à l'index |
 | `pnpm lint` / `pnpm format` | Biome : vérifier / corriger |
 | `pnpm typecheck` | `tsc --noEmit` |
 | `pnpm test` | Vitest, sur une petite fixture (`scripts/fixture.ts`) |
@@ -62,7 +65,12 @@ La requête est dans l'URL (`docs/SCENARIOS.md`) :
 - `volume.json` : métadonnées Dublin Core écrites à la main, dont
   l'intervalle `temporal` (`start`, `end` en AAAA-MM-JJ).
 
-L'export refuse un fichier non conforme à son schéma (`scripts/schemas/`).
+Les liens entre deux volumes successifs viennent de l'appariement soduco
+`<A>__<B>.splink.csv` (`annuaires/alignments/` du projet soduco), lu sur
+place.
+
+L'export refuse un fichier non conforme à son schéma (`scripts/schemas/`),
+et un appariement dont un uuid n'est pas une entrée de son volume exporté.
 Format des fichiers exportés : `docs/MODELE_DONNEES.md`.
 
 ## Mise en ligne
@@ -76,6 +84,7 @@ relancer la publication :
 
 ```bash
 pnpm volume:export data/1807
+pnpm links:export ../latynnaextract/annuaires/alignments/<A>__<B>.splink.csv
 gh release upload volumes public/volumes/* --clobber
 gh workflow run deploy.yml
 ```
