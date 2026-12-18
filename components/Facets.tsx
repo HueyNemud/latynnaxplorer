@@ -4,8 +4,9 @@
 // cases dans lib/facets/selection.ts. Les cases cochées sont l'état de ce composant, lu une fois
 // depuis l'URL, que l'URL suit ; elles appartiennent au formulaire de la recherche (attribut
 // `form`). Tout le volume (l'URL sans rubriques) : toutes ses rubriques cochées. Le volume au
-// focus est celui de la requête ; cliquer une carte le sélectionne en entier, en changeant de
-// volume s'il le faut : la page (components/Explorer.tsx) le charge, puis remonte les facettes.
+// focus est celui de la requête ; cliquer sa carte coche tout, ou décoche tout si tout l'était ;
+// cliquer une autre carte ouvre ce volume, tout coché : la page (components/Explorer.tsx) le
+// charge, puis remonte les facettes.
 
 import { ChevronRightIcon } from "@radix-ui/react-icons";
 import { Card, Checkbox, Flex, Spinner } from "@radix-ui/themes";
@@ -183,10 +184,12 @@ export const Facets = memo(function Facets({
                 <button
                   type="button"
                   aria-current={v.id === focus || undefined}
-                  aria-label={`Select all of ${name}`}
-                  // tout le volume : ses rubriques ; un autre, la même recherche, tout ce volume
+                  aria-label={`${v.id === focus && !chosen ? "Uncheck" : "Check"} all of ${name}`}
+                  title={`${v.id === focus && !chosen ? "Uncheck" : "Check"} all sections`}
+                  // le volume ouvert : tout coché, ou plus rien s'il l'était ; un autre : la même
+                  // recherche, tout ce volume
                   onClick={() => {
-                    if (v.id === focus) return select(undefined);
+                    if (v.id === focus) return select(chosen ? undefined : new Set());
                     const { text, zones } = query;
                     window.history.pushState(
                       null,
@@ -203,17 +206,12 @@ export const Facets = memo(function Facets({
         })}
       </div>
       <section className="sections" aria-labelledby="sections-title">
-        {/* le titre, les rubriques cochées sur toutes, et Clear quand il y en a */}
+        {/* le titre, et les rubriques cochées sur toutes */}
         <div className="sections-head">
           <h2 id="sections-title">Sections</h2>
           <span className="sections-checked">
             {covered.toLocaleString("en")}/{sections.length.toLocaleString("en")} checked
           </span>
-          {checked.size > 0 && (
-            <button type="button" className="sections-clear" onClick={() => select(new Set())}>
-              Clear
-            </button>
-          )}
         </div>
         {ready ? (
           <ul className="tree tree-root">{(tree.children.get(null) ?? []).map(row)}</ul>

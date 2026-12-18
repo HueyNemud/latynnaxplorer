@@ -879,7 +879,7 @@ details[open] > summary .chevron {
     0 16px 36px -14px rgb(10 15 40 / 0.5);
 }
 
-/* « Sections  k/N checked  Clear », sur une ligne */
+/* « Sections  k/N checked », sur une ligne */
 .sections-head {
   display: flex;
   align-items: baseline;
@@ -892,23 +892,6 @@ details[open] > summary .chevron {
   margin: 0;
   font-size: var(--font-size-3);
   font-weight: 700;
-}
-
-.sections-clear {
-  margin-left: auto;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: var(--font-size-1);
-  color: var(--gray-12);
-  text-decoration: underline var(--gray-a7);
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-
-.sections-clear:hover {
-  text-decoration-color: currentColor;
 }
 
 .tree-root {
