@@ -4,11 +4,11 @@
 // cases dans lib/facets/selection.ts. Les cases cochées sont l'état de ce composant, lu une fois
 // depuis l'URL, que l'URL suit ; elles appartiennent au formulaire de la recherche (attribut
 // `form`). Aucune case cochée ne filtre rien : tout le volume. Le volume au focus est celui de la
-// requête ; cliquer sa carte décoche ses rubriques, cliquer une autre ouvre ce volume : la page
-// (components/Explorer.tsx) le charge, puis remonte les facettes.
+// requête ; cliquer une autre carte ouvre ce volume : la page (components/Explorer.tsx) le charge,
+// puis remonte les facettes.
 
 import { ChevronRightIcon } from "@radix-ui/react-icons";
-import { Card, Checkbox, Flex, Spinner } from "@radix-ui/themes";
+import { Button, Card, Checkbox, Flex, Spinner } from "@radix-ui/themes";
 import {
   type CSSProperties,
   memo,
@@ -165,22 +165,17 @@ export const Facets = memo(function Facets({
       <div className="volume-cards">
         {volumes.map((v) => {
           const focused = v.id === focus;
-          const title = focused ? "Clear checked sections" : "Open this volume";
           return (
             <div key={v.id} className="volume-card" data-focus={focused || undefined}>
               <Card asChild variant="classic" className="volume-thumb">
                 <button
                   type="button"
                   aria-current={focused || undefined}
-                  aria-label={`${volumeName(v)}: ${title}`}
-                  title={title}
-                  // le volume ouvert : plus rien de coché ; un autre : la même recherche, dans
-                  // tout ce volume
+                  aria-label={volumeName(v)}
+                  title={focused ? undefined : "Open this volume"}
+                  // un autre volume : la même recherche, dans tout ce volume
                   onClick={() => {
-                    if (focused) {
-                      if (checked.size > 0) select(new Set());
-                      return;
-                    }
+                    if (focused) return;
                     const { text, zones } = query;
                     window.history.pushState(
                       null,
@@ -197,7 +192,20 @@ export const Facets = memo(function Facets({
         })}
       </div>
       <section className="sections" aria-labelledby="sections-title">
-        <h2 id="sections-title">Sections</h2>
+        <div className="sections-head">
+          <h2 id="sections-title">Sections</h2>
+          {checked.size > 0 && (
+            <Button
+              size="1"
+              variant="ghost"
+              color="gray"
+              title="Uncheck all sections"
+              onClick={() => select(new Set())}
+            >
+              Clear
+            </Button>
+          )}
+        </div>
         {ready ? (
           <ul className="tree tree-root">{(tree.children.get(null) ?? []).map(row)}</ul>
         ) : (

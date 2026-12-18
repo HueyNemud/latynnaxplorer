@@ -861,10 +861,17 @@ details[open] > summary .chevron {
     0 16px 36px -14px rgb(10 15 40 / 0.5);
 }
 
-.sections h2 {
-  margin: 0;
+/* le titre, et Clear au bout si une rubrique est cochée */
+.sections-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: var(--space-3) var(--space-4) var(--space-2);
   border-bottom: 1px solid var(--gray-a4);
+}
+
+.sections-head h2 {
+  margin: 0;
   font-size: var(--font-size-3);
   font-weight: 700;
 }
