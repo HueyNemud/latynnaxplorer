@@ -7,10 +7,17 @@ import { type CSSProperties, type ReactNode, useMemo } from "react";
 import { withContext } from "../lib/query/explore.ts";
 import type { SubgraphNode } from "../lib/query/types.ts";
 import type { LoadedVolume } from "../lib/query/volume.ts";
-import { position, span } from "../lib/timeline/scale.ts";
+import { position } from "../lib/timeline/scale.ts";
 import { type Time, TimeAxis } from "./Lineage.tsx";
 import { ListNode, type Search } from "./ListNode.tsx";
+import { useSetting } from "./Settings.tsx";
 import { More, useTranches } from "./Tranches.tsx";
+
+/** Largeur de la colonne du temps, en rem : par défaut, et ses bornes (au plus, le texte garde
+ * 28 rem ; app/globals.css, .list). */
+const TRACK = 15;
+const TRACK_MIN = 10;
+const TRACK_MAX = 28;
 
 /**
  * `selection` : les nœuds sélectionnés, dans l'ordre de lecture ; `volume` : leur volume, d'où
@@ -80,9 +87,11 @@ export function NodeList({
     );
   };
 
-  // la colonne du temps : 3 rem par année, la colonne du volume au focus marquée (CSS)
+  // la colonne du temps : sa largeur, choisie par la poignée et gardée dans le navigateur ; la
+  // colonne du volume au focus marquée (CSS)
+  const [track, setTrack] = useSetting("latynnaxplorer:track", TRACK);
   const style = {
-    "--years": span(x),
+    "--track": `${track}rem`,
     "--focus-x": `${position(x, volume.meta.temporalStart)}%`,
   } as CSSProperties;
   return (
@@ -92,8 +101,44 @@ export function NodeList({
         <span />
         <TimeAxis x={x} />
       </div>
+      <Grip track={track} onTrack={setTrack} />
       {children.get(null)?.map((n) => render(n, []))}
       {count < selection.length && <More key={count} onVisible={more} />}
     </div>
+  );
+}
+
+/** Poignée entre la bande et la colonne du temps : tirée, ou au clavier par les flèches, elle
+ * élargit l'une et rétrécit l'autre ; un double-clic rend la largeur par défaut. */
+function Grip({ track, onTrack }: { track: number; onTrack: (rem: number) => void }) {
+  const clamp = (rem: number) => Math.min(TRACK_MAX, Math.max(TRACK_MIN, Math.round(rem * 2) / 2));
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: un séparateur déplaçable n'a pas d'élément natif
+    <div
+      className="grip"
+      role="separator"
+      tabIndex={0}
+      aria-orientation="vertical"
+      aria-label="Width of the timeline"
+      aria-valuemin={TRACK_MIN}
+      aria-valuemax={TRACK_MAX}
+      aria-valuenow={track}
+      title="Drag to resize the list and the timeline"
+      onPointerDown={(event) => {
+        const grip = event.currentTarget;
+        const [from, start] = [track, event.clientX];
+        const rem = Number.parseFloat(getComputedStyle(grip).fontSize);
+        grip.setPointerCapture(event.pointerId);
+        grip.onpointermove = (move) => onTrack(clamp(from - (move.clientX - start) / rem));
+        grip.onpointerup = () => {
+          grip.onpointermove = null;
+        };
+      }}
+      onKeyDown={(event) => {
+        const step = { ArrowLeft: 1, ArrowRight: -1 }[event.key];
+        if (step) onTrack(clamp(track + step));
+      }}
+      onDoubleClick={() => onTrack(TRACK)}
+    />
   );
 }

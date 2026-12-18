@@ -36,14 +36,11 @@
   --line-pad-y: 0.125rem;
   --icon: 15px;
 
-  /* Liste : hauteur de la ligne d'une rubrique (pas de la pile des intitulés fixés) ; la bande
-     (texte sur le papier) et sa marge intérieure ; l'écart entre la bande et la colonne du temps,
-     et la largeur de celle-ci */
+  /* Liste : hauteur de la ligne d'une rubrique (pas de la pile des intitulés fixés) ; marge
+     intérieure de la bande (texte sur le papier) ; écart entre la bande et la colonne du temps */
   --heading-height: 2.4rem;
-  --strip: 44rem;
   --strip-pad: 2.75rem;
   --gutter: 2rem;
-  --track: 15rem;
 }
 
 /* ── Base ── */
@@ -375,6 +372,9 @@ details[open] > summary .chevron {
    le texte seul : il cache ce qui défile sous un intitulé fixé ; dans la marge, l'encre, sous les
    intitulés et l'en-tête seulement. */
 .list {
+  /* la bande et la colonne du temps se partagent 59 rem ; --track vient de la poignée
+     (components/NodeList.tsx) */
+  --strip: calc(59rem - var(--track));
   --line-bg: var(--color-background);
   position: relative;
   isolation: isolate;
@@ -411,6 +411,54 @@ details[open] > summary .chevron {
   height: var(--heading-height);
   align-items: center;
   background: linear-gradient(to right, var(--paper) var(--strip), var(--encre) 0);
+}
+
+/* Poignée entre la bande et la colonne du temps (components/NodeList.tsx) : sur toute la
+   hauteur de la Liste, dans l'écart ; sa languette striée reste au milieu de la vue ; au survol ou
+   au focus, en vélin, et un filet marque la frontière qu'elle déplace */
+.grip {
+  position: absolute;
+  z-index: 12;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--strip) + var(--gutter) / 2);
+  width: 1.2rem;
+  transform: translateX(-50%);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.grip::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+}
+
+.grip::after {
+  content: "";
+  position: sticky;
+  top: calc(50% - 1.3rem);
+  display: block;
+  width: 6px;
+  height: 2.6rem;
+  margin: 0 auto;
+  border-radius: 3px;
+  background:
+    radial-gradient(circle, var(--grip-dot) 0 1px, transparent 1.4px) 50% 0 / 6px 5px repeat-y,
+    var(--grip);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+  --grip: rgb(252 250 244 / 0.35);
+  --grip-dot: rgb(38 42 77 / 0.55);
+}
+
+.grip:is(:hover, :focus-visible)::before {
+  background: color-mix(in oklab, var(--velin) 55%, transparent);
+}
+
+.grip:is(:hover, :focus-visible)::after {
+  --grip: var(--velin);
+  --grip-dot: var(--encre);
 }
 
 /* Rubrique, contexte compris, à plat ; hors de l'écran, le navigateur ne la calcule ni ne la
