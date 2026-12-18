@@ -96,8 +96,8 @@ indépendantes : **sélectionner** (des critères) et **afficher** (une vue).
 
 | Où | Sélection | Focus |
 |---|---|---|
-| Cartes des volumes | la carte sortie de la pile : le volume de la sélection ; sa languette est jaune ; un clic sur elle décoche ses rubriques | (le volume au focus) |
-| Sections | les cases des rubriques | la rubrique en cours de lecture dans la vue |
+| Cartes des volumes | la carte sortie de la pile : le volume de la sélection ; sa languette est jaune | (le volume au focus) |
+| Sections | les cases des rubriques ; Clear les décoche toutes | la rubrique en cours de lecture dans la vue |
 | Vue Liste | ce qu'elle montre | le nœud déplié en sa fiche |
 | Vues côte à côte (plus tard) | la même pour toutes | partagé : le nœud au focus dans l'une l'est dans l'autre |
 

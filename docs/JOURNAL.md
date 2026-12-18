@@ -81,8 +81,8 @@ Ce qui a été fait, en bref, le plus récent en haut ; le détail est dans
   appliquée : page à l'encre, bande de papier, Alegreya, barre en verre, une
   seule couleur de sélection, empans par la typographie.
 - Facettes : volumes en signets, Contents devenu Sections (jauges,
-  rubrique en cours de lecture), plus de panneau repliable ; recliquer la
-  carte du volume ouvert décoche ses rubriques. Essayé puis retiré : volume
+  rubrique en cours de lecture), plus de panneau repliable ; Clear
+  seulement quand une rubrique est cochée. Essayé puis retiré : volume
   ouvert = tout coché, rien de coché = sélection vide.
 - Liste : intitulés entiers, centrés et empilés par mesure ; colonne du
   temps dans la marge, au tiers, avec une poignée ; numéros de page dans la

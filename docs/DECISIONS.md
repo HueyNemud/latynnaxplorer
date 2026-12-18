@@ -147,6 +147,6 @@ de revenir.
   s'exprime pas en union de sous-arbres.
 - Chaque case s'applique aussitôt ; l'URL suit les cases sans les
   synchroniser.
-- Cliquer la carte d'un volume l'ouvre, sans rien cocher ; recliquer celle
-  du volume ouvert décoche ses rubriques. Pas de bouton All : tout cocher
-  revient à ne rien cocher.
+- Cliquer la carte d'un volume l'ouvre, sans rien cocher ; un bouton
+  Clear décoche tout. Pas de bouton All : tout cocher revient à ne rien
+  cocher.

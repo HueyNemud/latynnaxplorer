@@ -22,7 +22,7 @@ Relevé sur 1807 :
 
 ```
 ┌──────┐     ╭─────────────────────────────────╮
-│ 1804 ░     │ Sections                        │
+│ 1804 ░     │ Sections                  Clear │
 └──────┘     ├─────────────────────────────────┤
 ┌──────────┐ │ › ☐ LISTES PARTICULIÈRES 13,311 │
 │     1807 ▌ │                          ══════ │
@@ -45,8 +45,7 @@ Un signet collé au bord gauche de la page, dans l'ordre des dates.
 - **Clic sur une autre carte** : ouvre ce volume, sans rubrique cochée,
   donc entier (nouvelle entrée d'historique) ; recherche et zones gardées. Il est téléchargé s'il
   ne l'est pas : Sections attend (Spinner).
-- **Clic sur la carte du volume ouvert** : décoche toutes ses rubriques ;
-  la recherche reste.
+- **Clic sur la carte du volume ouvert** : sans effet.
 - **Survol** : la carte avance un peu.
 
 ## Sections
@@ -74,6 +73,9 @@ Les rubriques du volume ouvert. Une rubrique qui a des sous-rubriques est un
 - **En cours de lecture** : la rubrique du texte au tiers de la vue a un
   fond gris ; si elle est dans une branche repliée, la rubrique repliée la
   plus haute.
+- **Clear**, au bout du titre, décoche toutes les rubriques ; la recherche
+  reste. Il n'est là que si une rubrique est cochée : il dit aussi qu'un
+  filtre est actif, même dans une branche repliée.
 - **À l'arrivée**, le chemin des rubriques cochées est déplié.
 
 | État | Rendu |
@@ -113,9 +115,8 @@ Les rubriques du volume ouvert. Une rubrique qui a des sous-rubriques est un
 
 - Une `<section>` « Selection » contient les cartes et la `<section>`
   Sections, nommée par son titre.
-- **Carte** : bouton, `aria-current` pour le volume ouvert, nommé par son
-  volume et ce que fait le clic (« 1807 1807_AD75-PER292: Open this
-  volume », « …: Clear checked sections »).
+- **Carte** : bouton nommé par son volume, `aria-current` pour celui qui est
+  ouvert.
 - **Arbre** : listes emboîtées et `<details>` natifs ; chaque case nommée
   par l'intitulé, chaque `summary` par l'intitulé seul
   (`aria-labelledby`).
@@ -137,7 +138,8 @@ Les rubriques du volume ouvert. Une rubrique qui a des sous-rubriques est un
 - Panneaux repliables, carrousel de volumes ; arbre de tous les volumes à la
   fois.
 - Rubrique cochée = ses seuls nœuds propres, ou « A sauf B ».
-- Case à cocher sur la carte d'un volume, boutons All ou Apply.
+- Case à cocher sur la carte d'un volume, boutons All ou Apply ; recliquer
+  la carte ouverte pour tout décocher (rien ne l'annonce).
 - Volume ouvert = toutes ses cases cochées, et aucune case = sélection
   vide : contraire au standard des facettes, où rien de coché ne filtre
   rien.
