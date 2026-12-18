@@ -26,12 +26,9 @@
   /* le fond des composants de Radix et des lignes est le papier ; la page, l'encre (body) */
   --color-background: var(--paper);
 
-  /* mise en page : hauteur de la barre, largeur de la colonne des facettes ; bord gauche de la
-     recherche (44 rem au plus) : centrée sur la fenêtre, comme la bande, sans passer sur les
-     facettes */
+  /* mise en page : hauteur de la barre, largeur de la colonne des facettes */
   --bar-h: 3.75rem;
   --facets: 30rem;
-  --strip-x: max(var(--facets), 50vw - 22rem);
 
   /* lignes (Liste, arbre des facettes) : marges intérieures horizontale et verticale ; icônes
      (@radix-ui/react-icons, dessinées sur 15 × 15 : à cette taille, elles restent nettes) */
@@ -64,6 +61,9 @@ main {
    largeur ; sous elle, les facettes à gauche, par-dessus la vue, qui prend toute la page (centrée
    sur la fenêtre) et passe sous la barre (en verre, on la voit défiler dessous) */
 .explorer {
+  /* la bande (vue Liste) : tout ce que laissent les facettes et, à sa droite, l'écart et la
+     colonne du temps (--track, components/Explorer.tsx) ; la recherche est alignée dessus */
+  --strip: calc(100vw - var(--facets) - var(--gutter) - var(--track) - var(--space-6));
   display: grid;
   grid-template-columns: var(--facets) minmax(0, 1fr);
   grid-template-rows: var(--bar-h) minmax(0, 1fr);
@@ -253,19 +253,18 @@ details[open] > summary .chevron {
 
 /* ── Barre (components/Explorer.tsx) ── */
 
-/* Verre sombre sur toute la largeur. Ses colonnes : un vide, la recherche (44 rem au plus,
-   centrée sur la fenêtre comme la bande), puis le reste (décompte, export, réglages), qui garde
-   au moins sa place, et le décompte la sienne pour six chiffres : il change sans rien déplacer.
-   Fenêtre étroite : le vide cède d'abord. */
+/* Verre sombre sur toute la largeur. Ses colonnes : celle des facettes, la recherche au-dessus
+   de la bande, puis le reste (décompte, export, réglages), qui garde au moins sa place, quitte à
+   rétrécir la recherche (fenêtre étroite : la colonne des facettes d’abord) ; le décompte garde la sienne pour six chiffres : il change sans rien
+   déplacer. */
 .bar {
   grid-area: 1 / 1 / 2 / 3;
   z-index: 20;
   display: grid;
-  grid-template-columns: minmax(0, var(--strip-x)) minmax(min-content, 44rem) minmax(
+  grid-template-columns: minmax(0, var(--facets)) minmax(min-content, var(--strip)) minmax(
       max-content,
       1fr
     );
-  column-gap: var(--space-4);
   align-items: center;
   padding-right: var(--space-5);
   background: color-mix(in oklab, var(--encre) 72%, transparent);
@@ -282,6 +281,7 @@ details[open] > summary .chevron {
 
 .bar-end {
   grid-column: 3;
+  padding-left: var(--space-4);
   justify-self: end;
   display: flex;
   align-items: center;
@@ -373,33 +373,20 @@ details[open] > summary .chevron {
 
 /* ── Vue Liste (components/NodeList.tsx, docs/composants/noeud-liste.md) ── */
 
-/* La bande : le texte sur le papier, qui flotte sur l'encre, à 44 rem ; la colonne du temps à
+/* La bande : le texte sur le papier, qui flotte sur l'encre, de toute la largeur (--strip,
+   .explorer) ; la colonne du temps à
    sa droite, dans la marge. En-tête (axe des années) et lignes, rubriques comprises : mêmes
    colonnes texte | piste, séparées par la marge intérieure de la bande et l'écart ; la bande
    (pseudo-élément) court sur toute la hauteur de la Liste. Chaque ligne a le fond du papier sous
    le texte seul : il cache ce qui défile sous un intitulé fixé ; dans la marge, l'encre, sous les
    intitulés et l'en-tête seulement. */
 .list {
-  /* La bande, centrée sur la fenêtre, prend toute la largeur entre les facettes et une marge de
-     même largeur à droite, où est la colonne du temps. --want (components/NodeList.tsx, la
-     poignée) : la largeur souhaitée pour la colonne du temps ; plus large que cette marge, elle
-     rétrécit la bande, qui reste centrée. Fenêtre étroite : la bande garde jusqu’à 28 rem, quitte
-     à se décaler vers la droite, et la colonne du temps au moins 12 rem. */
-  --side: max(var(--facets), var(--gutter) + var(--want, 0rem) + var(--space-6));
-  --strip: max(
-    100vw -
-    2 *
-    var(--side),
-    min(28rem, 100vw - var(--facets) - var(--gutter) - 12rem - var(--space-6))
-  );
-  --x: max(var(--facets), (100vw - var(--strip)) / 2);
-  --track: calc(100vw - var(--x) - var(--strip) - var(--gutter) - var(--space-6));
   --line-bg: var(--color-background);
   position: relative;
   isolation: isolate;
   width: calc(var(--strip) + var(--gutter) + var(--track));
   min-height: 100%;
-  margin-left: var(--x);
+  margin-left: var(--facets);
 }
 
 .list::before {
@@ -677,7 +664,7 @@ details[open] > summary .chevron {
   container-type: inline-size;
 }
 
-@container (max-width: 16rem) {
+@container (max-width: 12rem) {
   .tick:nth-child(even) {
     visibility: hidden;
   }

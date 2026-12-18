@@ -7,7 +7,7 @@
 
 import { Flex, Spinner, Text } from "@radix-ui/themes";
 import { useSearchParams } from "next/navigation";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from "react";
 import { type Exploration, explore } from "../lib/query/explore.ts";
 import { indexLinks } from "../lib/query/lineage.ts";
 import { parseQuery, type Query, QueryError } from "../lib/query/query.ts";
@@ -23,7 +23,7 @@ import { plainText } from "../lib/text/segments.ts";
 import { emptyYears, timeScale } from "../lib/timeline/scale.ts";
 import { ExportButton } from "./ExportButton.tsx";
 import { Facets } from "./Facets.tsx";
-import { NodeList } from "./NodeList.tsx";
+import { NodeList, TRACK } from "./NodeList.tsx";
 import { SearchForm } from "./SearchForm.tsx";
 import { Settings, useSetting } from "./Settings.tsx";
 import { fetchJson, useDownloads } from "./useDownloads.ts";
@@ -122,6 +122,9 @@ function Volumes({ index }: { index: VolumeIndex }) {
   >();
   // éléments hors champ écartés de la sélection, sauf si le réglage les montre
   const [outOfScope, setOutOfScope] = useSetting("latynnaxplorer:out-of-scope", false);
+  // largeur de la colonne du temps, en rem, choisie par la poignée de la Liste : la barre en a
+  // besoin aussi, pour aligner la recherche sur la bande (app/globals.css)
+  const [track, setTrack] = useSetting("latynnaxplorer:track", TRACK);
   const result = useMemo(() => {
     if (query === "bad-request" || volume === undefined) return undefined;
     try {
@@ -147,7 +150,7 @@ function Volumes({ index }: { index: VolumeIndex }) {
   const designated = shown.query.subtree?.length === 1 ? shown.query.subtree[0] : undefined;
   const root = designated === undefined ? undefined : shown.volume.byId.get(designated);
   return (
-    <div className="explorer">
+    <div className="explorer" style={{ "--track": `${track}rem` } as CSSProperties}>
       {/* titre pour les lecteurs d'écran : le texte du nœud désigné, sinon le texte cherché,
           sinon « Selection » (plusieurs rubriques) */}
       <h1 className="visually-hidden" lang={root || text ? "fr" : undefined}>
@@ -184,6 +187,8 @@ function Volumes({ index }: { index: VolumeIndex }) {
               x={x}
               empty={empty}
               lineages={all}
+              track={track}
+              onTrack={setTrack}
             />
           )}
         </div>
