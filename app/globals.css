@@ -523,22 +523,16 @@ details[open] > summary .chevron {
   opacity: 0.7;
 }
 
-/* numéro de page, quand la Liste passe à une autre page : léger, dans la marge de la bande, à la
-   place du chevron, qui le remplace sur la ligne survolée ou ouverte */
+/* numéro de page, quand la Liste passe à une autre page : en gras, gris, près du bord gauche de
+   la bande */
 .list .page {
   position: absolute;
   top: calc(var(--line-pad-y) + 0.3rem);
-  left: 0;
-  width: calc(var(--strip-pad) - var(--space-2));
+  left: var(--space-2);
   font-size: var(--font-size-2);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  text-align: right;
   color: var(--gray-10);
-}
-
-.list .row:hover > .page,
-.list .node[open] > summary > .page {
-  visibility: hidden;
 }
 
 .text-entry {
