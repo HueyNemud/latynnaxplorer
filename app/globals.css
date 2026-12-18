@@ -28,7 +28,7 @@
 
   /* mise en page : hauteur de la barre, largeur de la colonne des facettes */
   --bar-h: 3.75rem;
-  --facets: 30rem;
+  --facets: 27rem;
 
   /* lignes (Liste, arbre des facettes) : marges intérieures horizontale et verticale ; icônes
      (@radix-ui/react-icons, dessinées sur 15 × 15 : à cette taille, elles restent nettes) */
@@ -367,10 +367,13 @@ details[open] > summary .chevron {
   border-bottom-left-radius: 0;
 }
 
-/* vue vide (components/Explorer.tsx, mise en page par Flex de Radix) : un grand aplat */
+/* vue vide (components/Explorer.tsx, mise en page par Flex de Radix) : à la place de la bande, sur
+   le papier */
 .empty {
+  width: var(--strip);
+  margin-left: var(--view-x);
   border-radius: var(--radius-4);
-  background: var(--gray-2);
+  background: var(--paper);
 }
 
 /* ── Vue Liste (components/NodeList.tsx, docs/composants/noeud-liste.md) ── */
@@ -802,7 +805,7 @@ details[open] > summary .chevron {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  width: 9.5rem;
+  width: 7.5rem;
   flex: none;
   overflow-y: auto;
   scrollbar-width: none;
@@ -831,7 +834,7 @@ details[open] > summary .chevron {
   align-items: flex-end;
   width: 100%;
   height: 4.6rem;
-  padding: var(--space-2) 1.1rem var(--space-2) 2.9rem;
+  padding: var(--space-2) 1.1rem var(--space-2) 1rem;
   border-radius: 0 7px 7px 0;
   font-family: var(--serif);
   background: linear-gradient(90deg, var(--paper) calc(100% - 0.55rem), var(--flag) 0);
@@ -860,14 +863,6 @@ details[open] > summary .chevron {
   width: 2.2rem;
   margin: var(--space-1) 0 0 auto;
   border-top: 3px double var(--gray-8);
-}
-
-/* sélection du volume : une case ronde sur la carte au focus (la case de Radix, arrondie) */
-.volume-box {
-  position: absolute;
-  top: var(--space-2);
-  left: 3rem;
-  --checkbox-border-radius: 50%;
 }
 
 /* Sections : le papier, aux coins arrondis ; l'en-tête, puis l'arbre qui défile dedans */
@@ -968,18 +963,6 @@ details[open] > summary .chevron {
 @media (max-width: 1400px) {
   .radix-themes {
     --facets: 24rem;
-  }
-
-  .volume-cards {
-    width: 6.5rem;
-  }
-
-  .volume-thumb {
-    padding-left: 1rem;
-  }
-
-  .volume-box {
-    left: 0.9rem;
   }
 
   .sections {

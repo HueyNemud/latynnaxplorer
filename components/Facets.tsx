@@ -3,8 +3,9 @@
 // Facettes de structure (docs/composants/facettes.md) : les cartes des volumes, puis Sections ; règles des
 // cases dans lib/facets/selection.ts. Les cases cochées sont l'état de ce composant, lu une fois
 // depuis l'URL, que l'URL suit ; elles appartiennent au formulaire de la recherche (attribut
-// `form`). Le volume au focus est celui de la requête ; cliquer une vignette en change dans l'URL,
-// la page (components/Explorer.tsx) le charge, puis remonte les facettes.
+// `form`). Tout le volume (l'URL sans rubriques) : toutes ses rubriques cochées. Le volume au
+// focus est celui de la requête ; cliquer une carte le sélectionne en entier, en changeant de
+// volume s'il le faut : la page (components/Explorer.tsx) le charge, puis remonte les facettes.
 
 import { ChevronRightIcon } from "@radix-ui/react-icons";
 import { Card, Checkbox, Flex, Spinner } from "@radix-ui/themes";
@@ -72,10 +73,14 @@ export const Facets = memo(function Facets({
   ready,
 }: FacetsProps) {
   const tree = useMemo(() => sectionTree(sections), [sections]);
-  // les rubriques cochées, lues une fois depuis l'URL
-  const [checked, setChecked] = useState(() => checkedOf(tree, query.subtree ?? []));
+  // les rubriques cochées, lues une fois depuis l'URL ; undefined : tout le volume, ses rubriques
+  // de premier niveau cochées (connues une fois le volume chargé)
+  const [chosen, setChosen] = useState(() =>
+    query.subtree ? checkedOf(tree, query.subtree) : undefined,
+  );
+  const checked = useMemo(() => chosen ?? toggleVolume(tree, new Set()), [chosen, tree]);
   // à l'arrivée, le chemin des rubriques cochées est déplié
-  const [open] = useState(() => pathTo(tree, checked));
+  const [open] = useState(() => pathTo(tree, chosen ?? new Set()));
 
   // appliquer : l'URL suit les cases, 100 ms après le dernier clic (des clics rapides donnent un
   // seul calcul) ; la Liste est estompée dès le clic, jusqu'à la nouvelle sélection
@@ -85,12 +90,14 @@ export const Facets = memo(function Facets({
   const loading = waiting || computing;
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const select = (next: Set<string>) => {
-    setChecked(next);
+  // undefined, ou toutes les rubriques de premier niveau : tout le volume (l'URL sans rubriques)
+  const select = (next: Set<string> | undefined) => {
+    const all = next === undefined || volumeState(tree, next) === true;
+    setChosen(all ? undefined : next);
     setWaiting(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      const url = queryUrl(pathname, { ...query, subtree: [...next] });
+      const url = queryUrl(pathname, { ...query, subtree: all ? undefined : [...next] });
       startTransition(() => {
         setWaiting(false);
         window.history.replaceState(null, "", url);
@@ -175,11 +182,11 @@ export const Facets = memo(function Facets({
               <Card asChild variant="classic" className="volume-thumb">
                 <button
                   type="button"
-                  aria-pressed={v.id === focus}
-                  aria-label={`Show the contents of ${name}`}
-                  // un autre volume : la même recherche, sans les rubriques de celui-ci
+                  aria-current={v.id === focus || undefined}
+                  aria-label={`Select all of ${name}`}
+                  // tout le volume : ses rubriques ; un autre, la même recherche, tout ce volume
                   onClick={() => {
-                    if (v.id === focus) return;
+                    if (v.id === focus) return select(undefined);
                     const { text, zones } = query;
                     window.history.pushState(
                       null,
@@ -191,17 +198,6 @@ export const Facets = memo(function Facets({
                   <span className="volume-year">{v.temporalStart.slice(0, 4)}</span>
                 </button>
               </Card>
-              {v.id === focus && (
-                <Checkbox
-                  size="3"
-                  color="yellow"
-                  className="volume-box"
-                  checked={volumeState(tree, checked)}
-                  disabled={!ready}
-                  onCheckedChange={() => select(toggleVolume(tree, checked))}
-                  aria-label={`Select all of ${name}`}
-                />
-              )}
             </div>
           );
         })}
