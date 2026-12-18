@@ -147,7 +147,8 @@ papier. La bande est l'objet central, tout le reste s'organise autour.
 - **Une seule couleur dit « sélectionné »**, le jaune, complémentaire de
   l'encre : cases, languette du volume, décompte, texte cherché ; plus
   foncé (or) pour les jauges. Il marque aussi, dans la colonne du temps, la
-  case de l'entrée survolée ou au focus dans une lignée dépliée. Les actions (Search, Export) sont neutres.
+  case de l'entrée survolée ou au focus dans une lignée dépliée. Les
+  actions (Search, Export) sont neutres.
 - **Le vélin** (`--velin`) marque la ligne survolée dans la
   colonne du temps, et la poignée.
 - **Les empans** se distinguent par la typographie ; leurs couleurs (iris,
