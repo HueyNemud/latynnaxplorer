@@ -791,12 +791,12 @@ details[open] > summary .chevron {
   text-align: right;
   color: var(--gray-12);
   background: linear-gradient(90deg, var(--paper) calc(100% - 0.55rem), var(--flag) 0);
-  transform: translateX(-2.5rem);
+  transform: translateX(-1.9rem);
   transition: transform 0.2s;
 }
 
 .volume-card:hover {
-  transform: translateX(-1.9rem);
+  transform: translateX(-1.4rem);
 }
 
 .volume-card[aria-current] {
