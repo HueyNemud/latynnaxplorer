@@ -639,24 +639,36 @@ details[open] > summary .chevron {
   margin: 0 var(--space-3);
 }
 
-/* années de l'axe, nettes sur l'encre ; une sur deux si la colonne du temps est étroite */
+/* années de l'axe, nettes sur l'encre ; colonne du temps étroite : « An XII » sur deux lignes, puis
+   une année sur deux */
 .columns > .track {
   container-type: inline-size;
+}
+
+.tick {
+  position: absolute;
+  bottom: 0.4rem;
+  transform: translateX(-50%);
+  font-family: var(--serif);
+  font-size: var(--font-size-3);
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--white-a11);
+}
+
+@container (max-width: 18rem) {
+  .tick {
+    width: min-content;
+    white-space: normal;
+  }
 }
 
 @container (max-width: 12rem) {
   .tick:nth-child(even) {
     visibility: hidden;
   }
-}
-
-.tick {
-  position: absolute;
-  transform: translateX(-50%);
-  font-family: var(--serif);
-  font-size: var(--font-size-3);
-  font-weight: 500;
-  color: var(--white-a11);
 }
 
 /* la lignée, à hauteur de la première ligne du texte, au papier : une case par entrée, large
@@ -772,10 +784,10 @@ details[open] > summary .chevron {
   --flag: var(--gray-6);
   flex: none;
   height: 4.6rem;
-  padding: var(--space-2) 1.1rem var(--space-2) 0;
+  padding: var(--space-2) 1rem var(--space-2) 0;
   border: 0;
   border-radius: 0 var(--radius-4) var(--radius-4) 0;
-  font: 1.35rem / 1.25 var(--serif);
+  font: 1.2rem / 1.4 var(--serif);
   text-align: right;
   color: var(--gray-12);
   background: linear-gradient(90deg, var(--paper) calc(100% - 0.55rem), var(--flag) 0);
