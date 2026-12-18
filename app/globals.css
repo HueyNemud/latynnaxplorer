@@ -536,16 +536,28 @@ details[open] > summary .chevron {
   margin: 0 var(--space-3);
 }
 
-/* la colonne du volume au focus, d'une ligne à l'autre */
-.list .line > .track::before {
+/* la colonne du volume au focus, d'une ligne à l'autre, jusqu'à son année dans l'en-tête */
+.list .line > .track::before,
+.list .columns > .track::before {
   content: "";
   position: absolute;
   left: var(--focus-x);
   top: calc(-1 * var(--line-pad-y));
   bottom: calc(-1 * var(--line-pad-y));
-  width: 1.25rem;
+  width: 2.3rem;
   transform: translateX(-50%);
-  background: var(--accent-a3);
+  background: rgb(255 255 255 / 0.07);
+}
+
+.list .columns > .track::before {
+  top: 0.3rem;
+  bottom: 0;
+  border-radius: 6px 6px 0 0;
+}
+
+/* sous un intitulé, la colonne monte jusqu'au haut de sa ligne (malgré sa marge intérieure) */
+.list .section > .node:first-child > .line > .track::before {
+  top: calc(-0.3rem - var(--line-pad-y));
 }
 
 .tick,
@@ -554,42 +566,71 @@ details[open] > summary .chevron {
   position: absolute;
 }
 
+/* années de l'axe, claires sur l'encre, en chiffres elzéviriens */
 .tick {
   transform: translateX(-50%);
+  font-family: var(--serif);
+  font-variant-numeric: oldstyle-nums;
+  color: rgb(255 255 255 / 0.8);
 }
 
-/* la lignée, une barre continue à hauteur de la première ligne du texte : un trait par lien, une
-   pastille par entrée (qui arrondit les bouts) ; l'entrée survolée ou au focus dans la lignée de
-   la fiche, plus foncée et plus large */
+/* la lignée, une barre continue à hauteur de la première ligne du texte, au papier : un trait
+   par lien, une pastille par entrée (qui arrondit les bouts) ; vélin pour la ligne survolée et
+   pour l'entrée survolée ou au focus dans la lignée de la fiche (plus large). Un rail fin la
+   relie au bord de la bande. */
 .mark,
 .link {
+  z-index: 1;
   top: 0.5lh;
-  height: 0.75rem;
-  background: var(--accent-6);
+  height: 0.5rem;
+  background: var(--paper);
 }
 
 .mark {
-  width: 0.75rem;
+  width: 0.5rem;
   border-radius: 999px;
   transform: translate(-50%, -50%);
 }
 
 .mark[data-pointed] {
-  width: 1.75rem;
-  background: var(--accent-9);
+  width: 1.5rem;
 }
 
 .link {
   transform: translateY(-50%);
 }
 
-/* tronçon d'un lien sur des années sans annuaire : son contour seul */
+.mark[data-pointed],
+.list .row:hover .mark,
+.list .row:hover .link:not([data-empty]) {
+  background: var(--velin);
+}
+
+.list .line:has(.mark) > .track::after {
+  content: "";
+  position: absolute;
+  left: calc(-1 * (var(--gutter) + var(--space-3)));
+  right: 0;
+  top: calc(0.5lh - 0.5px);
+  height: 1px;
+  background: rgb(255 255 255 / 0.13);
+}
+
+.list .row:hover > .track::after {
+  background: color-mix(in oklab, var(--velin) 70%, transparent);
+}
+
+/* tronçon d'un lien sur des années sans annuaire : des points légers, sur l'encre qui cache le
+   rail */
 .link[data-empty] {
-  box-sizing: border-box;
-  border: 1.5px solid var(--accent-6);
-  border-left: none;
-  border-right: none;
-  background: none;
+  --dot: rgb(252 250 244 / 0.45);
+  background:
+    radial-gradient(circle, var(--dot) 0 1.1px, transparent 1.5px) 0 50% / 7px 100% repeat-x,
+    var(--encre);
+}
+
+.list .row:hover .link[data-empty] {
+  --dot: var(--velin);
 }
 
 /* lignée dans la fiche : l'année de chaque volume devant le texte de son entrée */
