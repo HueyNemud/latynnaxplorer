@@ -92,21 +92,13 @@ export function SearchForm({ query }: { query: Query }) {
   );
 }
 
-/** Bouton de chaque zone : libellé, infobulle, et couleur de ses empans dans la Liste
- * (.span-* dans app/globals.css). */
+/** Bouton de chaque zone : libellé et infobulle ; son voyant a la couleur de ses empans dans la
+ * Liste (.zone-* et .span-* dans app/globals.css). */
 const ZONE_BUTTONS = {
-  subj: {
-    label: "Subj",
-    color: "violet",
-    title: "Search in subjects: names of people and businesses",
-  },
-  desc: { label: "Desc", color: "teal", title: "Search in descriptions: trades, titles, details" },
-  addr: { label: "Addr", color: "pink", title: "Search in addresses" },
-  other: {
-    label: "Other",
-    color: "gray",
-    title: "Search in the rest: section headings, page headers",
-  },
+  subj: { label: "Subject", title: "Search in subjects: names of people and businesses" },
+  desc: { label: "Description", title: "Search in descriptions: trades, titles, details" },
+  addr: { label: "Address", title: "Search in addresses" },
+  other: { label: "Other", title: "Search in the rest: section headings, page headers" },
 } as const satisfies Record<Zone, object>;
 
 /** Boutons des zones où chercher, enfoncés pour celles de la requête (toutes sans zone) ; le
@@ -128,8 +120,9 @@ function ZoneToggles({
           <Button
             key={z}
             type="button"
-            variant={on ? "soft" : "outline"}
-            color={ZONE_BUTTONS[z].color}
+            variant="outline"
+            color="gray"
+            className={`zone zone-${z}`}
             aria-pressed={on}
             title={ZONE_BUTTONS[z].title}
             onClick={(event) => {
