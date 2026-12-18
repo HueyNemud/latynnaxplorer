@@ -27,8 +27,8 @@
   --color-background: var(--paper);
 
   /* mise en page : hauteur de la barre, largeur de la colonne des facettes ; bord gauche de la
-     bande et de la recherche : au milieu de la fenêtre (pour une bande de 44 rem), sans passer
-     sur les facettes */
+     recherche (44 rem au plus) : centrée sur la fenêtre, comme la bande, sans passer sur les
+     facettes */
   --bar-h: 3.75rem;
   --facets: 30rem;
   --strip-x: max(var(--facets), 50vw - 22rem);
@@ -253,15 +253,18 @@ details[open] > summary .chevron {
 
 /* ── Barre (components/Explorer.tsx) ── */
 
-/* Verre sombre sur toute la largeur. Ses colonnes : jusqu'au bord de la bande, la recherche au
-   droit de la bande (rétrécie s'il le faut), puis le reste (décompte, export, réglages), qui
-   garde au moins sa place, et le décompte la sienne pour six chiffres : il change sans rien
-   déplacer. */
+/* Verre sombre sur toute la largeur. Ses colonnes : un vide, la recherche (44 rem au plus,
+   centrée sur la fenêtre comme la bande), puis le reste (décompte, export, réglages), qui garde
+   au moins sa place, et le décompte la sienne pour six chiffres : il change sans rien déplacer.
+   Fenêtre étroite : le vide cède d'abord. */
 .bar {
   grid-area: 1 / 1 / 2 / 3;
   z-index: 20;
   display: grid;
-  grid-template-columns: var(--strip-x) minmax(0, 44rem) minmax(max-content, 1fr);
+  grid-template-columns: minmax(0, var(--strip-x)) minmax(min-content, 44rem) minmax(
+      max-content,
+      1fr
+    );
   column-gap: var(--space-4);
   align-items: center;
   padding-right: var(--space-5);
@@ -377,23 +380,26 @@ details[open] > summary .chevron {
    le texte seul : il cache ce qui défile sous un intitulé fixé ; dans la marge, l'encre, sous les
    intitulés et l'en-tête seulement. */
 .list {
-  /* la bande et la colonne du temps se partagent 59 rem, la bande cède la place s'il en manque
-     dans la fenêtre ; --track vient de la poignée (components/NodeList.tsx) */
-  --strip: min(
-    59rem -
-    var(--track),
+  /* La bande, centrée sur la fenêtre, prend toute la largeur entre les facettes et une marge de
+     même largeur à droite, où est la colonne du temps. --want (components/NodeList.tsx, la
+     poignée) : la largeur souhaitée pour la colonne du temps ; plus large que cette marge, elle
+     rétrécit la bande, qui reste centrée. Fenêtre étroite : la bande garde jusqu’à 28 rem, quitte
+     à se décaler vers la droite, et la colonne du temps au moins 12 rem. */
+  --side: max(var(--facets), var(--gutter) + var(--want, 0rem) + var(--space-6));
+  --strip: max(
     100vw -
-    var(--strip-x) -
-    var(--gutter) -
-    var(--track) -
-    var(--space-6)
+    2 *
+    var(--side),
+    min(28rem, 100vw - var(--facets) - var(--gutter) - 12rem - var(--space-6))
   );
+  --x: max(var(--facets), (100vw - var(--strip)) / 2);
+  --track: calc(100vw - var(--x) - var(--strip) - var(--gutter) - var(--space-6));
   --line-bg: var(--color-background);
   position: relative;
   isolation: isolate;
   width: calc(var(--strip) + var(--gutter) + var(--track));
   min-height: 100%;
-  margin-left: var(--strip-x);
+  margin-left: var(--x);
 }
 
 .list::before {
@@ -666,7 +672,17 @@ details[open] > summary .chevron {
   position: absolute;
 }
 
-/* années de l'axe, nettes sur l'encre */
+/* années de l'axe, nettes sur l'encre ; une sur deux si la colonne du temps est étroite */
+.columns > .track {
+  container-type: inline-size;
+}
+
+@container (max-width: 16rem) {
+  .tick:nth-child(even) {
+    visibility: hidden;
+  }
+}
+
 .tick {
   transform: translateX(-50%);
   font-family: var(--serif);

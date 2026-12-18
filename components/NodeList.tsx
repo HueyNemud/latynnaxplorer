@@ -13,11 +13,9 @@ import { ListNode, type Search } from "./ListNode.tsx";
 import { useSetting } from "./Settings.tsx";
 import { More, useTranches } from "./Tranches.tsx";
 
-/** Largeur de la colonne du temps, en rem : par défaut, et ses bornes (au plus, le texte garde
- * 28 rem ; app/globals.css, .list). */
-const TRACK = 15;
-const TRACK_MIN = 10;
-const TRACK_MAX = 28;
+/** Largeur souhaitée pour la colonne du temps, en rem (app/globals.css, .list) : 0, celle de la
+ * marge à droite de la bande ; au plus, de quoi laisser à la bande sa largeur de repli. */
+const WANT_MAX = 40;
 
 /**
  * `selection` : les nœuds sélectionnés, dans l'ordre de lecture ; `volume` : leur volume, d'où
@@ -87,13 +85,13 @@ export function NodeList({
     );
   };
 
-  // la colonne du temps : sa largeur, choisie par la poignée et gardée dans le navigateur ; la
-  // colonne du volume au focus marquée (CSS)
-  const [track, setTrack] = useSetting("latynnaxplorer:track", TRACK);
+  // la colonne du temps : la largeur souhaitée, choisie par la poignée et gardée dans le
+  // navigateur ; la colonne du volume au focus marquée (CSS)
+  const [want, setWant] = useSetting("latynnaxplorer:timeline", 0);
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => stackHeadings(ref.current));
   const style = {
-    "--track": `${track}rem`,
+    "--want": `${want}rem`,
     "--focus-x": `${position(x, volume.meta.temporalStart)}%`,
   } as CSSProperties;
   return (
@@ -103,7 +101,7 @@ export function NodeList({
         <span />
         <TimeAxis x={x} />
       </div>
-      <Grip track={track} onTrack={setTrack} />
+      <Grip want={want} onWant={setWant} />
       {children.get(null)?.map((n) => render(n, []))}
       {count < selection.length && <More key={count} onVisible={more} />}
     </div>
@@ -111,9 +109,17 @@ export function NodeList({
 }
 
 /** Poignée entre la bande et la colonne du temps : tirée, ou au clavier par les flèches, elle
- * élargit l'une et rétrécit l'autre ; un double-clic rend la largeur par défaut. */
-function Grip({ track, onTrack }: { track: number; onTrack: (rem: number) => void }) {
-  const clamp = (rem: number) => Math.min(TRACK_MAX, Math.max(TRACK_MIN, Math.round(rem * 2) / 2));
+ * élargit la colonne du temps, qui rétrécit la bande, ou l'inverse ; un double-clic rend la
+ * bande la plus large. Elle part de la largeur où est la colonne du temps. */
+function Grip({ want: wanted, onWant }: { want: number; onWant: (rem: number) => void }) {
+  // largeur de la colonne du temps, en rem, lue dans l'en-tête de la Liste
+  const measure = (grip: HTMLElement): [number, number] => {
+    const columns = grip.parentElement?.querySelector(".columns");
+    const track = columns ? getComputedStyle(columns).gridTemplateColumns.split(" ")[1] : "0";
+    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return [Number.parseFloat(track ?? "0") / rem, rem];
+  };
+  const want = (rem: number) => onWant(Math.min(WANT_MAX, Math.max(0, Math.round(rem * 2) / 2)));
   return (
     // biome-ignore lint/a11y/useSemanticElements: un séparateur déplaçable n'a pas d'élément natif
     <div
@@ -122,25 +128,25 @@ function Grip({ track, onTrack }: { track: number; onTrack: (rem: number) => voi
       tabIndex={0}
       aria-orientation="vertical"
       aria-label="Width of the timeline"
-      aria-valuemin={TRACK_MIN}
-      aria-valuemax={TRACK_MAX}
-      aria-valuenow={track}
+      aria-valuemin={0}
+      aria-valuemax={WANT_MAX}
+      aria-valuenow={wanted}
       title="Drag to resize the list and the timeline"
       onPointerDown={(event) => {
         const grip = event.currentTarget;
-        const [from, start] = [track, event.clientX];
-        const rem = Number.parseFloat(getComputedStyle(grip).fontSize);
+        const [from, rem] = measure(grip);
+        const start = event.clientX;
         grip.setPointerCapture(event.pointerId);
-        grip.onpointermove = (move) => onTrack(clamp(from - (move.clientX - start) / rem));
+        grip.onpointermove = (move) => want(from - (move.clientX - start) / rem);
         grip.onpointerup = () => {
           grip.onpointermove = null;
         };
       }}
       onKeyDown={(event) => {
         const step = { ArrowLeft: 1, ArrowRight: -1 }[event.key];
-        if (step) onTrack(clamp(track + step));
+        if (step) want(measure(event.currentTarget)[0] + step);
       }}
-      onDoubleClick={() => onTrack(TRACK)}
+      onDoubleClick={() => onWant(0)}
     />
   );
 }
