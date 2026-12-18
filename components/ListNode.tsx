@@ -52,7 +52,17 @@ export const ListNode = memo(
       <details
         className="node"
         open={open}
-        onToggle={(event) => event.currentTarget.open && setUnfolded(true)}
+        onToggle={(event) => {
+          const details = event.currentTarget;
+          if (!details.open) return;
+          setUnfolded(true);
+          // un intitulé fixé : sa fiche, dans le flux sous sa place d'origine, peut être au-dessus
+          // de la vue ; on la fait venir sous l'intitulé
+          if (details.matches(".section > .node:first-child"))
+            requestAnimationFrame(() =>
+              details.querySelector(":scope > .detail")?.scrollIntoView({ block: "nearest" }),
+            );
+        }}
       >
         {/* biome-ignore lint/a11y/noStaticElementInteractions: <summary> est interactif, il ouvre son <details> */}
         <summary

@@ -26,9 +26,12 @@
   /* le fond des composants de Radix et des lignes est le papier ; la page, l'encre (body) */
   --color-background: var(--paper);
 
-  /* mise en page : hauteur de la barre, largeur de la colonne des facettes */
+  /* mise en page : hauteur de la barre, largeur de la colonne des facettes ; bord gauche de la
+     bande et de la recherche : au milieu de la fenêtre (pour une bande de 44 rem), sans passer
+     sur les facettes */
   --bar-h: 3.75rem;
   --facets: 30rem;
+  --strip-x: max(var(--facets), 50vw - 22rem);
 
   /* lignes (Liste, arbre des facettes) : marges intérieures horizontale et verticale ; icônes
      (@radix-ui/react-icons, dessinées sur 15 × 15 : à cette taille, elles restent nettes) */
@@ -58,8 +61,8 @@ main {
 }
 
 /* Page (components/Explorer.tsx) : la hauteur de la fenêtre ; la barre en haut, sur toute la
-   largeur ; sous elle, les facettes à gauche et la zone des vues, où la vue passe sous la barre
-   (en verre, on la voit défiler dessous) */
+   largeur ; sous elle, les facettes à gauche, par-dessus la vue, qui prend toute la page (centrée
+   sur la fenêtre) et passe sous la barre (en verre, on la voit défiler dessous) */
 .explorer {
   display: grid;
   grid-template-columns: var(--facets) minmax(0, 1fr);
@@ -68,7 +71,7 @@ main {
 }
 
 .view {
-  grid-area: 1 / 2 / 3 / 3;
+  grid-area: 1 / 1 / 3 / 3;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -251,17 +254,18 @@ details[open] > summary .chevron {
 
 /* ── Barre (components/Explorer.tsx) ── */
 
-/* Verre sombre sur toute la largeur. Ses colonnes : celle des facettes, puis la recherche centrée
-   sur la zone des vues entre deux colonnes égales ; celle de droite (décompte, export, réglages)
+/* Verre sombre sur toute la largeur. Ses colonnes : jusqu'au bord de la bande, la recherche au
+   droit de la bande (rétrécie s'il le faut), puis le reste (décompte, export, réglages), qui
    garde au moins sa place, et le décompte la sienne pour six chiffres : il change sans rien
    déplacer. */
 .bar {
   grid-area: 1 / 1 / 2 / 3;
   z-index: 20;
   display: grid;
-  grid-template-columns: var(--facets) minmax(0, 1fr) auto minmax(max-content, 1fr);
+  grid-template-columns: var(--strip-x) minmax(0, 44rem) minmax(max-content, 1fr);
+  column-gap: var(--space-4);
   align-items: center;
-  padding: 0 var(--space-5);
+  padding-right: var(--space-5);
   background: color-mix(in oklab, var(--encre) 72%, transparent);
   backdrop-filter: blur(18px) saturate(1.5);
   box-shadow:
@@ -270,12 +274,12 @@ details[open] > summary .chevron {
 }
 
 .search-form {
-  grid-column: 3;
-  width: 44rem;
+  grid-column: 2;
+  min-width: 0;
 }
 
 .bar-end {
-  grid-column: 4;
+  grid-column: 3;
   justify-self: end;
   display: flex;
   align-items: center;
@@ -345,8 +349,10 @@ details[open] > summary .chevron {
   padding: var(--bar-h) 0 var(--space-4);
 }
 
-/* le champ et le bouton Search soudés */
+/* le champ, qui prend la place qui reste, et le bouton Search soudés */
 .search-form .search-input {
+  flex: 1;
+  min-width: 8rem;
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
 }
@@ -372,15 +378,23 @@ details[open] > summary .chevron {
    le texte seul : il cache ce qui défile sous un intitulé fixé ; dans la marge, l'encre, sous les
    intitulés et l'en-tête seulement. */
 .list {
-  /* la bande et la colonne du temps se partagent 59 rem ; --track vient de la poignée
-     (components/NodeList.tsx) */
-  --strip: calc(59rem - var(--track));
+  /* la bande et la colonne du temps se partagent 59 rem, la bande cède la place s'il en manque
+     dans la fenêtre ; --track vient de la poignée (components/NodeList.tsx) */
+  --strip: min(
+    59rem -
+    var(--track),
+    100vw -
+    var(--strip-x) -
+    var(--gutter) -
+    var(--track) -
+    var(--space-6)
+  );
   --line-bg: var(--color-background);
   position: relative;
   isolation: isolate;
   width: calc(var(--strip) + var(--gutter) + var(--track));
   min-height: 100%;
-  margin: 0 auto;
+  margin-left: var(--strip-x);
 }
 
 .list::before {
@@ -498,6 +512,10 @@ details[open] > summary .chevron {
   opacity: 0;
 }
 
+.list .lineage .row .chevron {
+  left: calc(var(--line-pad) - 0.125rem);
+}
+
 .list .row:hover .chevron,
 .list .node[open] > summary .chevron {
   opacity: 0.7;
@@ -509,28 +527,50 @@ details[open] > summary .chevron {
   text-indent: -1.25em;
 }
 
-/* une lignée dépliée : le texte seul, sans piste, dans la fiche */
+/* une lignée dépliée : le texte seul, sans piste, dans la fiche ; le chevron dans sa marge, pas
+   sur l'année */
 .list .lineage .line {
   grid-template-columns: minmax(0, 1fr);
-  padding-left: var(--space-4);
+  padding-left: calc(var(--line-pad) + var(--icon) + 0.125rem);
+  border-radius: var(--radius-3);
   background: none;
 }
 
-/* marge sous la fiche seulement : au-dessus, elle décalait la ligne cliquée ; dans la bande */
+.list .lineage .row:hover {
+  background: var(--gray-a3);
+}
+
+/* marge sous la fiche seulement : au-dessus, elle décalait la ligne cliquée ; le texte dans la
+   bande */
 .detail {
-  width: var(--strip);
   box-sizing: border-box;
+  scroll-margin-top: calc((var(--depth, 0) + 2) * var(--heading-height));
   margin-bottom: var(--space-2);
-  padding: var(--space-4) var(--strip-pad) var(--space-1);
+  padding: var(--space-4) calc(100% - var(--strip) + var(--strip-pad)) var(--space-1)
+    var(--strip-pad);
 }
 
-/* Ouvert : ligne et fiche, d'un même fond dans la bande */
-.list .node[open] > .line {
-  --line-bg: var(--gray-2);
+/* Ouvert : ligne et fiche, une même bande sur toute la largeur, comme la ligne survolée (hors de
+   la lignée dépliée dans une fiche) */
+.list .node[open]:not(.lineage .node) > :is(.line, .detail) {
+  background: linear-gradient(to right, var(--gray-2) var(--strip), rgb(255 255 255 / 0.08) 0);
 }
 
-.list .node[open] > .detail {
-  background: var(--gray-2);
+/* la colonne du volume au focus continue le long de la fiche, à la place de la piste */
+.list .detail {
+  position: relative;
+}
+
+.list .detail::after {
+  content: "";
+  position: absolute;
+  inset: 0 var(--space-3) 0 calc(var(--strip) + var(--gutter) + var(--space-3));
+  background: linear-gradient(
+    to right,
+    transparent calc(var(--focus-x) - 1.15rem),
+    rgb(255 255 255 / 0.07) 0 calc(var(--focus-x) + 1.15rem),
+    transparent 0
+  );
 }
 
 /* Intitulé fixé (ligne d'une rubrique, premier nœud de son contenu) : en haut tant que la
@@ -545,6 +585,15 @@ details[open] > summary .chevron {
   align-items: start;
   padding-top: 0.3rem;
   background: linear-gradient(to right, var(--line-bg) var(--strip), var(--encre) 0);
+}
+
+/* un intitulé fixé ouvert garde l'encre sous sa marge : rien ne doit y transparaître */
+.list .section > .node[open]:first-child > .line {
+  background: linear-gradient(
+    to right,
+    var(--gray-2) var(--strip),
+    color-mix(in oklab, white 8%, var(--encre)) 0
+  );
 }
 
 .section > .node:first-child > .line .text {
@@ -649,8 +698,7 @@ details[open] > summary .chevron {
 }
 
 .mark[data-pointed],
-.list .row:hover .mark,
-.list .row:hover .link:not([data-empty]) {
+.list :is(.row:hover, .node[open] > .row) :is(.mark, .link:not([data-empty])) {
   background: var(--velin);
 }
 
@@ -664,7 +712,7 @@ details[open] > summary .chevron {
   background: rgb(255 255 255 / 0.13);
 }
 
-.list .row:hover > .track::after {
+.list :is(.row:hover, .node[open] > .row) > .track::after {
   background: color-mix(in oklab, var(--velin) 70%, transparent);
 }
 
@@ -677,7 +725,7 @@ details[open] > summary .chevron {
     var(--encre);
 }
 
-.list .row:hover .link[data-empty] {
+.list :is(.row:hover, .node[open] > .row) .link[data-empty] {
   --dot: var(--velin);
 }
 
@@ -728,6 +776,7 @@ details[open] > summary .chevron {
    chacun défile à part */
 .facets {
   grid-area: 2 / 1;
+  z-index: 1;
   display: flex;
   justify-content: space-between;
   gap: var(--space-5);
@@ -835,7 +884,7 @@ details[open] > summary .chevron {
 
 .sections-head h2 {
   margin: 0;
-  font-size: var(--font-size-2);
+  font-size: var(--font-size-3);
   font-weight: 700;
 }
 
@@ -875,7 +924,6 @@ details[open] > summary .chevron {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
-  font-size: 13px;
 }
 
 .tree-root > li > .tree-line,
@@ -902,6 +950,36 @@ details[open] > summary .chevron {
   background:
     linear-gradient(to left, var(--yellow-11) var(--w, 0%), var(--gray-a3) 0) bottom right / 100%
     2px no-repeat;
+}
+
+/* ── Écrans étroits (moins de 1400 px) : facettes et Sections resserrées, boutons des zones
+   réduits à leur voyant (le nom reste dans l'info-bulle et pour les lecteurs d'écran) ── */
+@media (max-width: 1400px) {
+  .radix-themes {
+    --facets: 24rem;
+  }
+
+  .volume-cards {
+    width: 6.5rem;
+  }
+
+  .volume-thumb {
+    padding-left: 1rem;
+  }
+
+  .volume-box {
+    left: 0.9rem;
+  }
+
+  .sections {
+    width: 16.5rem;
+  }
+
+  .search-form .zone {
+    gap: 0;
+    padding: 0 var(--space-3);
+    font-size: 0;
+  }
 }
 
 /* pendant qu'une nouvelle sélection se charge, la liste est estompée (la barre reste nette) */
