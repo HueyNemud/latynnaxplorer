@@ -58,7 +58,7 @@ Relevé sur 1807 (22 158 nœuds) :
 - **Marge gauche de la bande** : le numéro de page, en gras et gris, à
   chaque changement de page (pas sur un intitulé, qui est fixé) ; le
   chevron, au survol ou ouvert.
-- **Poignée** entre la bande et la colonne du temps (`docs/DESIGN.md`,
+- **Poignée** contre le bord droit de la bande (`docs/DESIGN.md`,
   « Habillage ») : 10 rem au moins pour la colonne, 28 pour le
   texte ; bornes en CSS (`clamp`), le script ne retient que la place de la
   poignée.
@@ -163,7 +163,7 @@ sur le papier, sur `--gray-2` et sur les fonds des empans.
 | Jeton | Valeur | Usage |
 |---|---|---|
 | `--heading-height` | `2.4rem` | hauteur de l'en-tête, et au moins d'un intitulé |
-| `--strip` / `--track` / `--gutter` | 2/3, 1/3 de la place / `3rem` | bande, colonne du temps, écart entre elles |
+| `--strip` / `--track` / `--gutter` | 2/3, 1/3 de la place / `1.25rem` | bande, colonne du temps, écart entre elles |
 | `--strip-pad` | `2.75rem` | marge intérieure de la bande |
 | `--line-pad` / `--line-pad-y` | `0.375rem` / `0.125rem` | marges intérieures d'une ligne (Liste et Sections) |
 | `--icon` | `15px` | icônes (`@radix-ui/react-icons`, à leur taille) |

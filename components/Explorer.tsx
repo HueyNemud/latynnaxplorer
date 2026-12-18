@@ -26,7 +26,7 @@ import { timeScale } from "../lib/timeline/scale.ts";
 import { ExportButton } from "./ExportButton.tsx";
 import { Facets } from "./Facets.tsx";
 import { Message, Waiting } from "./Message.tsx";
-import { NodeList } from "./NodeList.tsx";
+import { type GripPlace, NodeList } from "./NodeList.tsx";
 import { SearchForm } from "./SearchForm.tsx";
 import { Settings, useSetting } from "./Settings.tsx";
 import { useDownloads } from "./useDownloads.ts";
@@ -110,9 +110,9 @@ function Volumes({ index }: { index: VolumeIndex }) {
   >();
   // éléments hors champ écartés de la sélection, sauf si le réglage les montre
   const [outOfScope, setOutOfScope] = useSetting("latynnaxplorer:out-of-scope", false);
-  // place de la poignée de la Liste, en rem depuis le bord droit ; null : celle par défaut
+  // place de la poignée de la Liste, (components/NodeList.tsx) ; null : celle par défaut
   // (app/globals.css). La barre en a besoin aussi, pour aligner la recherche sur la bande.
-  const [grip, setGrip] = useSetting<number | null>("latynnaxplorer:grip", null);
+  const [grip, setGrip] = useSetting<GripPlace>("latynnaxplorer:grip", null);
   const result = useMemo(() => {
     if (query === "bad-request" || volume === undefined) return undefined;
     try {
@@ -143,7 +143,11 @@ function Volumes({ index }: { index: VolumeIndex }) {
   return (
     <div
       className="explorer"
-      style={grip === null ? undefined : ({ "--grip-set": `${grip}rem` } as CSSProperties)}
+      style={
+        {
+          "--grip-set": grip === "half" ? "calc(var(--room) / 2)" : grip && `${grip}rem`,
+        } as CSSProperties
+      }
     >
       {/* titre pour les lecteurs d'écran : le texte du nœud désigné, sinon le texte cherché,
           sinon « Selection » (plusieurs rubriques) */}

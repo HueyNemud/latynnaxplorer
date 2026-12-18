@@ -169,8 +169,8 @@ papier. La bande est l'objet central, tout le reste s'organise autour.
 - **La bande** part du bord des facettes ; la recherche est alignée dessus.
 - **La colonne du temps est une marge** : un tiers de la place par défaut.
   La **poignée** déplace la seule frontière entre les deux (glisser,
-  flèches, double-clic pour revenir au défaut) ; la largeur est mémorisée
-  dans le navigateur.
+  flèches ; un double-clic partage la place en deux, le suivant revient au
+  défaut) ; la largeur est mémorisée dans le navigateur.
 - **Fenêtre de moins de 1 430 px** : facettes resserrées (24 rem), boutons
   des zones réduits à leur voyant, Export à ses icônes. Sous 1 100 px, rien n'est prévu
   (`docs/IDEES.md`).

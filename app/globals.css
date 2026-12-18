@@ -44,7 +44,7 @@
      intérieure de la bande (texte sur le papier) ; écart entre la bande et la colonne du temps */
   --heading-height: 2.4rem;
   --strip-pad: 2.75rem;
-  --gutter: 3rem;
+  --gutter: 1.25rem;
 }
 
 /* ── Base ── */
@@ -71,14 +71,13 @@ main {
      dessus */
   --view-x: calc(var(--facets) + var(--space-6));
   --room: calc(100vw - var(--view-x) - var(--space-8));
-  /* jusqu'au milieu de l'écart, où est la poignée (--grip-set, components/Explorer.tsx) ; par
+  /* jusqu'au bord de la bande, où est la poignée (--grip-set, components/Explorer.tsx) ; par
      défaut, la colonne du temps et son écart : un tiers de la place. Au moins 10 rem ; au plus, ce
      qui laisse 28 rem au texte de la bande */
   --track: clamp(
     10rem,
-    var(--grip-set, calc(var(--room) / 3 - var(--gutter) / 2)) -
-    var(--gutter) /
-    2,
+    var(--grip-set, calc(var(--room) / 3)) -
+    var(--gutter),
     var(--room) -
     var(--gutter) -
     2 *
@@ -429,17 +428,16 @@ details[open] > summary .chevron {
   background: linear-gradient(to right, var(--paper) var(--strip), var(--encre) 0);
 }
 
-/* Poignée entre la bande et la colonne du temps (components/NodeList.tsx) : sur toute la
-   hauteur de la Liste, dans l'écart ; sa languette striée reste au milieu de la vue ; au survol ou
-   au focus, en vélin, et un filet marque la frontière qu'elle déplace */
+/* Poignée (components/NodeList.tsx) : contre le bord droit de la bande, sur toute la hauteur de la
+   Liste ; sa languette striée reste au milieu de la vue ; au survol ou au focus, en vélin, et un
+   filet marque la frontière qu'elle déplace */
 .grip {
   position: absolute;
   z-index: 12;
   top: 0;
   bottom: 0;
-  left: calc(var(--strip) + var(--gutter) / 2);
-  width: 1.2rem;
-  transform: translateX(-50%);
+  left: var(--strip);
+  width: 0.75rem;
   cursor: col-resize;
   touch-action: none;
 }
@@ -447,7 +445,7 @@ details[open] > summary .chevron {
 .grip::before {
   content: "";
   position: absolute;
-  inset: 0 auto 0 50%;
+  inset: 0 auto 0 0;
   width: 1px;
 }
 
@@ -458,8 +456,7 @@ details[open] > summary .chevron {
   display: block;
   width: 6px;
   height: 2.6rem;
-  margin: 0 auto;
-  border-radius: 3px;
+  border-radius: 0 4px 4px 0;
   background:
     radial-gradient(circle, var(--grip-dot) 0 1px, transparent 1.4px) 50% 0 / 6px 5px repeat-y,
     var(--grip);

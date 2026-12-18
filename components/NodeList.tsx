@@ -12,11 +12,14 @@ import { type Time, TimeAxis } from "./Lineage.tsx";
 import { ListNode } from "./ListNode.tsx";
 import { More, useTranches } from "./Tranches.tsx";
 
+/** Place de la poignée : en rem depuis le bord droit de la Liste, au milieu, ou par défaut. */
+export type GripPlace = number | "half" | null;
+
 /**
  * `selection` : les nœuds sélectionnés, dans l'ordre de lecture ; `volume` : leur volume, d'où
  * la Liste tire le contexte ; `search` : le texte cherché et ses zones, surligné dans les lignes ;
  * `x` : l'échelle du temps ; `lineages` : les liens et tous les volumes, une fois arrivés ;
- * `grip` : la place de la poignée (null : par défaut).
+ * `grip` : la place de la poignée.
  */
 export function NodeList({
   selection,
@@ -32,8 +35,8 @@ export function NodeList({
   search: Search;
   x: TimeScale;
   lineages: Time["loaded"];
-  grip: number | null;
-  onGrip: (rem: number | null) => void;
+  grip: GripPlace;
+  onGrip: (place: GripPlace) => void;
 }) {
   const time = useMemo<Time>(
     () => ({ x, volume: volume.meta.id, loaded: lineages }),
@@ -113,9 +116,9 @@ export function NodeList({
 }
 
 /** Poignée entre la bande et la colonne du temps : tirée, ou au clavier par les flèches, elle
- * élargit l'une et rétrécit l'autre ; un double-clic rend la place par défaut (null). Les bornes
- * sont dans app/globals.css (.explorer). */
-function Grip({ grip, onGrip }: { grip: number | null; onGrip: (rem: number | null) => void }) {
+ * élargit l'une et rétrécit l'autre ; un double-clic la met au milieu, le suivant à sa place
+ * par défaut. Les bornes sont dans app/globals.css (.explorer). */
+function Grip({ grip, onGrip }: { grip: GripPlace; onGrip: (place: GripPlace) => void }) {
   // la poignée à l'abscisse `x` de la fenêtre, au demi-rem près
   const moveTo = (element: HTMLElement, x: number) => {
     const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -130,9 +133,11 @@ function Grip({ grip, onGrip }: { grip: number | null; onGrip: (rem: number | nu
       tabIndex={0}
       aria-orientation="vertical"
       aria-label="Width of the timeline"
-      aria-valuenow={grip ?? 0}
-      aria-valuetext={grip === null ? "Default width" : `${grip} rem`}
-      title="Drag to resize the list and the timeline"
+      aria-valuenow={typeof grip === "number" ? grip : 0}
+      aria-valuetext={
+        grip === null ? "Default width" : grip === "half" ? "Half width" : `${grip} rem`
+      }
+      title="Drag to resize; double-click for half width, again for default"
       onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
       onPointerMove={(event) => {
         if (event.currentTarget.hasPointerCapture(event.pointerId))
@@ -140,10 +145,10 @@ function Grip({ grip, onGrip }: { grip: number | null; onGrip: (rem: number | nu
       }}
       onKeyDown={(event) => {
         const step = { ArrowLeft: -16, ArrowRight: 16 }[event.key];
-        const { left, width } = event.currentTarget.getBoundingClientRect();
-        if (step) moveTo(event.currentTarget, left + width / 2 + step);
+        const { left } = event.currentTarget.getBoundingClientRect();
+        if (step) moveTo(event.currentTarget, left + step);
       }}
-      onDoubleClick={() => onGrip(null)}
+      onDoubleClick={() => onGrip(grip === "half" ? null : "half")}
     />
   );
 }
