@@ -38,7 +38,6 @@ La requête est dans l'URL (`docs/SCENARIOS.md`) :
   les autres critères ne portent que sur lui ;
 - `?subtree=<uuid>` sélectionne un nœud et tout son sous-arbre ; répété,
   l'union des sous-arbres (les rubriques cochées dans les facettes) ;
-  `none`, aucun ;
 - `?text=<texte>` garde les nœuds qui contiennent le texte, sans tenir
   compte des accents ni de la casse ; `&in=subj` (répétable : `subj`,
   `desc`, `addr`, `other`) le cherche seulement dans ces zones ;

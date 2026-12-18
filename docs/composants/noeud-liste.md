@@ -19,7 +19,7 @@ Themes. Sa colonne du temps (axe, pistes, lignées) est décrite dans
   première. L'URL ne change pas ; Ctrl+F ne trouve que les lignes
   montrées (la recherche couvre le reste).
 - **Vue vide** : à la place de la bande, « No match » quand les critères ne
-  trouvent rien, « No sections checked » quand rien n'est coché.
+  trouvent rien (sans critère, tout est montré).
 
 ## Ce que les données imposent
 

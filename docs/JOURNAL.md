@@ -80,15 +80,16 @@ Ce qui a été fait, en bref, le plus récent en haut ; le détail est dans
 - Direction trouvée par maquettes (CSS injecté dans le site), puis
   appliquée : page à l'encre, bande de papier, Alegreya, barre en verre, une
   seule couleur de sélection, empans par la typographie.
-- Facettes : volumes en signets, Contents devenu Sections (décompte des
-  cochées, jauges, rubrique en cours de lecture), plus de panneau
-  repliable ; la carte d'un volume coche ou décoche tout, `subtree=none`.
+- Facettes : volumes en signets, Contents devenu Sections (jauges,
+  rubrique en cours de lecture), plus de panneau repliable ; recliquer la
+  carte du volume ouvert décoche ses rubriques. Essayé puis retiré : volume
+  ouvert = tout coché, rien de coché = sélection vide.
 - Liste : intitulés entiers, centrés et empilés par mesure ; colonne du
   temps dans la marge, au tiers, avec une poignée ; numéros de page dans la
   marge ; un clic dans le vide d'une fiche la replie.
 - Écartés : bande centrée sur la fenêtre, ornements et ombres de bord
   (`docs/composants/noeud-liste.md`). Sous 1 100 px : reporté.
-- Nettoyage final vérifié au pixel près sur dix états. 135 tests.
+- Nettoyage final vérifié au pixel près sur dix états. 132 tests.
 
 ## 2026-12-16 — Frise (sprint 25)
 

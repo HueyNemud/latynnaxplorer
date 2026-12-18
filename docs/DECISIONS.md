@@ -53,8 +53,7 @@ de revenir.
 - La requête vit dans l'URL et s'y réécrit à l'identique ; critères
   `subtree`, `text`, `in`, combinés en conjonction ; un critère absent ne
   filtre rien (modèle standard des facettes) : sans critère, tout le
-  volume est sélectionné ; `subtree=none` dit l'inverse, aucune rubrique ;
-  sous-graphe toujours induit strict.
+  volume est sélectionné ; sous-graphe toujours induit strict.
 - La requête porte sur le seul volume au focus (`volume`, sinon le premier
   de l'index) : vue, recherche, export. En changer garde la recherche et
   ses zones, retire les rubriques cochées.
@@ -63,7 +62,8 @@ de revenir.
 - Recherche exacte, sans accents ni casse (`lib/query/fold.ts`) ; écartée
   après mesure : la similarité par trigrammes (`docs/IDEES.md`, « Recherche
   tolérante »).
-- Zones de la recherche : aucune ou toutes = tout le texte.
+- Zones de la recherche : aucune ou toutes = tout le texte, comme sans
+  rubrique cochée = tout le volume.
 - Le volume au focus est téléchargé d'abord ; puis tous les autres,
   entiers, et leurs liens, pour la colonne du temps. Un volume chargé reste
   en mémoire. Une
@@ -147,6 +147,6 @@ de revenir.
   s'exprime pas en union de sous-arbres.
 - Chaque case s'applique aussitôt ; l'URL suit les cases sans les
   synchroniser.
-- Cliquer la carte d'un volume l'ouvre, tout coché ; recliquer celle du
-  volume ouvert décoche tout, puis recoche tout. Ni case sur la carte, ni
-  bouton All ou Clear.
+- Cliquer la carte d'un volume l'ouvre, sans rien cocher ; recliquer celle
+  du volume ouvert décoche ses rubriques. Pas de bouton All : tout cocher
+  revient à ne rien cocher.

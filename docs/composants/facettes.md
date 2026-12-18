@@ -16,13 +16,13 @@ Relevé sur 1807 :
 | 603 rubriques, 43 au premier niveau, jusqu'à 149 sous une même rubrique, 7 niveaux | arbre replié par défaut, retrait simple |
 | Intitulés : 24 caractères en médiane, 197 au plus ; casse imprimée variable | une ligne, coupée par « … », entier en infobulle ; casse imprimée gardée |
 | Décomptes de 0 à 13 311 entrées | chiffres tabulaires, séparateur de milliers, alignés à droite ; 0 affiché, ligne estompée |
-| 90 éléments hors champ sous aucune rubrique | aucune case pour eux : tout le volume ou la recherche les trouvent, réglage coché (racine demandée à soduco) |
+| 90 éléments hors champ sous aucune rubrique | aucune case pour eux : on les trouve sans rubrique cochée, réglage coché (racine demandée à soduco) |
 
 ## Anatomie
 
 ```
 ┌──────┐     ╭─────────────────────────────────╮
-│ 1804 ░     │ Sections  2/603 checked         │
+│ 1804 ░     │ Sections                        │
 └──────┘     ├─────────────────────────────────┤
 ┌──────────┐ │ › ☐ LISTES PARTICULIÈRES 13,311 │
 │     1807 ▌ │                          ══════ │
@@ -40,19 +40,18 @@ Les cartes et l'arbre défilent chacun à part ; l'en-tête de Sections reste.
 Un signet collé au bord gauche de la page, dans l'ordre des dates.
 
 - **Volume ouvert** (au focus : `volume` dans l'URL, sinon le premier) : sa
-  carte sort de la pile, languette jaune ; grise si rien n'y est coché. Son
-  nom (`volumeName`) est le titre de l'onglet.
-- **Clic sur une autre carte** : ouvre ce volume, tout coché (nouvelle
-  entrée d'historique) ; recherche et zones gardées. Il est téléchargé s'il
+  carte sort de la pile, languette jaune. Son nom (`volumeName`)
+  est le titre de l'onglet.
+- **Clic sur une autre carte** : ouvre ce volume, sans rubrique cochée,
+  donc entier (nouvelle entrée d'historique) ; recherche et zones gardées. Il est téléchargé s'il
   ne l'est pas : Sections attend (Spinner).
-- **Clic sur la carte du volume ouvert** : coche tout ; si tout l'était,
-  décoche tout.
+- **Clic sur la carte du volume ouvert** : décoche toutes ses rubriques ;
+  la recherche reste.
 - **Survol** : la carte avance un peu.
 
 ## Sections
 
-Les rubriques du volume ouvert, sous un en-tête qui en donne le nombre de
-cochées, couvertes comprises. Une rubrique qui a des sous-rubriques est un
+Les rubriques du volume ouvert. Une rubrique qui a des sous-rubriques est un
 `<details>` dont la ligne est le `<summary>`.
 
 - **Ligne** : chevron (s'il y a des sous-rubriques), case, intitulé,
@@ -88,14 +87,9 @@ cochées, couvertes comprises. Une rubrique qui a des sous-rubriques est un
 | Sans résultat | ligne estompée |
 | Focus clavier | anneau de Radix sur la case, `--focus-8` sur la ligne |
 
-## Trois sélections, une seule règle
+## Application
 
-| Cases | URL |
-|---|---|
-| toutes (ou toutes celles du premier niveau) | aucun `subtree` : tout le volume |
-| certaines | un `subtree` par rubrique cochée non couverte |
-| aucune | `subtree=none` : sélection vide |
-
+- **Rien de coché** ne filtre rien : tout le volume est sélectionné.
 - **Application** : chaque case s'applique aussitôt ; l'URL est remplacée
   (sans nouvelle entrée d'historique) 100 ms après le dernier clic, pour
   que des clics rapides ne donnent qu'un calcul ; la vue est estompée dès
@@ -107,8 +101,7 @@ cochées, couvertes comprises. Une rubrique qui a des sous-rubriques est un
 ## Implémentation : ce qui est inévitable
 
 - **État** : les cases cochées sont l'état du composant, lu une fois depuis
-  l'URL ; l'URL les suit, aucune synchronisation. Non défini : tout le
-  volume, dont les rubriques ne sont connues qu'une fois chargé.
+  l'URL ; l'URL les suit, aucune synchronisation.
 - **Case dans un `<summary>`** : cliquer la case ne déplie pas la rubrique.
 - **Rendu seulement quand il change** : les facettes (`memo`) ignorent les
   rubriques de la requête, lues une seule fois.
@@ -120,14 +113,14 @@ cochées, couvertes comprises. Une rubrique qui a des sous-rubriques est un
 
 - Une `<section>` « Selection » contient les cartes et la `<section>`
   Sections, nommée par son titre.
-- **Carte** : bouton, `aria-current` pour le volume ouvert, nommé par ce
-  que fait le clic (« Check all of 1807 1807_AD75-PER292 », « Uncheck
-  all of… »).
+- **Carte** : bouton, `aria-current` pour le volume ouvert, nommé par son
+  volume et ce que fait le clic (« 1807 1807_AD75-PER292: Open this
+  volume », « …: Clear checked sections »).
 - **Arbre** : listes emboîtées et `<details>` natifs ; chaque case nommée
   par l'intitulé, chaque `summary` par l'intitulé seul
   (`aria-labelledby`).
 - La sélection ne repose pas sur la couleur seule : coche dessinée, carte
-  sortie de la pile, « k/N checked ».
+  sortie de la pile.
 
 ## À faire / à éviter
 
@@ -144,8 +137,10 @@ cochées, couvertes comprises. Une rubrique qui a des sous-rubriques est un
 - Panneaux repliables, carrousel de volumes ; arbre de tous les volumes à la
   fois.
 - Rubrique cochée = ses seuls nœuds propres, ou « A sauf B ».
-- Case à cocher sur la carte d'un volume, boutons Clear, All ou Apply : la
-  carte elle-même et l'application à chaque case suffisent.
+- Case à cocher sur la carte d'un volume, boutons All ou Apply.
+- Volume ouvert = toutes ses cases cochées, et aucune case = sélection
+  vide : contraire au standard des facettes, où rien de coché ne filtre
+  rien.
 - Sélection sur plusieurs volumes à la fois (un volume pas encore chargé
   n'a pas de rubriques à cocher). Une entrée d'historique par case.
 - Sections en verre sombre (illisible) ou à liseré de couleur.

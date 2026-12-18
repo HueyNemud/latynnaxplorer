@@ -96,7 +96,7 @@ indépendantes : **sélectionner** (des critères) et **afficher** (une vue).
 
 | Où | Sélection | Focus |
 |---|---|---|
-| Cartes des volumes | la carte sortie de la pile : le volume de la sélection ; sa languette est jaune s'il a quelque chose de coché ; un clic coche ou décoche toutes ses rubriques | (le volume au focus) |
+| Cartes des volumes | la carte sortie de la pile : le volume de la sélection ; sa languette est jaune ; un clic sur elle décoche ses rubriques | (le volume au focus) |
 | Sections | les cases des rubriques | la rubrique en cours de lecture dans la vue |
 | Vue Liste | ce qu'elle montre | le nœud déplié en sa fiche |
 | Vues côte à côte (plus tard) | la même pour toutes | partagé : le nœud au focus dans l'une l'est dans l'autre |
@@ -129,10 +129,9 @@ couvert : la Structure, volumes et rubriques (`docs/composants/facettes.md`).
 - À gauche : les cartes des volumes, Sections, puis la vue.
 - Seules les facettes et la recherche changent la sélection : la Liste n'a
   aucun lien qui le fasse.
-- Un critère absent ne filtre rien : sans lui, tout le volume au focus est
-  sélectionné, et toutes ses rubriques sont cochées. Tout décocher donne
-  une sélection vide (`subtree=none`). La vue dit pourquoi elle est vide :
-  « No sections checked » ou « No match ».
+- Un critère absent ne filtre rien (standard des facettes) : sans rubrique
+  cochée ni recherche, tout le volume au focus est sélectionné. Quand les
+  critères ne trouvent rien, la vue le dit (« No match »).
 - Les éléments hors champ sont écartés de la sélection, donc de la vue et
   de l'export, sauf si un réglage les montre. Une rubrique qui n'en
   contient que reste là, vide.
@@ -160,8 +159,8 @@ papier. La bande est l'objet central, tout le reste s'organise autour.
 │ barre (verre)         │ zones, champ, Search │  décompte, Export, ⚙    │
 ├──────┬────────────────┼──────────────────────┼─────────────────────────┤
 │ 1804 │ Sections       │ bande                ┊ colonne du temps        │
-│ 1807▌│ 603/603 checked│ (papier)             ┊ (dans la marge, encre)  │
-│ 1808 │ arbre          │                      ┊                         │
+│ 1807▌│ arbre          │ (papier)             ┊ (dans la marge, encre)  │
+│ 1808 │                │                      ┊                         │
 └──────┴────────────────┴──────────────────────┴─────────────────────────┘
   facettes (27 rem)       2/3 de ce qui reste  poignée  1/3
 ```
