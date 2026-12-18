@@ -84,7 +84,7 @@ export function SearchForm({ query }: { query: Query }) {
   );
 }
 
-/** Bouton de chaque zone : libellé et infobulle ; son voyant a la couleur de ses empans dans la
+/** Bouton de chaque zone : libellé et infobulle ; son voyant a la teinte de ses empans dans la
  * Liste (.zone-* et .span-* dans app/globals.css). */
 const ZONE_BUTTONS = {
   subj: { label: "Subject", title: "Search in subjects: names of people and businesses" },

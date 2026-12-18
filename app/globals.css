@@ -143,22 +143,6 @@ summary::-webkit-details-marker {
   white-space: pre-line;
 }
 
-/* Couleur des empans et du voyant de leur zone */
-.span-subj,
-.zone-subj {
-  --hue: var(--iris-a4);
-}
-
-.span-desc,
-.zone-desc {
-  --hue: var(--jade-a4);
-}
-
-.span-addr,
-.zone-addr {
-  --hue: var(--tomato-a4);
-}
-
 /* Empan : marqué par la typographie seule (sujet en petites capitales grasses, description en
    italique, adresse en gris) ; sa couleur (--hue) sur un fond aux coins arrondis qui déborde un peu sans décaler le texte, seulement à la demande :
    ligne survolée, ligne ouverte et sa fiche, bouton de sa zone survolé ou au focus. */
@@ -172,15 +156,18 @@ summary::-webkit-details-marker {
 }
 
 .span-subj {
+  --hue: var(--iris-a4);
   font-variant: small-caps;
   font-weight: 600;
 }
 
 .span-desc {
+  --hue: var(--jade-a4);
   font-style: italic;
 }
 
 .span-addr {
+  --hue: var(--tomato-a4);
   color: var(--gray-11);
 }
 
@@ -315,8 +302,8 @@ details[open] > summary .chevron {
 }
 
 /* Boutons des zones (components/SearchForm.tsx) : estompés relâchés, creusés enfoncés ; un voyant
-   de la couleur des empans de la zone, posée comme eux sur le papier, allumé seulement enfoncé (le
-   papier seul pour Other, sans empans) */
+   de la teinte des empans de la zone, plus soutenue, allumé seulement enfoncé (au papier pour Other,
+   sans empans) */
 .search-form .zone {
   gap: var(--space-2);
   padding: 0 var(--space-2);
@@ -340,7 +327,19 @@ details[open] > summary .chevron {
 }
 
 .zone[aria-pressed="true"]::before {
-  background: linear-gradient(var(--hue, transparent) 0 0), var(--paper);
+  background: var(--hue, var(--paper));
+}
+
+.zone-subj {
+  --hue: var(--iris-8);
+}
+
+.zone-desc {
+  --hue: var(--jade-8);
+}
+
+.zone-addr {
+  --hue: var(--tomato-8);
 }
 
 /* le champ et le bouton Search soudés ; le champ, sur le papier jusqu'à son bord */
