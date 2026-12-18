@@ -17,7 +17,8 @@ contient tout ce que la requête désigne, quel que soit le type de nœud :
 ou de plusieurs rubriques à la fois (les cases des facettes).
 
 **URL** : `?subtree=<uuid>`, répétable : `?subtree=<a>&subtree=<b>` donne
-l'union des deux sous-arbres (en conjonction avec les autres critères).
+l'union des deux sous-arbres (en conjonction avec les autres critères) ;
+`?subtree=none`, seul, aucun nœud : une sélection vide (rien de coché).
 
 **Résultat** : le sous-graphe induit par le nœud désigné et tous ses
 descendants, récursivement (sous-rubriques, entrées, éléments hors champ) ;

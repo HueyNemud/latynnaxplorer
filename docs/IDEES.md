@@ -10,23 +10,23 @@ d'ici.
   (le style de la page entière, dont les `:has()` de Radix). Si cela gêne :
   la virtualisation, malgré ses défauts (dépendance, rubriques emboîtées,
   intitulés fixés).
-- Un clic sur une case rend de nouveau toutes les lignes de Contents, et
+- Un clic sur une case rend de nouveau toutes les lignes de Sections, et
   chaque case de Radix pèse plusieurs composants. Si cela gêne : ne rendre
   que les cases qui changent.
 
 ## Plusieurs volumes
 
-- Le nombre de résultats de chaque volume sur sa vignette : il faudrait
+- Le nombre de résultats de chaque volume sur sa carte : il faudrait
   télécharger tous les volumes, alors que seul celui au focus l'est. Si
   c'est utile : un index commun, statique lui aussi (mots → volumes).
-- Vignette d'un annuaire à cheval sur deux années (an XIII) : elle montre
+- Carte d'un annuaire à cheval sur deux années (an XIII) : elle montre
   « 1804 », l'année du début ; « 1804-1805 » ou « an XIII » serait plus
   juste.
 - Volumes très gros : Parquet, lu par colonnes, plutôt que JSON.
 
 ## Poids de l'arbre des rubriques
 
-- Contents rend l'arbre entier du volume au focus (603 rubriques, branches
+- Sections rend l'arbre entier du volume au focus (603 rubriques, branches
   repliées comprises). Si un volume en a beaucoup plus : ne rendre que les
   branches dépliées.
 
@@ -42,9 +42,10 @@ d'ici.
 
 ## Facettes sur écran étroit
 
-- Les panneaux ouverts prennent 34,5 rem : sur un téléphone, ils devraient
-  passer par-dessus la vue (tiroir).
-- Atteindre une rubrique dans la Liste depuis Contents : en attente, jugé
+- Sous 1 100 px, facettes (24 rem), bande et colonne du temps se serrent
+  trop : les facettes devraient se replier, et sur un téléphone passer
+  par-dessus la vue (tiroir) ; la colonne du temps, se masquer.
+- Atteindre une rubrique dans la Liste depuis Sections : en attente, jugé
   coûteux (une commande par intitulé, le clic cochant déjà la case ; la
   Liste à agrandir jusqu'à la rubrique, rendue par tranches).
 
@@ -63,16 +64,16 @@ d'ici.
 
 ## Affichage
 
-- Dans le menu des réglages : choix de densité (serré, normal, aéré) ;
-  fonds des empans par libellé (par exemple ne colorer que les sujets).
-- En-tête des colonnes fixé au défilement, en tête de la pile des
-  intitulés.
+- Dans le menu des réglages : choix de densité (serré, normal, aéré).
+- Le numéro de la page en cours fixé en haut de la marge de la bande.
+- Détacher davantage la bande de la page d'encre : ombre portée, frises
+  gravées et ombre intérieure essayées sur maquettes, aucune retenue.
 - Sélection multiple de quelques entrées et actions groupées : à discuter
   avec l'export.
 
 ## Surlignage
 
-- Les correspondances dans la fiche et dans Contents (intitulés).
+- Les correspondances dans la fiche et dans Sections (intitulés).
 - Aller d'une correspondance à la suivante ; leur décompte.
 
 ## Tests de rendu des composants
