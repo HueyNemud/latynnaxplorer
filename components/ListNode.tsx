@@ -95,7 +95,7 @@ export const ListNode = memo(
               />
             </span>
           </span>
-          {time && <Track steps={steps} empty={time.empty} pointed={pointed} />}
+          {time && <Track steps={steps} x={time.x} pointed={pointed} />}
         </summary>
         {/* biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: au clavier, la ligne (<summary>) replie déjà l'entrée */}
         <div

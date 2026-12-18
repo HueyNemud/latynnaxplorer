@@ -20,7 +20,7 @@ import {
   volumeName,
 } from "../lib/query/volume.ts";
 import { plainText } from "../lib/text/segments.ts";
-import { emptyYears, timeScale } from "../lib/timeline/scale.ts";
+import { timeScale } from "../lib/timeline/scale.ts";
 import { ExportButton } from "./ExportButton.tsx";
 import { Facets } from "./Facets.tsx";
 import { NodeList } from "./NodeList.tsx";
@@ -106,13 +106,8 @@ function Volumes({ index }: { index: VolumeIndex }) {
         : undefined,
     [volumes, loaded, index, linkFiles],
   );
-  // l'échelle du temps et les années sans annuaire : les dates de tous les volumes de l'index,
-  // connues d'emblée
-  const { x, empty } = useMemo(() => {
-    const dates = volumes.map((v) => v.temporalStart);
-    const x = timeScale(dates);
-    return { x, empty: emptyYears(x, dates) };
-  }, [volumes]);
+  // l'échelle du temps : les dates de tous les volumes de l'index, connues d'emblée
+  const x = useMemo(() => timeScale(volumes.map((v) => v.temporalStart)), [volumes]);
 
   // résultat montré : seulement une fois le volume chargé ; le dernier prêt reste affiché pendant
   // le chargement d'un autre
@@ -186,7 +181,6 @@ function Volumes({ index }: { index: VolumeIndex }) {
             volume={shown.volume}
             search={shown.query}
             x={x}
-            empty={empty}
             lineages={all}
             track={track}
             onTrack={setTrack}

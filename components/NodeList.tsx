@@ -2,12 +2,11 @@
 // dans ses rubriques, à plat, montrée par tranches ; tout nœud est une ligne qui déplie sa fiche
 // juste dessous (ListNode), avec sa piste dans la colonne du temps, sous l'axe des années.
 
-import type { ScaleTime } from "d3-scale";
 import { type CSSProperties, type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
 import { withContext } from "../lib/query/explore.ts";
 import type { SubgraphNode } from "../lib/query/types.ts";
 import type { LoadedVolume } from "../lib/query/volume.ts";
-import { position } from "../lib/timeline/scale.ts";
+import { position, type TimeScale, yearWidth } from "../lib/timeline/scale.ts";
 import { type Time, TimeAxis } from "./Lineage.tsx";
 import { ListNode, type Search } from "./ListNode.tsx";
 import { More, useTranches } from "./Tranches.tsx";
@@ -20,15 +19,13 @@ const TEXT_MIN = 28;
 /**
  * `selection` : les nœuds sélectionnés, dans l'ordre de lecture ; `volume` : leur volume, d'où
  * la Liste tire le contexte ; `search` : le texte cherché et ses zones, surligné dans les lignes ;
- * `x` : l'échelle du temps ; `empty` : les années sans annuaire ;
- * `lineages` : les liens et tous les volumes, une fois arrivés.
+ * `x` : l'échelle du temps ; `lineages` : les liens et tous les volumes, une fois arrivés.
  */
 export function NodeList({
   selection,
   volume,
   search,
   x,
-  empty,
   lineages,
   track,
   onTrack,
@@ -36,15 +33,14 @@ export function NodeList({
   selection: SubgraphNode[];
   volume: LoadedVolume;
   search: Search;
-  x: ScaleTime<number, number>;
-  empty: Time["empty"];
+  x: TimeScale;
   lineages: Time["loaded"];
   track: number | null;
   onTrack: (rem: number | null) => void;
 }) {
   const time = useMemo<Time>(
-    () => ({ x, empty, volume: volume.meta.id, loaded: lineages }),
-    [x, empty, volume, lineages],
+    () => ({ x, volume: volume.meta.id, loaded: lineages }),
+    [x, volume, lineages],
   );
   // nombre de nœuds sélectionnés montrés, pour cette sélection ; une autre repart d'une tranche
   const { count, more } = useTranches(selection);
@@ -96,12 +92,13 @@ export function NodeList({
     );
   };
 
-  // la colonne du volume au focus marquée (CSS)
+  // l'année du volume au focus marquée (CSS) : le début de sa case, la largeur d'une case
   const ref = useRef<HTMLDivElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: les intitulés ne changent qu'avec les nœuds montrés
   useLayoutEffect(() => stackHeadings(ref.current), [shown]);
   const style = {
     "--focus-x": `${position(x, volume.meta.temporalStart)}%`,
+    "--year": `${yearWidth(x)}%`,
   } as CSSProperties;
   return (
     <div ref={ref} className="list" style={style}>

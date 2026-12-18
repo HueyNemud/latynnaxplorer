@@ -555,15 +555,17 @@ details[open] > summary .chevron {
   --margin-bg: rgb(255 255 255 / 0.08);
 }
 
-/* la colonne du volume au focus continue le long de la fiche, à la place de la piste */
+/* la colonne du volume au focus continue le long de la fiche, à la place de la piste, et dans la
+   marge dessous */
 .detail::after {
   content: "";
   position: absolute;
-  inset: 0 var(--space-3) 0 calc(var(--strip) + var(--gutter) + var(--space-3));
+  inset: 0 var(--space-3) calc(-1 * var(--space-2))
+    calc(var(--strip) + var(--gutter) + var(--space-3));
   background: linear-gradient(
     to right,
-    transparent calc(var(--focus-x) - 1.15rem),
-    rgb(255 255 255 / 0.07) 0 calc(var(--focus-x) + 1.15rem),
+    transparent var(--focus-x),
+    rgb(255 255 255 / 0.07) 0 calc(var(--focus-x) + var(--year)),
     transparent 0
   );
 }
@@ -623,22 +625,21 @@ details[open] > summary .chevron {
 
 /* ── Colonne du temps (components/Lineage.tsx, docs/DESIGN.md « Liste et temps ») ── */
 
-/* piste : les barres ne touchent pas les bords */
+/* piste : les cases ne touchent pas les bords */
 .list .track {
   position: relative;
   align-self: stretch;
   margin: 0 var(--space-3);
 }
 
-/* la colonne du volume au focus, d'une ligne à l'autre, jusqu'à son année dans l'en-tête */
+/* la case du volume au focus, d'une ligne à l'autre, jusqu'à son année dans l'en-tête */
 .list .track::before {
   content: "";
   position: absolute;
   left: var(--focus-x);
   top: calc(-1 * var(--line-pad-y));
   bottom: calc(-1 * var(--line-pad-y));
-  width: 2.3rem;
-  transform: translateX(-50%);
+  width: var(--year);
   background: rgb(255 255 255 / 0.07);
 }
 
@@ -650,8 +651,8 @@ details[open] > summary .chevron {
 
 /* sous un intitulé, la colonne monte jusqu'au haut de sa ligne (malgré sa marge intérieure) */
 .list .section > .node:first-child > .line > .track::before {
-  top: calc(-0.3rem - var(--line-pad-y));
-  bottom: calc(-0.3rem - var(--line-pad-y));
+  top: -0.3rem;
+  bottom: -0.3rem;
 }
 
 /* années de l'axe, nettes sur l'encre ; une sur deux si la colonne du temps est étroite */
@@ -674,10 +675,9 @@ details[open] > summary .chevron {
   color: rgb(255 255 255 / 0.92);
 }
 
-/* la lignée, une barre continue à hauteur de la première ligne du texte, au papier : un trait
-   par lien, une pastille par entrée (qui arrondit les bouts) ; vélin pour la ligne survolée et
-   pour l'entrée survolée ou au focus dans la lignée de la fiche (plus large). Un rail fin la
-   relie au bord de la bande. */
+/* la lignée, à hauteur de la première ligne du texte, au papier : une case par entrée, large
+   d'une année, un filet entre deux ; vélin pour la ligne survolée ou ouverte, sauf la case de
+   l'entrée survolée ou au focus dans la fiche. Un rail fin la relie au bord de la bande. */
 .list :is(.row:hover, .node[open] > .row) {
   --bar: var(--velin);
   --dot: var(--velin);
@@ -685,27 +685,21 @@ details[open] > summary .chevron {
 }
 
 .mark,
-.link {
+.gap {
   position: absolute;
-  z-index: 1;
-  top: 0.5lh;
+  top: calc(0.5lh - 0.25rem);
   height: 0.5rem;
-  background: var(--bar, var(--paper));
 }
 
 .mark {
-  width: 0.5rem;
-  border-radius: 999px;
-  transform: translate(-50%, -50%);
+  width: calc(var(--year) - 2px);
+  margin-left: 1px;
+  border-radius: 2px;
+  background: var(--bar, var(--paper));
 }
 
 .mark[data-pointed] {
-  width: 1.5rem;
   background: var(--paper);
-}
-
-.link {
-  transform: translateY(-50%);
 }
 
 /* le rail, du bord de la bande à la première entrée */
@@ -717,11 +711,11 @@ details[open] > summary .chevron {
   background: var(--rail, rgb(255 255 255 / 0.13));
 }
 
-/* tronçon d'un lien sur des années sans annuaire : des points légers */
-.link[data-empty] {
+/* années entre deux entrées : des points légers, en nombre entier */
+.gap {
   background:
     radial-gradient(circle, var(--dot, rgb(252 250 244 / 0.45)) 0 1.1px, transparent 1.5px) 0 50% /
-    7px 100% repeat-x;
+    7px 100% round;
 }
 
 /* lignée dans la fiche : l'année de chaque volume devant le texte de son entrée */

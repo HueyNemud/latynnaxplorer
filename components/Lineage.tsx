@@ -1,26 +1,24 @@
 // Le temps dans la Liste (docs/DESIGN.md, « Liste et temps ») : l'axe des années en tête de la
-// colonne du temps, et la lignée d'une entrée en barre continue sur sa piste (sa lignée dans sa
+// colonne du temps, et la lignée d'une entrée sur sa piste, une case par année (sa lignée dans sa
 // fiche : components/ListNode.tsx).
 
-import type { ScaleTime } from "d3-scale";
+import { Fragment } from "react";
 import { type Links, lineage } from "../lib/query/lineage.ts";
 import type { SubgraphNode } from "../lib/query/types.ts";
 import type { LoadedVolume } from "../lib/query/volume.ts";
-import { pieces, position, yearTicks } from "../lib/timeline/scale.ts";
+import { position, type TimeScale, yearTicks, yearWidth } from "../lib/timeline/scale.ts";
 
 /** De quoi placer les entrées dans le temps. */
 export interface Time {
   /** l'échelle du temps, en pour cent de la piste, sur les dates des volumes de l'index */
-  x: ScaleTime<number, number>;
-  /** les années sans annuaire, en pour cent de la piste */
-  empty: readonly { from: number; to: number }[];
+  x: TimeScale;
   /** identifiant du volume au focus, celui des entrées sélectionnées */
   volume: string;
   /** les liens et tous les volumes, chargés, par identifiant ; absents tant qu'ils arrivent */
   loaded?: { links: Links; volumes: ReadonlyMap<string, LoadedVolume> };
 }
 
-/** Une entrée d'une lignée : son nœud, son volume, son année et sa position sur la piste. */
+/** Une entrée d'une lignée : son nœud, son volume, son année et le début de sa case sur la piste. */
 export interface Step {
   node: SubgraphNode;
   volume: LoadedVolume;
@@ -42,7 +40,7 @@ export function lineageSteps({ x, volume, loaded }: Time, node: SubgraphNode): S
 }
 
 /** L'axe des années, en tête de la colonne du temps. */
-export function TimeAxis({ x }: { x: ScaleTime<number, number> }) {
+export function TimeAxis({ x }: { x: TimeScale }) {
   return (
     <span className="track" aria-hidden="true">
       {yearTicks(x).map(({ at, label }) => (
@@ -54,42 +52,30 @@ export function TimeAxis({ x }: { x: ScaleTime<number, number> }) {
   );
 }
 
-/** La piste d'une ligne : la lignée en barre continue, un trait par lien, en contour sur les
- * années sans annuaire (`empty`), et une pastille par entrée ; `pointed`, l'entrée survolée dans la
- * lignée dépliée, marquée (au papier, sur la barre en vélin). */
-export function Track({
-  steps,
-  empty,
-  pointed,
-}: {
-  steps: Step[];
-  empty: Time["empty"];
-  pointed?: string;
-}) {
+/** La piste d'une ligne : la lignée, une case par entrée, de son année à la suivante, et des
+ * points sur les années entre deux entrées ; `pointed`, l'entrée survolée dans la lignée dépliée,
+ * marquée (au papier, parmi les cases en vélin). */
+export function Track({ steps, x, pointed }: { steps: Step[]; x: TimeScale; pointed?: string }) {
+  const year = yearWidth(x);
   return (
     <span className="track" aria-hidden="true">
       {/* le rail, du bord de la bande à la première entrée */}
       {steps[0] && <span className="rail" style={{ right: `${100 - steps[0].at}%` }} />}
-      {steps
-        .slice(1)
-        .flatMap((s, i) =>
-          pieces(steps[i]?.at ?? s.at, s.at, empty).map((p) => (
+      {steps.map((s, i) => {
+        const end = (steps[i - 1]?.at ?? s.at) + year;
+        return (
+          <Fragment key={s.node.id}>
+            {s.at - end > year / 2 && (
+              <span className="gap" style={{ left: `${end}%`, width: `${s.at - end}%` }} />
+            )}
             <span
-              key={`${s.node.id}-${p.from}`}
-              className="link"
-              data-empty={p.empty || undefined}
-              style={{ left: `${p.from}%`, width: `${p.to - p.from}%` }}
+              className="mark"
+              data-pointed={s.node.id === pointed || undefined}
+              style={{ left: `${s.at}%` }}
             />
-          )),
-        )}
-      {steps.map((s) => (
-        <span
-          key={s.node.id}
-          className="mark"
-          data-pointed={s.node.id === pointed || undefined}
-          style={{ left: `${s.at}%` }}
-        />
-      ))}
+          </Fragment>
+        );
+      })}
     </span>
   );
 }
