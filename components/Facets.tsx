@@ -105,6 +105,10 @@ export const Facets = memo(function Facets({
 
   // rubriques cochées en partie : une rubrique en dessous d'elles est cochée
   const partial = useMemo(() => pathTo(tree, checked), [tree, checked]);
+  // rubriques cochées : les cochées et celles qu'elles couvrent
+  const size = (id: string): number =>
+    1 + (tree.children.get(id) ?? []).reduce((n, c) => n + size(c.id), 0);
+  const covered = [...checked].reduce((n, id) => n + size(id), 0);
 
   const row = (s: FacetSection): ReactNode => {
     const kids = tree.children.get(s.id) ?? [];
@@ -207,7 +211,7 @@ export const Facets = memo(function Facets({
         <div className="sections-head">
           <h2 id="sections-title">Sections</h2>
           <span className="sections-checked">
-            {checked.size}/{sections.length.toLocaleString("en")} checked
+            {covered.toLocaleString("en")}/{sections.length.toLocaleString("en")} checked
           </span>
           {checked.size > 0 && (
             <button type="button" className="sections-clear" onClick={() => select(new Set())}>

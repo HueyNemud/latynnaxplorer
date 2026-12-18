@@ -40,7 +40,7 @@
      intérieure de la bande (texte sur le papier) ; écart entre la bande et la colonne du temps */
   --heading-height: 2.4rem;
   --strip-pad: 2.75rem;
-  --gutter: 2rem;
+  --gutter: 3rem;
 }
 
 /* ── Base ── */
@@ -58,12 +58,14 @@ main {
 }
 
 /* Page (components/Explorer.tsx) : la hauteur de la fenêtre ; la barre en haut, sur toute la
-   largeur ; sous elle, les facettes à gauche, par-dessus la vue, qui prend toute la page (centrée
-   sur la fenêtre) et passe sous la barre (en verre, on la voit défiler dessous) */
+   largeur ; sous elle, les facettes à gauche, par-dessus la vue, qui prend toute la page et passe
+   sous la barre (en verre, on la voit défiler dessous) */
 .explorer {
-  /* la bande (vue Liste) : tout ce que laissent les facettes et, à sa droite, l'écart et la
-     colonne du temps (--track, components/Explorer.tsx) ; la recherche est alignée dessus */
-  --strip: calc(100vw - var(--facets) - var(--gutter) - var(--track) - var(--space-6));
+  /* la bande (vue Liste) : du bord des facettes, un peu à l'écart (--view-x), jusqu'à l'écart et
+     la colonne du temps (--track, components/Explorer.tsx), à distance du bord de la fenêtre ; la
+     recherche est alignée dessus */
+  --view-x: calc(var(--facets) + var(--space-6));
+  --strip: calc(100vw - var(--view-x) - var(--gutter) - var(--track) - var(--space-8));
   display: grid;
   grid-template-columns: var(--facets) minmax(0, 1fr);
   grid-template-rows: var(--bar-h) minmax(0, 1fr);
@@ -261,7 +263,7 @@ details[open] > summary .chevron {
   grid-area: 1 / 1 / 2 / 3;
   z-index: 20;
   display: grid;
-  grid-template-columns: minmax(0, var(--facets)) minmax(min-content, var(--strip)) minmax(
+  grid-template-columns: minmax(0, var(--view-x)) minmax(min-content, var(--strip)) minmax(
       max-content,
       1fr
     );
@@ -348,7 +350,7 @@ details[open] > summary .chevron {
 .view-scroll {
   flex: 1;
   overflow-y: auto;
-  padding: var(--bar-h) 0 var(--space-4);
+  padding: var(--bar-h) 0 var(--space-6);
 }
 
 /* le champ, qui prend la place qui reste, et le bouton Search soudés */
@@ -386,7 +388,7 @@ details[open] > summary .chevron {
   isolation: isolate;
   width: calc(var(--strip) + var(--gutter) + var(--track));
   min-height: 100%;
-  margin-left: var(--facets);
+  margin-left: var(--view-x);
 }
 
 .list::before {
