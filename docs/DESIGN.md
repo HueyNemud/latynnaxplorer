@@ -204,23 +204,22 @@ annuaire : à droite du texte, la colonne du temps, où chaque ligne a sa
 piste. Il n'y a pas de vue Frise à part.
 
 - **L'abscisse est le temps**, graduée en années dans l'en-tête, qui reste
-  en haut ; chaque volume au début de l'année où il commence
-  (`temporalStart`). Toute la période est montrée ; si la colonne est
-  étroite (12 rem), une année sur deux est écrite. La colonne du volume au
-  focus est marquée.
-- **La lignée d'une entrée est une barre continue** sur sa piste, à hauteur
-  de sa première ligne, de sa première à sa dernière entrée ; une entrée
-  sans lien, une pastille. Tous les liens sont montrés, sans distinction ;
-  sur les années où ne commence aucun annuaire, la barre n'est qu'un
-  pointillé. Un rail fin la relie au bord de la bande.
+  en haut ; chaque année est une case de même largeur, et un volume occupe
+  celle où il commence (`temporalStart`). Toute la période est montrée ; si la colonne est
+  étroite (12 rem), une année sur deux est écrite. La case du volume au
+  focus est marquée sur toute la hauteur.
+- **La lignée d'une entrée est une suite de cases** sur sa piste, à hauteur
+  de sa première ligne : pleine pour l'année de chacune de ses entrées, en
+  pointillés pour les années entre deux. Tous les liens sont montrés, sans
+  distinction. Un rail fin relie la première au bord de la bande.
   Rubriques et éléments hors champ n'ont pas de lien : leur piste est vide.
 - **Une entrée liée déplie sa lignée**, pas sa fiche : une entrée par
   volume précédée de son année, elle comprise, chacune l'élément de la
   Liste (sans piste) qui déplie sa fiche. L'entrée survolée ou au focus y
-  est marquée sur la barre. Les entrées des autres volumes sont du
+  est marquée par sa case. Les entrées des autres volumes sont du
   contexte : ni comptées ni exportées.
 - **Chargement** : la Liste paraît dès le volume au focus chargé ; les
-  barres, une fois tous les volumes et leurs liens arrivés.
+  lignées, une fois tous les volumes et leurs liens arrivés.
 
 ## Export
 
@@ -246,7 +245,7 @@ détaillée (sa fiche). Le contenu (texte, empans) est porté par toutes.
 
 | Vue | Compacte | Fiche | Disponible |
 |---|---|---|---|
-| Liste | une ligne de texte imprimé, empans par la typographie, correspondances en jaune, sa lignée en barre sur sa piste ; une rubrique est marquée par son intitulé centré, fixé en haut | dépliée sous la ligne ; pour une entrée liée, sa lignée d'abord | maintenant |
+| Liste | une ligne de texte imprimé, empans par la typographie, correspondances en jaune, sa lignée en cases sur sa piste ; une rubrique est marquée par son intitulé centré, fixé en haut | dépliée sous la ligne ; pour une entrée liée, sa lignée d'abord | maintenant |
 | Page | la boîte du nœud sur sa page (vignette) | la page, boîte surlignée | ancres présentes, images à venir (IIIF) |
 | Carte | un point | le point dans son quartier | après le géocodage |
 

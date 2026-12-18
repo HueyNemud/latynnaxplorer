@@ -129,7 +129,9 @@ de revenir.
   changement de page, et la fiche). Écartées : une
   vue Frise à côté de la Liste, choisie par des onglets (deux fois la même
   liste), et un réglage pour masquer la colonne (`docs/IDEES.md`).
-- La lignée, une barre continue sur un axe en années ; une entrée liée
+- La lignée, une suite de cases d'une année (pleine : une entrée ; en
+  pointillés : aucune), plutôt qu'une barre et des pastilles, dont les
+  bouts ne tombaient pas aux mêmes endroits ; une entrée liée
   déplie sa lignée, dont chaque entrée déplie sa fiche (entrée → lignée →
   fiche, plutôt qu'entrée → fiche → lignée).
 - Dessinée en React et CSS, sur Radix ; l'échelle du temps et ses
