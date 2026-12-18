@@ -179,7 +179,12 @@ export const Facets = memo(function Facets({
         {volumes.map((v) => {
           const name = volumeName(v);
           return (
-            <div key={v.id} className="volume-card" data-focus={v.id === focus || undefined}>
+            <div
+              key={v.id}
+              className="volume-card"
+              data-focus={v.id === focus || undefined}
+              data-empty={(v.id === focus && checked.size === 0) || undefined}
+            >
               <Card asChild variant="classic" className="volume-thumb">
                 <button
                   type="button"

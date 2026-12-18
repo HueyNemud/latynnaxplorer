@@ -800,7 +800,8 @@ details[open] > summary .chevron {
 
 /* Cartes des volumes, comme des signets glissés dans un livre : une page de titre (l'année, un
    double filet) en attendant les vignettes, une languette au bord droit, grise, jaune pour le
-   volume interrogé ; leur carte sort de la pile, les autres s'avancent un peu au survol */
+   volume interrogé s'il y a quelque chose de coché ; sa carte sort de la pile, les autres
+   s'avancent un peu au survol */
 .volume-cards {
   display: flex;
   flex-direction: column;
@@ -826,6 +827,11 @@ details[open] > summary .chevron {
 .volume-card[data-focus] {
   --flag: var(--yellow-9);
   transform: none;
+}
+
+/* le volume ouvert sans rien de coché : sorti de la pile, mais sa languette grise */
+.volume-card[data-empty] {
+  --flag: var(--gray-6);
 }
 
 .volume-thumb {
