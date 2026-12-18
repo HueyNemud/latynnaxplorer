@@ -90,7 +90,7 @@ Ce qui a été fait, en bref, le plus récent en haut ; le détail est dans
   d'une année.
 - Écartés : bande centrée sur la fenêtre, ornements et ombres de bord
   (`docs/composants/noeud-liste.md`). Sous 1 100 px : reporté.
-- Nettoyage final vérifié au pixel près sur dix états. 129 tests.
+- Vérifié par captures comparées dans Chromium. 128 tests.
 
 ## 2026-12-16 — Frise (sprint 25)
 

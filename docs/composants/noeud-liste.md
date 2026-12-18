@@ -18,7 +18,7 @@ Themes. Sa colonne du temps (axe, pistes, lignées) est décrite dans
   quand la fin de la Liste approche ; une autre sélection repart de la
   première. L'URL ne change pas ; Ctrl+F ne trouve que les lignes
   montrées (la recherche couvre le reste).
-- **Vue vide** : à la place de la bande, « No match » quand les critères ne
+- **Vue vide** : un message à la place de la bande, « No match » quand les critères ne
   trouvent rien (sans critère, tout est montré).
 
 ## Ce que les données imposent
@@ -59,7 +59,9 @@ Relevé sur 1807 (22 158 nœuds) :
   chaque changement de page (pas sur un intitulé, qui est fixé) ; le
   chevron, au survol ou ouvert.
 - **Poignée** entre la bande et la colonne du temps (`docs/DESIGN.md`,
-  « Habillage ») : 10 rem au moins pour la colonne, 28 pour le texte.
+  « Habillage ») : 10 rem au moins pour la colonne, 28 pour le
+  texte ; bornes en CSS (`clamp`), le script ne retient que la place de la
+  poignée.
 
 ## Rubrique
 
@@ -133,7 +135,10 @@ au survol ou au dépliage. Pas de transition.
   en deux morceaux jointifs, la ligne et la fiche, de même fond.
 - **Un fond en deux parts** : un dégradé net, sous le texte (`--text-bg`)
   et dans la marge (`--margin-bg`) ; chaque état ne change que ces deux
-  couleurs. Le fond opaque cache ce qui défile sous un intitulé fixé.
+  couleurs. Un intitulé fixé a en plus l'encre sous sa marge : rien ne
+  transparaît de ce qui défile dessous.
+- **Volume au focus** : une seule bande claire (`.list::after`) sur toute
+  la hauteur de la Liste, par-dessus la colonne du temps.
 - **Hauteur de la pile mesurée** : un intitulé long revient à la ligne ; un
   `ResizeObserver` donne à chaque rubrique la place de son intitulé
   (`--top`) et son bas (`--stuck`). `--depth` n'ordonne que la pile.

@@ -109,7 +109,8 @@ Les rubriques du volume ouvert. Une rubrique qui a des sous-rubriques est un
   rubriques de la requête, lues une seule fois.
 - **Rubrique en cours** écrite dans le DOM (`data-here`,
   `components/Explorer.tsx`), sans état : Sections ne se redessine pas
-  pendant le défilement.
+  pendant le défilement ; la rubrique repliée qui la contient est marquée
+  en CSS.
 
 ## Accessibilité
 
