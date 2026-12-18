@@ -120,6 +120,7 @@ function ZoneToggles({
           <Button
             key={z}
             type="button"
+            size="3"
             variant="outline"
             color="gray"
             className={`zone zone-${z}`}

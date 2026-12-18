@@ -182,6 +182,8 @@ commun à toutes les vues, puis les réglages de l'application. Elle portera
 aussi les critères posés depuis une vue (secteur, période), pour les
 retirer de partout.
 
+- **Un seul style de bouton** : texte clair, même taille, contour fin ; seul
+  le champ est sur le papier.
 - **Un bouton par zone** (Subject, Description, Address, Other) : enfoncé,
   la zone est fouillée et son voyant s'allume, à la couleur de ses empans
   (blanc pour Other). Quand un texte est cherché, un clic relance la
