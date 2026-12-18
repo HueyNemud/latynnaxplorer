@@ -135,7 +135,6 @@ function Volumes({ index }: { index: VolumeIndex }) {
     }
   }, [query, volume, outOfScope]);
   if (result !== undefined && result !== shown) setShown(result);
-  const [spanColors, setSpanColors] = useSetting("latynnaxplorer:span-colors", true);
 
   if (query === "bad-request") return <Message>Invalid query.</Message>;
   if (focused === undefined) return <Message>No volume has this identifier.</Message>;
@@ -170,15 +169,10 @@ function Volumes({ index }: { index: VolumeIndex }) {
         <div className="bar-end">
           <Text className="count">{selection.length.toLocaleString("en")} selected</Text>
           <ExportButton selection={selection} volume={shown.volume} />
-          <Settings
-            outOfScope={outOfScope}
-            onOutOfScope={setOutOfScope}
-            spanColors={spanColors}
-            onSpanColors={setSpanColors}
-          />
+          <Settings outOfScope={outOfScope} onOutOfScope={setOutOfScope} />
         </div>
       </div>
-      <div className={spanColors ? "view" : "view no-span-colors"}>
+      <div className="view">
         <div className="view-scroll">
           {selection.length === 0 ? (
             <NoMatch />

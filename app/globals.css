@@ -123,39 +123,52 @@ summary::-webkit-details-marker {
   white-space: pre-line;
 }
 
-/* Empan : fond coloré aux coins arrondis, transparent pour se fondre dans le fond d'une ligne
-   survolée ou ouverte (mêmes couleurs que les boutons des zones, components/SearchForm.tsx). Le
-   fond déborde un peu de chaque côté (marge négative) sans décaler le texte ; un filet blanc
-   sépare deux empans voisins. */
+/* Empan : marqué par la typographie seule (sujet en petites capitales grasses, description en
+   italique, adresse en gris) ; sa couleur, celle du voyant de sa zone (boutons des zones), sur
+   un fond aux coins arrondis qui déborde un peu sans décaler le texte, seulement à la demande :
+   ligne survolée, ligne ouverte et sa fiche, bouton de sa zone survolé ou au focus. */
 .span {
   padding: 0.08em;
   margin: 0 -0.08em;
   border-radius: 0.35em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+  transition: background-color 0.15s;
 }
 
 .span-subj {
   font-variant: small-caps;
-  background: var(--violet-a4);
+  font-weight: 600;
 }
 
 .span-desc {
-  background: var(--teal-a4);
+  font-style: italic;
 }
 
 .span-addr {
-  background: var(--pink-a4);
+  color: var(--gray-11);
 }
 
-/* réglage Span colors décoché (components/Settings.tsx) : les empans sans fond */
-.no-span-colors .span {
-  background: none;
+.row:hover .span-subj,
+.node[open] > * .span-subj,
+.explorer:has(.zone-subj:is(:hover, :focus-visible)) .span-subj {
+  background: var(--iris-a4);
+}
+
+.row:hover .span-desc,
+.node[open] > * .span-desc,
+.explorer:has(.zone-desc:is(:hover, :focus-visible)) .span-desc {
+  background: var(--jade-a4);
+}
+
+.row:hover .span-addr,
+.node[open] > * .span-addr,
+.explorer:has(.zone-addr:is(:hover, :focus-visible)) .span-addr {
+  background: var(--tomato-a4);
 }
 
 /* Correspondance du texte cherché : fond jaune de surligneur, opaque, qui recouvre celui des
-   empans et se lit pareil sur tous (aucun empan n'est jaune) ; texte foncé, même hors champ (le
-   gris n'y atteint pas 4,5:1) */
+   empans ; texte foncé, même hors champ (le gris n'y atteint pas 4,5:1) */
 .printed mark {
   color: var(--gray-12);
   background: var(--yellow-9);
