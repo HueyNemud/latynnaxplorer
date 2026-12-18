@@ -183,25 +183,24 @@ summary::-webkit-details-marker {
 
 /* ── Styles partagés ── */
 
-/* Texte secondaire : petit et atténué (en-tête de la Liste, clés de la fiche, décomptes et nom
-   du volume des facettes, bandes de repli) ; chiffres alignés en colonne */
+/* Texte secondaire : petit et atténué (en-tête de la Liste, clés de la fiche, décomptes de
+   Sections) ; chiffres alignés en colonne */
 .columns,
 .node-detail dt,
 .tree-count,
-.volume-name,
-.panel-strip {
+.sections-checked {
   font-size: var(--font-size-2);
   color: var(--gray-11);
 }
 
-.tree-count {
+.tree-count,
+.sections-checked {
   font-variant-numeric: tabular-nums;
 }
 
-/* Intitulés (rubriques de la Liste, année d'un volume) : gras, tout en capitales espacées,
-   quelle que soit la casse imprimée */
-.text-section,
-.volume-year {
+/* Intitulés des rubriques de la Liste : gras, tout en capitales espacées, quelle que soit la
+   casse imprimée */
+.text-section {
   font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -636,136 +635,178 @@ details[open] > summary .chevron {
 
 /* ── Facettes de structure (components/Facets.tsx, docs/composants/facettes.md) ── */
 
-/* Volumes puis Sections, sous la barre, chacun défile à part */
+/* Les cartes des volumes, collées au bord gauche de la page, puis Sections ; sous la barre,
+   chacun défile à part */
 .facets {
   grid-area: 2 / 1;
   display: flex;
+  justify-content: space-between;
+  gap: var(--space-5);
   min-height: 0;
+  padding: var(--space-5) var(--space-5) var(--space-5) 0;
 }
 
-/* Panneau (components/Panel.tsx) : son contenu (Volumes 9,5 rem, Contents 22 rem), puis à
-   droite la bande qui le replie ; replié, il ne reste que la bande */
-.panel {
-  display: flex;
-}
-
-.panel-body {
-  box-sizing: border-box;
-  overflow-y: auto;
-  padding: var(--space-4) var(--space-2);
-}
-
-.panel-volumes {
-  width: 9.5rem;
-}
-
-.panel-contents {
-  width: 22rem;
-}
-
-/* bande de repli : chevron, puis titre écrit de bas en haut ; sépare aussi les colonnes ; un
-   cran plus foncée au survol */
-.panel-strip {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  width: 1.5rem;
-  padding: var(--space-4) 0;
-  font-family: inherit;
-  background: var(--gray-2);
-  border: 0;
-  cursor: pointer;
-}
-
-.panel-strip:hover {
-  color: var(--gray-12);
-  background: var(--gray-3);
-}
-
-.panel-strip-title {
-  writing-mode: vertical-rl;
-  rotate: 180deg;
-}
-
-/* Carte de volume */
+/* Cartes des volumes, comme des signets glissés dans un livre : une page de titre (l'année, un
+   double filet) en attendant les vignettes, une languette au bord droit, grise, jaune pour le
+   volume interrogé ; leur carte sort de la pile, les autres s'avancent un peu au survol */
 .volume-cards {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 9.5rem;
+  flex: none;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 
 .volume-card {
+  --flag: var(--gray-6);
   position: relative;
-  width: 8rem;
+  flex: none;
+  transform: translateX(-2.5rem);
+  transition: transform 0.2s;
 }
 
-/* vignette provisoire : une carte de Radix (relief, survol), l'année et le nom du volume dessus ;
-   un clic met le focus sur le volume */
+.volume-card:hover {
+  transform: translateX(-1.9rem);
+}
+
+.volume-card[data-focus] {
+  --flag: var(--yellow-9);
+  transform: none;
+}
+
 .volume-thumb {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
+  align-items: flex-end;
   width: 100%;
-  aspect-ratio: 3 / 4;
-  padding: var(--space-2);
-  text-align: center;
+  height: 4.6rem;
+  padding: var(--space-2) 1.1rem var(--space-2) 2.9rem;
+  border-radius: 0 7px 7px 0;
+  font-family: var(--serif);
+  background: linear-gradient(90deg, var(--paper) calc(100% - 0.55rem), var(--flag) 0);
 }
 
-.volume-name {
-  overflow-wrap: anywhere;
+/* sans les fonds de la carte de Radix, qui couvriraient la languette */
+.volume-thumb::before,
+.volume-thumb::after {
+  display: none;
 }
 
-/* focus (le volume au focus) : vignette cernée, encoche pointée vers Contents, qui montre son
-   arbre */
 .volume-card[data-focus] .volume-thumb {
-  outline: 2px solid var(--gray-12);
-  outline-offset: 2px;
+  box-shadow:
+    0 2px 4px rgb(10 15 40 / 0.2),
+    0 18px 36px -10px rgb(10 15 40 / 0.6);
 }
 
-.volume-card[data-focus]::after {
+.volume-year {
+  font-size: 1.35rem;
+  color: var(--gray-12);
+}
+
+.volume-year::after {
   content: "";
-  position: absolute;
-  top: calc(50% - 0.5rem);
-  right: -0.75rem;
-  border: 0.5rem solid transparent;
-  border-right-width: 0;
-  border-left-color: var(--gray-12);
+  display: block;
+  width: 2.2rem;
+  margin: var(--space-1) 0 0 auto;
+  border-top: 3px double var(--gray-8);
 }
 
-/* sélection : une grande case ronde sur la vignette (la case de Radix, arrondie) */
+/* sélection du volume : une case ronde sur la carte au focus (la case de Radix, arrondie) */
 .volume-box {
   position: absolute;
   top: var(--space-2);
-  left: var(--space-2);
-  --checkbox-size: 1.5rem;
+  left: 3rem;
   --checkbox-border-radius: 50%;
 }
 
-/* Arbre des rubriques (Contents) : simple retrait par niveau, sans guides */
+/* Sections : le papier, aux coins arrondis ; l'en-tête, puis l'arbre qui défile dedans */
+.sections {
+  display: flex;
+  flex-direction: column;
+  width: 18rem;
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow:
+    0 2px 4px rgb(10 15 40 / 0.2),
+    0 16px 36px -14px rgb(10 15 40 / 0.5);
+}
+
+/* « Sections  k/N checked  Clear », sur une ligne */
+.sections-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  border-bottom: 1px solid var(--gray-a4);
+}
+
+.sections-head h2 {
+  margin: 0;
+  font-size: var(--font-size-2);
+  font-weight: 700;
+}
+
+.sections-clear {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-1);
+  color: var(--gray-12);
+  text-decoration: underline var(--gray-a7);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.sections-clear:hover {
+  text-decoration-color: currentColor;
+}
+
+.tree-root {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-1) var(--space-1) var(--space-2) 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gray-a6) transparent;
+}
+
+/* Arbre des rubriques : simple retrait par niveau, sans guides */
 .tree .tree {
   padding-left: 1.25rem;
 }
 
-/* ligne de l'arbre : case | intitulé | décompte, centrés (intitulé sur une ligne) */
+/* ligne de l'arbre : case | intitulé | décompte, centrés (intitulé sur une ligne) ; les
+   rubriques du premier niveau un peu plus appuyées ; sans résultat, estompée */
 .tree-line {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
+  font-size: 13px;
 }
 
-/* Clear (bouton de Radix Themes) : en haut de Contents, fixé au-dessus de l'arbre qui défile,
-   toujours là, sur toute la largeur */
-.facet-actions {
-  position: sticky;
-  top: calc(-1 * var(--space-4));
-  z-index: 1;
-  display: grid;
-  margin-top: calc(-1 * var(--space-4));
-  padding: var(--space-4) 0 var(--space-2);
-  background: var(--color-background);
+.tree-root > li > .tree-line,
+.tree-root > li > details > .tree-line {
+  font-weight: 500;
+}
+
+.tree-line:has(> [data-zero]) {
+  opacity: 0.4;
+}
+
+/* décompte, sa jauge dessous : sa part du plus grand (--w, components/Facets.tsx), à l'or de la
+   sélection */
+.tree-count {
+  min-width: 2.75rem;
+  padding-bottom: 2px;
+  text-align: right;
+  background:
+    linear-gradient(to left, var(--yellow-11) var(--w, 0%), var(--gray-a3) 0) bottom right / 100%
+    2px no-repeat;
 }
 
 /* pendant qu'une nouvelle sélection se charge, la liste est estompée (la barre reste nette) */
