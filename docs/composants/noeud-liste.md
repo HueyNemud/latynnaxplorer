@@ -117,7 +117,7 @@ place (`docs/DESIGN.md`, « Liste et temps »).
 | État | Rendu |
 |---|---|
 | Survol | la ligne prend le fond `--gray-3`, sa marge s'éclaircit, ses cases passent au vélin |
-| Ouvert | ligne et fiche forment une seule bande, fond `--gray-2`, jusque dans la colonne du temps ; les cases restent au vélin, celle de l'entrée survolée dans la lignée passe au papier |
+| Ouvert | ligne et fiche forment une seule bande, fond `--gray-2`, jusque dans la colonne du temps ; les cases restent au papier, celle de l'entrée survolée ou au focus dans la lignée passe au jaune |
 
 Un clic dans le vide d'une fiche ouverte (entre les champs, dans la colonne
 du temps) la replie, sauf en fin de sélection de texte.

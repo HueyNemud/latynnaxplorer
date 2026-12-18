@@ -14,9 +14,9 @@
   --serif: var(--font-serif), Georgia, serif;
 
   /* Couleurs : la page à l'encre ; un seul papier (bande, cartes, Sections) ; le vélin de la
-     colonne du temps survolée. Le jaune dit « sélectionné », et lui seul : le complémentaire
-     exact de l'encre (teinte 97 contre 277, en OKLCH), assez peu saturé pour ne pas crier. Il
-     remplace le jaune de Radix : color="yellow" et var(--yellow-*) le prennent partout. */
+     colonne du temps survolée. Le jaune dit « sélectionné », et dans une lignée dépliée
+     l'entrée survolée ou au focus : le complémentaire exact de l'encre (teinte 97 contre 277,
+     en OKLCH), assez peu saturé pour ne pas crier. Il remplace le jaune de Radix : color="yellow" et var(--yellow-*) le prennent partout. */
   --encre: #262a4d;
   --paper: #fcfaf4;
   --velin: #e4cf9c;
@@ -688,9 +688,9 @@ details[open] > summary .chevron {
 }
 
 /* la lignée, à hauteur de la première ligne du texte, au papier : une case par entrée, large
-   d'une année, un filet entre deux ; vélin pour la ligne survolée ou ouverte, sauf la case de
-   l'entrée survolée ou au focus dans la fiche. Un rail fin la relie au bord de la bande. */
-.list :is(.row:hover, .node[open] > .row) {
+   d'une année, un filet entre deux ; vélin pour la ligne survolée, jaune pour la case de
+   l'entrée survolée ou au focus dans la lignée dépliée. Un rail fin la relie au bord de la bande. */
+.list .row:hover {
   --bar: var(--velin);
   --dot: var(--velin);
   --rail: color-mix(in oklab, var(--velin) 70%, transparent);
@@ -711,7 +711,7 @@ details[open] > summary .chevron {
 }
 
 .mark[data-pointed] {
-  background: var(--paper);
+  background: var(--yellow-9);
 }
 
 /* le rail, du bord de la bande à la première entrée */

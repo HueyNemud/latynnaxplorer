@@ -54,7 +54,7 @@ export function TimeAxis({ x }: { x: TimeScale }) {
 
 /** La piste d'une ligne : la lignée, une case par entrée, de son année à la suivante, et des
  * points sur les années entre deux entrées ; `pointed`, l'entrée survolée dans la lignée dépliée,
- * marquée (au papier, parmi les cases en vélin). */
+ * marquée (en jaune). */
 export function Track({ steps, x, pointed }: { steps: Step[]; x: TimeScale; pointed?: string }) {
   const year = yearWidth(x);
   return (
