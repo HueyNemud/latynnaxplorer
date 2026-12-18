@@ -41,9 +41,17 @@ export function volumeYear(volume: Volume): number {
   return Number(volume.temporalStart.slice(0, 4));
 }
 
+/** Années du calendrier républicain, par l'année où elles commencent. */
+const REPUBLICAN: Record<number, string> = { 1803: "An XII", 1804: "An XIII" };
+
+/** Une année à l'écran, telle que la donnent les annuaires. */
+export function yearLabel(year: number): string {
+  return REPUBLICAN[year] ?? String(year);
+}
+
 /** Nom d'un volume à l'écran : son année, puis son titre, sinon son identifiant. */
 export function volumeName(volume: Volume): string {
-  return `${volumeYear(volume)} ${volume.title ?? volume.id}`;
+  return `${yearLabel(volumeYear(volume))} ${volume.title ?? volume.id}`;
 }
 
 /** Fichier d'un volume : JSON compact, sans ce qui se déduit. */

@@ -41,14 +41,14 @@ Relevé sur 1807 (22 158 nœuds) :
 
 ```
 │            bande (papier)                │   ┊   colonne du temps (encre)
-│                                          │   ┊ 1803 1804 1805 1806 1807 1808
+│                                          │   ┊  XII XIII 1805 1806 1807 1808
 │      MAIRIES DU CANTON DE PARIS.         │   ┊                      ▒      ← intitulé fixé
 │      ────                                │   ┊                      ▒
 │      III.E MAIRIE, COMPOSÉE DES          │   ┊                      ▒      ← intitulé empilé
 │         DIVISIONS…                       │   ┊                      ▒
 │ 60   M. Rousseau, maire, rue des …       │───┊──━━━━━━━━━━·······━━━━━     ← page, entrée, lignée
 │    ⌄ M. Véron fils, rue …, 34.           │───┊───────━━━━━·······━━━━━     ← entrée liée ouverte :
-│        1804  M. Véron, rue …, 34.        │   ┊                      ▒        sa lignée, chaque
+│      An XII  M. Véron, rue …, 34.        │   ┊                      ▒        sa lignée, chaque
 │        1807  M. Véron fils, rue …, 34.   │   ┊                      ▒        entrée dépliant sa fiche
 ```
 

@@ -159,7 +159,7 @@ papier. La bande est l'objet central, tout le reste s'organise autour.
 ┌───────────────────────────────────────────────────────────────────────┐
 │ barre (verre)         │ zones, champ, Search │  décompte, Export, ⚙    │
 ├──────┬────────────────┼──────────────────────┼─────────────────────────┤
-│ 1804 │ Sections       │ bande                ┊ colonne du temps        │
+│An XII│ Sections       │ bande                ┊ colonne du temps        │
 │ 1807▌│ arbre          │ (papier)             ┊ (dans la marge, encre)  │
 │ 1808 │                │                      ┊                         │
 └──────┴────────────────┴──────────────────────┴─────────────────────────┘
@@ -208,7 +208,8 @@ piste. Il n'y a pas de vue Frise à part.
 
 - **L'abscisse est le temps**, graduée en années dans l'en-tête, qui reste
   en haut ; chaque année est une case de même largeur, et un volume occupe
-  celle où il commence (`temporalStart`). Toute la période est montrée ; si la colonne est
+  celle où il commence (`temporalStart`) ; 1803 et 1804 sont écrites
+  « An XII » et « An XIII », comme sur les annuaires. Toute la période est montrée ; si la colonne est
   étroite (12 rem), une année sur deux est écrite. La case du volume au
   focus est marquée sur toute la hauteur.
 - **La lignée d'une entrée est une suite de cases** sur sa piste, à hauteur

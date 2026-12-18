@@ -8,7 +8,7 @@ import { VisuallyHidden } from "@radix-ui/themes";
 import { memo, useState } from "react";
 import { type Search, sameSearch } from "../lib/query/query.ts";
 import type { SubgraphNode } from "../lib/query/types.ts";
-import { pathOf } from "../lib/query/volume.ts";
+import { pathOf, yearLabel } from "../lib/query/volume.ts";
 import { matches } from "../lib/text/matches.ts";
 import { lineageSteps, type Step, type Time, Track } from "./Lineage.tsx";
 import { NodeDetail } from "./NodeDetail.tsx";
@@ -37,7 +37,7 @@ export const ListNode = memo(
      * lignée d'une autre) */
     time?: Time;
     /** ce qui précède le texte (l'année du volume, dans une lignée) */
-    lead?: number;
+    lead?: string;
     /** sa page, s'il en commence une dans la Liste : dans la marge de la bande */
     page?: number;
   }) {
@@ -142,7 +142,7 @@ function LineageList({
             path={pathOf(s.volume, s.node)}
             open={false}
             search={search}
-            lead={s.year}
+            lead={yearLabel(s.year)}
           />
         </li>
       ))}

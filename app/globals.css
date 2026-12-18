@@ -697,6 +697,9 @@ details[open] > summary .chevron {
 
 /* lignée dans la fiche : l'année de chaque volume devant le texte de son entrée */
 .lead {
+  display: inline-block;
+  min-width: 3.25em;
+  text-indent: 0;
   margin-right: var(--space-2);
   font-variant-numeric: tabular-nums;
 }

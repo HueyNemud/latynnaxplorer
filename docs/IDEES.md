@@ -19,9 +19,6 @@ d'ici.
 - Le nombre de résultats de chaque volume sur sa carte : il faudrait
   télécharger tous les volumes, alors que seul celui au focus l'est. Si
   c'est utile : un index commun, statique lui aussi (mots → volumes).
-- Carte d'un annuaire à cheval sur deux années (an XIII) : elle montre
-  « 1804 », l'année du début ; « 1804-1805 » ou « an XIII » serait plus
-  juste.
 - Volumes très gros : Parquet, lu par colonnes, plutôt que JSON.
 
 ## Poids de l'arbre des rubriques

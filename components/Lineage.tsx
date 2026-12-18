@@ -5,7 +5,7 @@
 import { Fragment } from "react";
 import { type Links, lineage } from "../lib/query/lineage.ts";
 import type { SubgraphNode } from "../lib/query/types.ts";
-import { type LoadedVolume, volumeYear } from "../lib/query/volume.ts";
+import { type LoadedVolume, volumeYear, yearLabel } from "../lib/query/volume.ts";
 import { type TimeScale, yearTicks, yearWidth } from "../lib/timeline/scale.ts";
 
 /** De quoi placer les entrées dans le temps. */
@@ -45,7 +45,7 @@ export function TimeAxis({ x }: { x: TimeScale }) {
     <span className="track" aria-hidden="true">
       {yearTicks(x).map(({ at, year }) => (
         <span key={year} className="tick" style={{ left: `${at}%` }}>
-          {year}
+          {yearLabel(year)}
         </span>
       ))}
     </span>

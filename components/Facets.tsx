@@ -29,7 +29,7 @@ import {
 } from "../lib/facets/selection.ts";
 import { type Query, queryUrl, sameSearch } from "../lib/query/query.ts";
 import type { FacetSection, Volume } from "../lib/query/types.ts";
-import { volumeName, volumeYear } from "../lib/query/volume.ts";
+import { volumeName, volumeYear, yearLabel } from "../lib/query/volume.ts";
 import { plainText } from "../lib/text/segments.ts";
 import { go, QUERY_FORM } from "./SearchForm.tsx";
 
@@ -175,7 +175,7 @@ export const Facets = memo(function Facets({
                 if (!focused) go({ volume: v.id, text: query.text, zones: query.zones });
               }}
             >
-              {volumeYear(v)}
+              {yearLabel(volumeYear(v))}
             </button>
           );
         })}
