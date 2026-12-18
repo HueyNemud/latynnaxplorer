@@ -54,37 +54,11 @@ export function toggleSection(
   id: string,
 ): Set<string> {
   const next = new Set(checked);
-  if (next.has(id)) next.delete(id);
-  else {
-    next.add(id);
-    const stack = [...(tree.children.get(id) ?? [])];
-    for (let s = stack.pop(); s; s = stack.pop()) {
-      next.delete(s.id);
-      stack.push(...(tree.children.get(s.id) ?? []));
-    }
-  }
+  if (next.delete(id)) return next;
+  next.add(id);
+  for (const other of checked)
+    if ([...above(tree, other)].some((s) => s.id === id)) next.delete(other);
   return next;
-}
-
-/** Tout le volume est sélectionné : toutes ses rubriques de premier niveau sont cochées. */
-function isVolumeFull(tree: SectionTree, checked: ReadonlySet<string>): boolean {
-  return (tree.children.get(null) ?? []).every((s) => checked.has(s.id));
-}
-
-/** État de la case ronde : volume entier, en partie (une partie de ses rubriques), ou rien. */
-export function volumeState(
-  tree: SectionTree,
-  checked: ReadonlySet<string>,
-): boolean | "indeterminate" {
-  if (isVolumeFull(tree, checked)) return true;
-  return checked.size > 0 && "indeterminate";
-}
-
-/** La case ronde : tout le volume (ses rubriques de premier niveau) s'il ne l'est pas entier,
- * sinon plus rien. */
-export function toggleVolume(tree: SectionTree, checked: ReadonlySet<string>): Set<string> {
-  if (isVolumeFull(tree, checked)) return new Set();
-  return new Set((tree.children.get(null) ?? []).map((s) => s.id));
 }
 
 /** Rubriques au-dessus des rubriques cochées : à déplier à l'arrivée pour les montrer ; cochées

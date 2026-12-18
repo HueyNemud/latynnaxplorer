@@ -37,8 +37,9 @@ anglais (« Section », « Subject »…).
 | fiche | `detail` | un nœud montré en détail |
 | vue | — | la sélection disposée selon un domaine : Liste, Page, Carte |
 | focus | `focus` | ce que l'on regarde, sans changer la sélection |
-| facettes | `Facets` | les panneaux Volumes et Contents, qui composent la sélection |
-| case | `checked` | la case à cocher d'une rubrique : cochée, couverte ou cochée en partie ; celle d'un volume est la **case ronde** |
+| facettes | `Facets` | les cartes des volumes et Sections, qui composent la sélection |
+| case | `checked` | la case à cocher d'une rubrique : cochée, couverte ou cochée en partie |
+| bande | `--strip` | le papier qui porte le texte de la Liste, à gauche de la colonne du temps |
 
 ## Profils
 
@@ -95,13 +96,13 @@ indépendantes : **sélectionner** (des critères) et **afficher** (une vue).
 
 | Où | Sélection | Focus |
 |---|---|---|
-| Panneau Volumes | la vignette cliquée, cernée : le volume de la sélection ; sa case ronde coche toutes ses rubriques | (le volume au focus) |
-| Panneau Contents | les cases des rubriques | à venir (atteindre une rubrique dans la vue ?) |
+| Cartes des volumes | la carte sortie de la pile : le volume de la sélection ; sa languette est jaune | (le volume au focus) |
+| Sections | les cases des rubriques ; Clear les décoche toutes | la rubrique en cours de lecture dans la vue |
 | Vue Liste | ce qu'elle montre | le nœud déplié en sa fiche |
 | Vues côte à côte (plus tard) | la même pour toutes | partagé : le nœud au focus dans l'une l'est dans l'autre |
 
-La sélection se marque par des cases à cocher, le focus par un état cerné
-ou ouvert ; le focus clavier (`:focus-visible`) garde le contour habituel.
+La sélection se marque par des cases à cocher et une seule couleur, le
+jaune ; le focus par un état sorti ou ouvert ; le focus clavier (`:focus-visible`) garde le contour habituel.
 
 ## Fonctionnalités
 
@@ -125,39 +126,79 @@ disparaît de la Liste : on ne pourrait pas l'y recocher). Les facettes
 servent à composer la sélection, la vue à la regarder. Premier domaine
 couvert : la Structure, volumes et rubriques (`docs/composants/facettes.md`).
 
-- Colonnes de Miller collées à gauche : Volumes, Contents, puis la vue.
+- À gauche : les cartes des volumes, Sections, puis la vue.
 - Seules les facettes et la recherche changent la sélection : la Liste n'a
   aucun lien qui le fasse.
-- Un critère absent ne filtre rien : sans rubrique cochée ni recherche,
-  tout le volume au focus est sélectionné. Quand les
+- Un critère absent ne filtre rien (standard des facettes) : sans rubrique
+  cochée ni recherche, tout le volume au focus est sélectionné. Quand les
   critères ne trouvent rien, la vue le dit (« No match »).
 - Les éléments hors champ sont écartés de la sélection, donc de la vue et
   de l'export, sauf si un réglage les montre. Une rubrique qui n'en
   contient que reste là, vide.
 
+## Habillage
+
+Du caractère sans décoration : une page d'encre, sur laquelle est posé du
+papier. La bande est l'objet central, tout le reste s'organise autour.
+
+- **Deux fonds** : l'encre (`--encre`, un indigo très foncé, d'un grain
+  léger) pour la page ; un seul papier (`--paper`) pour la bande, les cartes
+  et Sections. Les listes denses sont toujours sur le papier.
+- **Une seule couleur dit « sélectionné »**, le jaune, complémentaire de
+  l'encre : cases, languette du volume, décompte, texte cherché ; plus
+  foncé (or) pour les jauges. Les actions (Search, Export) sont neutres.
+- **Le vélin** (`--velin`) marque, dans la colonne du temps, la ligne
+  survolée, la case de l'entrée survolée ou au focus dans une lignée
+  dépliée, et la poignée.
+- **Les empans** se distinguent par la typographie ; leurs couleurs (iris,
+  jade, tomate) ne viennent qu'à la demande.
+- **Polices** : Alegreya pour le texte imprimé, Alegreya Sans pour
+  l'interface.
+
+```
+┌───────────────────────────────────────────────────────────────────────┐
+│ barre (verre)         │ zones, champ, Search │  décompte, Export, ⚙    │
+├──────┬────────────────┼──────────────────────┼─────────────────────────┤
+│An XII│ Sections       │ bande                ┊ colonne du temps        │
+│ 1807▌│ arbre          │ (papier)             ┊ (dans la marge, encre)  │
+│ 1808 │                │                      ┊                         │
+└──────┴────────────────┴──────────────────────┴─────────────────────────┘
+  facettes (27 rem)       2/3 de ce qui reste  poignée  1/3
+```
+
+- **La bande** part du bord des facettes ; la recherche est alignée dessus.
+- **La colonne du temps est une marge** : un tiers de la place par défaut.
+  La **poignée** déplace la seule frontière entre les deux (glisser,
+  flèches ; un double-clic partage la place en deux, le suivant revient au
+  défaut) ; la largeur est mémorisée dans le navigateur.
+- **Fenêtre de moins de 1 430 px** : facettes resserrées (24 rem), boutons
+  des zones réduits à leur voyant, Export à ses icônes. Sous 1 100 px, rien n'est prévu
+  (`docs/IDEES.md`).
+
 ## Barre de la sélection et réglages
 
-Au-dessus des vues, une barre toujours visible ; les vues défilent dessous.
-Elle porte ce qui change ou emporte la sélection, commun à toutes les vues,
-puis les réglages de l'application.
+Au-dessus des vues, sur toute la largeur, une barre en verre sombre ; les
+vues défilent dessous. Elle porte ce qui change ou emporte la sélection,
+commun à toutes les vues, puis les réglages de l'application. Elle portera
+aussi les critères posés depuis une vue (secteur, période), pour les
+retirer de partout.
 
-- **Barre de la sélection** : une seule, au-dessus de toutes les vues, même
-  côte à côte. Elle prolonge les facettes de gauche à droite et portera
-  aussi les critères posés depuis une vue (secteur, période), pour les
-  retirer de partout.
-  - Un bouton par zone (Subj, Desc, Addr, Other), aux couleurs de ses
-    empans : enfoncé, la zone est fouillée ; relâché, elle ne l'est pas.
-    Quand un texte est cherché, un clic relance la recherche ; sans texte,
-    il ne lance rien.
-  - Le champ, plus grand, soudé à son bouton Search ; Entrée ou Search
-    lance la recherche, en gardant les rubriques cochées.
-  - Faute de place, le champ (16 rem au moins) passe sous les zones.
-  - Au bord droit, le bouton Export, qui ouvre le menu des formats (pour
-    l'instant « Export to CSV ») ; inactif quand rien n'est sélectionné.
-- **Réglages** : au bout de la barre, après Export, le bouton à roue dentée ouvre un
-  menu de cases à cocher, hors de l'URL, mémorisées dans le navigateur.
-  Une section General (Show out-of-scope elements, décochée d'emblée),
-  puis une par vue (List : Span colors, les fonds des empans).
+- **Un seul style de bouton** : texte clair, même taille, contour fin ; seul
+  le champ est sur le papier.
+- **Un bouton par zone** (Subject, Description, Address, Other) : enfoncé,
+  la zone est fouillée et son voyant s'allume, à la teinte de ses empans
+  (blanc pour Other). Quand un texte est cherché, un clic relance la
+  recherche ; sans texte, il ne lance rien. Survolé ou au focus, il montre
+  les empans de sa zone dans toute la Liste.
+- **Le champ**, soudé à son bouton Search ; Entrée ou Search lance la
+  recherche, en gardant les rubriques cochées.
+- **Le décompte** de la sélection (les lignes de l'export, sans le
+  contexte), dont la place est gardée : il change sans rien déplacer.
+- **Export** ouvre le menu des formats (pour l'instant « Export to CSV ») ;
+  inactif quand rien n'est sélectionné.
+- **Réglages** : un menu de cases à cocher, hors de l'URL, mémorisées dans
+  le navigateur. Une section General (Show out-of-scope elements, décochée
+  d'emblée), puis une par vue (aucune pour l'instant).
 
 ## Liste et temps
 
@@ -166,24 +207,23 @@ annuaire : à droite du texte, la colonne du temps, où chaque ligne a sa
 piste. Il n'y a pas de vue Frise à part.
 
 - **L'abscisse est le temps**, graduée en années dans l'en-tête, qui reste
-  en haut ; chaque volume au début de l'année où il commence
-  (`temporalStart`). Toute la période est montrée : la piste prend
-  environ 3 rem par année, et la place au-delà de 40 rem de texte, au plus
-  60 % de la vue ; le texte prend le reste, et passe à la ligne. La
-  colonne du volume au focus est marquée.
-- **La lignée d'une entrée est une barre continue** sur sa piste, à hauteur
-  de sa première ligne, de sa première à sa dernière entrée ; une entrée
-  sans lien, une pastille. Tous les liens sont montrés, sans distinction ;
-  sur les années où ne commence aucun annuaire, la barre n'est qu'un
-  contour.
+  en haut ; chaque année est une case de même largeur, et un volume occupe
+  celle où il commence (`temporalStart`) ; 1803 et 1804 sont écrites
+  « An XII » et « An XIII », comme sur les annuaires. Toute la période est montrée ; si la colonne est
+  étroite (12 rem), une année sur deux est écrite. La case du volume au
+  focus est marquée sur toute la hauteur.
+- **La lignée d'une entrée est une suite de cases** sur sa piste, à hauteur
+  de sa première ligne : pleine pour l'année de chacune de ses entrées, en
+  pointillés pour les années entre deux. Tous les liens sont montrés, sans
+  distinction. Un rail fin relie la première au bord de la bande.
   Rubriques et éléments hors champ n'ont pas de lien : leur piste est vide.
 - **Une entrée liée déplie sa lignée**, pas sa fiche : une entrée par
   volume précédée de son année, elle comprise, chacune l'élément de la
   Liste (sans piste) qui déplie sa fiche. L'entrée survolée ou au focus y
-  est marquée sur la barre. Les entrées des autres volumes sont du
+  est marquée par sa case, en vélin. Les entrées des autres volumes sont du
   contexte : ni comptées ni exportées.
 - **Chargement** : la Liste paraît dès le volume au focus chargé ; les
-  barres, une fois tous les volumes et leurs liens arrivés.
+  lignées, une fois tous les volumes et leurs liens arrivés.
 
 ## Export
 
@@ -209,7 +249,7 @@ détaillée (sa fiche). Le contenu (texte, empans) est porté par toutes.
 
 | Vue | Compacte | Fiche | Disponible |
 |---|---|---|---|
-| Liste | une ligne de texte imprimé, empans sur fond coloré, correspondances en jaune surligneur, sa lignée en barre sur sa piste ; une rubrique est marquée par son guide de niveau, son intitulé fixé en haut | dépliée sous la ligne ; pour une entrée liée, sa lignée d'abord | maintenant |
+| Liste | une ligne de texte imprimé, empans par la typographie, correspondances en jaune, sa lignée en cases sur sa piste ; une rubrique est marquée par son intitulé centré, fixé en haut | dépliée sous la ligne ; pour une entrée liée, sa lignée d'abord | maintenant |
 | Page | la boîte du nœud sur sa page (vignette) | la page, boîte surlignée | ancres présentes, images à venir (IIIF) |
 | Carte | un point | le point dans son quartier | après le géocodage |
 
@@ -229,7 +269,7 @@ part.
   comme partagé ; à terme, deux côte à côte (Liste + Page, Liste + Carte…).
 - **Composants** : ceux de Radix Themes, sur son thème (accent iris, gris
   mauve), et ses icônes (`@radix-ui/react-icons`) ; nos styles seulement
-  pour ce que Radix n'a pas (guides de la Liste, arbre de Contents,
-  panneaux), avec ses jetons.
+  pour ce que Radix n'a pas (bande, colonne du temps, arbre de Sections,
+  cartes), avec ses jetons.
 - **La source à un clic** : depuis tout nœud, dans toute vue, la page
   d'origine est accessible.

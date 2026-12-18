@@ -1,14 +1,24 @@
 "use client";
 
-// Facettes de structure (docs/composants/facettes.md) : panneaux Volumes et Contents ; règles des
+// Facettes de structure (docs/composants/facettes.md) : les cartes des volumes, puis Sections ; règles des
 // cases dans lib/facets/selection.ts. Les cases cochées sont l'état de ce composant, lu une fois
 // depuis l'URL, que l'URL suit ; elles appartiennent au formulaire de la recherche (attribut
-// `form`). Le volume au focus est celui de la requête ; cliquer une vignette en change dans l'URL,
-// la page (components/Explorer.tsx) le charge, puis remonte les facettes.
+// `form`). Aucune case cochée ne filtre rien : tout le volume. Le volume au focus est celui de la
+// requête ; cliquer une autre carte ouvre ce volume : la page (components/Explorer.tsx) le charge,
+// puis remonte les facettes.
 
 import { ChevronRightIcon } from "@radix-ui/react-icons";
-import { Button, Card, Checkbox, Flex, Spinner } from "@radix-ui/themes";
-import { memo, type ReactNode, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { Button, Checkbox, Flex, Heading, Spinner } from "@radix-ui/themes";
+import {
+  type CSSProperties,
+  memo,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import {
   checkedOf,
   coveredBy,
@@ -16,15 +26,12 @@ import {
   pathTo,
   sectionTree,
   toggleSection,
-  toggleVolume,
-  volumeState,
 } from "../lib/facets/selection.ts";
-import { type Query, queryUrl } from "../lib/query/query.ts";
+import { type Query, queryUrl, sameSearch } from "../lib/query/query.ts";
 import type { FacetSection, Volume } from "../lib/query/types.ts";
-import { volumeName } from "../lib/query/volume.ts";
+import { volumeName, volumeYear, yearLabel } from "../lib/query/volume.ts";
 import { plainText } from "../lib/text/segments.ts";
-import { Panel } from "./Panel.tsx";
-import { QUERY_FORM, usePagePath } from "./SearchForm.tsx";
+import { go, QUERY_FORM } from "./SearchForm.tsx";
 
 interface FacetsProps {
   /** tous les volumes de l'index */
@@ -49,8 +56,7 @@ function sameFacets(a: FacetsProps, b: FacetsProps): boolean {
     a.volumes === b.volumes &&
     a.focus === b.focus &&
     a.ready === b.ready &&
-    a.query.text === b.query.text &&
-    a.query.zones?.join() === b.query.zones?.join() &&
+    sameSearch(a.query, b.query) &&
     a.sections.length === b.sections.length &&
     a.sections.every((s, i) => s.id === b.sections[i]?.id && s.entries === b.sections[i]?.entries)
   );
@@ -70,8 +76,7 @@ export const Facets = memo(function Facets({
   const [open] = useState(() => pathTo(tree, checked));
 
   // appliquer : l'URL suit les cases, 100 ms après le dernier clic (des clics rapides donnent un
-  // seul calcul) ; la Liste est estompée dès le clic, jusqu'à la nouvelle sélection
-  const pathname = usePagePath();
+  // seul calcul) ; la Liste passe sous un verre dès le clic, jusqu'à la nouvelle sélection
   const [computing, startTransition] = useTransition();
   const [waiting, setWaiting] = useState(false);
   const loading = waiting || computing;
@@ -82,20 +87,18 @@ export const Facets = memo(function Facets({
     setWaiting(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      const url = queryUrl(pathname, { ...query, subtree: [...next] });
+      const url = queryUrl({ ...query, subtree: [...next] });
       startTransition(() => {
         setWaiting(false);
         window.history.replaceState(null, "", url);
       });
     }, 100);
   };
-  // panneaux ouverts : toujours les premiers (Volumes, puis Contents) ; ouvrir un panneau ouvre
-  // ceux des niveaux au-dessus, en replier un replie ceux des niveaux en dessous
-  const [panels, setPanels] = useState(2);
-  const panel = (level: number) => ({
-    open: level < panels,
-    onToggle: () => setPanels(level < panels ? level : level + 1),
-  });
+  // jauge sous chaque décompte : sa part du plus grand, en racine carrée (les petits restent
+  // visibles), au moins un trait
+  const most = Math.max(1, ...sections.map((s) => s.entries));
+  const gauge = (n: number) =>
+    ({ "--w": `${n === 0 ? 0 : Math.max(6, Math.sqrt(n / most) * 100)}%` }) as CSSProperties;
 
   // rubriques cochées en partie : une rubrique en dessous d'elles est cochée
   const partial = useMemo(() => pathTo(tree, checked), [tree, checked]);
@@ -109,6 +112,7 @@ export const Facets = memo(function Facets({
         {kids.length > 0 && <ChevronRightIcon className="chevron" aria-hidden="true" />}
         <Checkbox
           size="1"
+          color="yellow"
           // couverte : cochée en pâle, sans nom (pas envoyée) ; un clic ne garde qu'elle
           variant={cover ? "soft" : "surface"}
           form={QUERY_FORM}
@@ -128,92 +132,79 @@ export const Facets = memo(function Facets({
         <span id={`tree-${s.id}`} className="tree-label" lang="fr" title={label}>
           {label}
         </span>
-        <span className="tree-count">{s.entries.toLocaleString("en")}</span>
+        <span className="tree-count" style={gauge(s.entries)}>
+          {s.entries.toLocaleString("en")}
+        </span>
       </>
     );
+    const zero = s.entries === 0 || undefined;
     return (
       <li key={s.id}>
         {kids.length > 0 ? (
           <details open={open.has(s.id)}>
             {/* nommé par son intitulé seul, sans la case ni le décompte */}
-            <summary className="row tree-line" aria-labelledby={`tree-${s.id}`}>
+            <summary className="row tree-line" data-zero={zero} aria-labelledby={`tree-${s.id}`}>
               {line}
             </summary>
             <ul className="tree">{kids.map(row)}</ul>
           </details>
         ) : (
-          <div className="row tree-line">{line}</div>
+          <div className="row tree-line" data-zero={zero}>
+            {line}
+          </div>
         )}
       </li>
     );
   };
 
   return (
-    <section className="facets" aria-label="Selection" aria-busy={loading}>
-      <Panel id="volumes" title="Volumes" {...panel(0)}>
-        <div className="volume-cards">
-          {volumes.map((v) => {
-            const year = v.temporalStart.slice(0, 4);
-            const name = volumeName(v);
-            return (
-              <div key={v.id} className="volume-card" data-focus={v.id === focus || undefined}>
-                <Card asChild variant="classic" className="volume-thumb">
-                  <button
-                    type="button"
-                    aria-pressed={v.id === focus}
-                    aria-label={`Show the contents of ${name}`}
-                    // le volume au focus : ouvre Contents ; un autre : la même recherche, sans
-                    // les rubriques de celui-ci (les facettes remontées rouvrent Contents)
-                    onClick={() => {
-                      if (v.id === focus) return setPanels(2);
-                      const { text, zones } = query;
-                      window.history.pushState(
-                        null,
-                        "",
-                        queryUrl(pathname, { volume: v.id, text, zones }),
-                      );
-                    }}
-                  >
-                    <span className="volume-year">{year}</span>
-                    <span className="volume-name">{v.title ?? v.id}</span>
-                  </button>
-                </Card>
-                {v.id === focus && (
-                  <Checkbox
-                    size="3"
-                    className="volume-box"
-                    checked={volumeState(tree, checked)}
-                    disabled={!ready}
-                    onCheckedChange={() => select(toggleVolume(tree, checked))}
-                    aria-label={`Select all of ${name}`}
-                  />
-                )}
-              </div>
-            );
-          })}
+    <section className="facets" aria-label="Selection" aria-busy={loading || !ready}>
+      <div className="volume-cards">
+        {volumes.map((v) => {
+          const focused = v.id === focus;
+          return (
+            <button
+              key={v.id}
+              type="button"
+              className="volume-card"
+              aria-current={focused || undefined}
+              aria-label={volumeName(v)}
+              title={focused ? undefined : "Open this volume"}
+              // un autre volume : la même recherche, dans tout ce volume
+              onClick={() => {
+                if (!focused) go({ volume: v.id, text: query.text, zones: query.zones });
+              }}
+            >
+              {yearLabel(volumeYear(v))}
+            </button>
+          );
+        })}
+      </div>
+      <section className="sections" aria-labelledby="sections-title">
+        <div className="sections-head">
+          <Heading as="h2" size="3" id="sections-title">
+            Sections
+          </Heading>
+          {checked.size > 0 && (
+            <Button
+              size="1"
+              variant="ghost"
+              color="gray"
+              title="Uncheck all sections"
+              onClick={() => select(new Set())}
+            >
+              Clear
+            </Button>
+          )}
         </div>
-      </Panel>
-      <Panel id="contents" title="Contents" {...panel(1)}>
         {ready ? (
-          <>
-            {/* plus aucune rubrique cochée ; inactif quand il ne changerait rien */}
-            <div className="facet-actions">
-              <Button
-                variant="soft"
-                disabled={checked.size === 0}
-                onClick={() => select(new Set())}
-              >
-                Clear
-              </Button>
-            </div>
-            <ul className="tree tree-root">{(tree.children.get(null) ?? []).map(row)}</ul>
-          </>
+          <ul className="tree tree-root">{(tree.children.get(null) ?? []).map(row)}</ul>
         ) : (
           <Flex justify="center" p="4">
             <Spinner />
           </Flex>
         )}
-      </Panel>
+      </section>
     </section>
   );
 }, sameFacets);

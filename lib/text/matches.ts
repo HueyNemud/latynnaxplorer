@@ -3,8 +3,8 @@
 // texte plié et zones fouillées, ramenées à des positions du texte brut. Fonction pure.
 
 import { fold } from "../query/fold.ts";
-import type { Query } from "../query/query.ts";
-import type { Span } from "../query/types.ts";
+import type { Search } from "../query/query.ts";
+import type { SpanRange } from "../query/types.ts";
 import { zonePieces } from "../query/volume.ts";
 
 /** Une correspondance : positions dans le texte brut, en points de code, fin exclue. */
@@ -21,8 +21,8 @@ export interface Match {
  */
 export function matches(
   text: string,
-  spans: readonly Pick<Span, "label" | "charStart" | "charEnd">[],
-  { text: searched, zones }: Pick<Query, "text" | "zones">,
+  spans: readonly SpanRange[],
+  { text: searched, zones }: Search,
 ): Match[] {
   const needle = fold(searched ?? "");
   if (needle === "") return [];

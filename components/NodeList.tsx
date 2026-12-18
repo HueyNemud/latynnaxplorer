@@ -2,40 +2,45 @@
 // dans ses rubriques, à plat, montrée par tranches ; tout nœud est une ligne qui déplie sa fiche
 // juste dessous (ListNode), avec sa piste dans la colonne du temps, sous l'axe des années.
 
-import type { ScaleTime } from "d3-scale";
-import { type CSSProperties, type ReactNode, useMemo } from "react";
-import { withContext } from "../lib/query/explore.ts";
+import { type CSSProperties, type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
+import type { Search } from "../lib/query/query.ts";
+import { withContext } from "../lib/query/resolve.ts";
 import type { SubgraphNode } from "../lib/query/types.ts";
-import type { LoadedVolume } from "../lib/query/volume.ts";
-import { position, span } from "../lib/timeline/scale.ts";
+import { type LoadedVolume, volumeYear } from "../lib/query/volume.ts";
+import { type TimeScale, yearWidth } from "../lib/timeline/scale.ts";
 import { type Time, TimeAxis } from "./Lineage.tsx";
-import { ListNode, type Search } from "./ListNode.tsx";
+import { ListNode } from "./ListNode.tsx";
 import { More, useTranches } from "./Tranches.tsx";
+
+/** Place de la poignée : en rem depuis le bord droit de la Liste, au milieu, ou par défaut. */
+export type GripPlace = number | "half" | null;
 
 /**
  * `selection` : les nœuds sélectionnés, dans l'ordre de lecture ; `volume` : leur volume, d'où
  * la Liste tire le contexte ; `search` : le texte cherché et ses zones, surligné dans les lignes ;
- * `x` : l'échelle du temps ; `empty` : les années sans annuaire ;
- * `lineages` : les liens et tous les volumes, une fois arrivés.
+ * `x` : l'échelle du temps ; `lineages` : les liens et tous les volumes, une fois arrivés ;
+ * `grip` : la place de la poignée.
  */
 export function NodeList({
   selection,
   volume,
   search,
   x,
-  empty,
   lineages,
+  grip,
+  onGrip,
 }: {
   selection: SubgraphNode[];
   volume: LoadedVolume;
   search: Search;
-  x: ScaleTime<number, number>;
-  empty: Time["empty"];
+  x: TimeScale;
   lineages: Time["loaded"];
+  grip: GripPlace;
+  onGrip: (place: GripPlace) => void;
 }) {
   const time = useMemo<Time>(
-    () => ({ x, empty, volume: volume.meta.id, loaded: lineages }),
-    [x, empty, volume, lineages],
+    () => ({ x, volume: volume.meta.id, loaded: lineages }),
+    [x, volume, lineages],
   );
   // nombre de nœuds sélectionnés montrés, pour cette sélection ; une autre repart d'une tranche
   const { count, more } = useTranches(selection);
@@ -53,9 +58,15 @@ export function NodeList({
     n.parentId !== null && ids.has(n.parentId) ? n.parentId : null,
   );
 
+  // la page du dernier nœud montré, hors intitulés (fixés, ils ne portent pas de numéro) : un
+  // nœud sur une autre page porte la sienne, dans la marge de la bande
+  let page: number | undefined;
   // un nœud et, pour une rubrique, son contenu ; `path` : son chemin (rubriques montrées, de la
   // racine au parent), qui donne aussi sa profondeur
   const render = (n: SubgraphNode, path: SubgraphNode[]): ReactNode => {
+    const at = n.kind === "section" ? undefined : n.anchors[0]?.page;
+    const turn = at !== undefined && at !== page;
+    if (at !== undefined) page = at;
     const node = (
       <ListNode
         key={n.id}
@@ -64,6 +75,7 @@ export function NodeList({
         open={n.id === opened}
         search={search}
         time={time}
+        page={turn ? at : undefined}
       />
     );
     if (n.kind !== "section") return node;
@@ -71,6 +83,7 @@ export function NodeList({
       <section
         key={n.id}
         className="section"
+        data-id={n.id}
         aria-labelledby={`text-${n.id}`}
         style={{ "--depth": path.length } as CSSProperties}
       >
@@ -80,21 +93,83 @@ export function NodeList({
     );
   };
 
-  // la colonne du temps : 3 rem par année, la colonne du volume au focus marquée (CSS)
+  // l'année du volume au focus marquée (CSS) : le début de sa case, la largeur d'une case
+  const ref = useRef<HTMLDivElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: les intitulés ne changent qu'avec les nœuds montrés
+  useLayoutEffect(() => stackHeadings(ref.current), [shown]);
   const style = {
-    "--years": span(x),
-    "--focus-x": `${position(x, volume.meta.temporalStart)}%`,
+    "--focus-x": `${x(volumeYear(volume.meta))}%`,
+    "--year": `${yearWidth(x)}%`,
   } as CSSProperties;
   return (
-    <div className="list" style={style}>
-      {/* en-tête : le décompte de la sélection (les lignes de l'export, pas le contexte), puis
-          l'axe des années */}
+    <div ref={ref} className="list" style={style}>
+      {/* en-tête : l'axe des années, au-dessus de la colonne du temps */}
       <div className="columns">
-        <span>{selection.length.toLocaleString("en")} selected</span>
+        <span />
         <TimeAxis x={x} />
       </div>
+      <Grip grip={grip} onGrip={onGrip} />
       {children.get(null)?.map((n) => render(n, []))}
       {count < selection.length && <More key={count} onVisible={more} />}
     </div>
   );
+}
+
+/** Poignée entre la bande et la colonne du temps : tirée, ou au clavier par les flèches, elle
+ * élargit l'une et rétrécit l'autre ; un double-clic la met au milieu, le suivant à sa place
+ * par défaut. Les bornes sont dans app/globals.css (.explorer). */
+function Grip({ grip, onGrip }: { grip: GripPlace; onGrip: (place: GripPlace) => void }) {
+  // la poignée à l'abscisse `x` de la fenêtre, au demi-rem près
+  const moveTo = (element: HTMLElement, x: number) => {
+    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const right = element.parentElement?.getBoundingClientRect().right ?? 0;
+    onGrip(Math.round((2 * (right - x)) / rem) / 2);
+  };
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: un séparateur déplaçable n'a pas d'élément natif
+    <div
+      className="grip"
+      role="separator"
+      tabIndex={0}
+      aria-orientation="vertical"
+      aria-label="Width of the timeline"
+      aria-valuenow={typeof grip === "number" ? grip : 0}
+      aria-valuetext={
+        grip === null ? "Default width" : grip === "half" ? "Half width" : `${grip} rem`
+      }
+      title="Drag to resize; double-click for half width, again for default"
+      onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
+      onPointerMove={(event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId))
+          moveTo(event.currentTarget, event.clientX);
+      }}
+      onKeyDown={(event) => {
+        const step = { ArrowLeft: -16, ArrowRight: 16 }[event.key];
+        const { left } = event.currentTarget.getBoundingClientRect();
+        if (step) moveTo(event.currentTarget, left + step);
+      }}
+      onDoubleClick={() => onGrip(grip === "half" ? null : "half")}
+    />
+  );
+}
+
+/** Les intitulés fixés, empilés sous l'en-tête : chacun sous le bas de celui de sa rubrique
+ * parente (--top de sa rubrique), son propre bas (--stuck) là où vient la fiche d'un intitulé
+ * ouvert. Mesurés, car un intitulé long revient à la ligne ; de nouveau à chaque changement de
+ * taille (fenêtre, poignée, rubrique dessinée en arrivant à l'écran). */
+function stackHeadings(list: HTMLElement | null) {
+  if (!list) return;
+  const headings = list.querySelectorAll<HTMLElement>(".section > .node:first-child > .line");
+  const header = list.querySelector<HTMLElement>(".columns")?.offsetHeight ?? 0;
+  const observer = new ResizeObserver(() => {
+    for (const line of headings) {
+      const section = line.closest<HTMLElement>(".section");
+      const parent = section?.parentElement?.closest<HTMLElement>(".section");
+      const top = parent ? Number.parseFloat(parent.style.getPropertyValue("--stuck")) : header;
+      section?.style.setProperty("--top", `${top}px`);
+      section?.style.setProperty("--stuck", `${top + line.offsetHeight}px`);
+    }
+  });
+  for (const line of headings) observer.observe(line);
+  return () => observer.disconnect();
 }

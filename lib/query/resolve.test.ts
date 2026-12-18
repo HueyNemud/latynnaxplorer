@@ -3,11 +3,15 @@
 import { describe, expect, it } from "vitest";
 import { E1, E2, E3, fixtureVolume, O1, T1, T2 } from "../../scripts/fixture.ts";
 import type { Query } from "./query.ts";
-import { context as contextOf, selection } from "./resolve.ts";
+import { selection, withContext } from "./resolve.ts";
 
 const volume = fixtureVolume();
 const ids = (query: Query) => selection(volume, query).map((n) => n.id);
-const context = (query: Query) => contextOf(volume, selection(volume, query));
+/** Le contexte seul : ce que withContext ajoute à la sélection. */
+const context = (query: Query) => {
+  const selected = selection(volume, query);
+  return withContext(volume, selected).filter((n) => !selected.includes(n));
+};
 
 describe("selection, sous-arbre", () => {
   it("rend le nœud et ses descendants, dans l'ordre de lecture", () => {
@@ -153,7 +157,20 @@ describe("selection, sans critère", () => {
   });
 });
 
-describe("context", () => {
+describe("withContext", () => {
+  it("mêle les nœuds et leur contexte dans l'ordre de lecture", () => {
+    const shown = withContext(volume, selection(volume, { subtree: [T2] }));
+    expect(shown.map((n) => n.id)).toEqual([T1, T2, E1, E2, O1]);
+  });
+
+  it("ne donne le contexte que des nœuds montrés : une part de la sélection", () => {
+    // E2 sans T2 : T2 n'est que du contexte, comme T1
+    const part = volume.nodes.filter((n) => n.id === E2);
+    expect(withContext(volume, part).map((n) => n.id)).toEqual([T1, T2, E2]);
+  });
+});
+
+describe("contexte", () => {
   const t1 = {
     id: T1,
     kind: "section",

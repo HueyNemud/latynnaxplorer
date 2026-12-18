@@ -10,7 +10,7 @@ const span = (label: "SUBJ" | "DESC" | "ADDR", charStart: number, charEnd: numbe
 describe("segments", () => {
   it("rend le texte d'un seul tenant sans emphase ni empan", () => {
     expect(segments("ALMANACH", [])).toMatchObject([
-      { text: "ALMANACH", emphasis: false, span: null, mark: false },
+      { text: "ALMANACH", emphasis: false, span: null, match: null },
     ]);
   });
 
@@ -20,15 +20,15 @@ describe("segments", () => {
     expect(
       segments(text, [span("SUBJ", 0, 13), span("DESC", 15, 24), span("ADDR", 26, 58)]),
     ).toMatchObject([
-      { text: "Gabillot aîné", emphasis: false, span: { label: "SUBJ" }, mark: false },
-      { text: ", ", emphasis: false, span: null, mark: false },
-      { text: "en gros", emphasis: true, span: { label: "DESC" }, mark: false },
-      { text: ", ", emphasis: false, span: null, mark: false },
+      { text: "Gabillot aîné", emphasis: false, span: { label: "SUBJ" }, match: null },
+      { text: ", ", emphasis: false, span: null, match: null },
+      { text: "en gros", emphasis: true, span: { label: "DESC" }, match: null },
+      { text: ", ", emphasis: false, span: null, match: null },
       {
         text: "rue du Faubourg-Saint-Honoré, 3.",
         emphasis: false,
         span: { label: "ADDR" },
-        mark: false,
+        match: null,
       },
     ]);
   });
@@ -36,11 +36,11 @@ describe("segments", () => {
   it("découpe un empan qui commence au milieu d'une emphase", () => {
     // « *ancien distillateur d'eau* de Cologne » : l'empan finit après l'emphase
     expect(segments("A, *b c* d.", [span("DESC", 6, 10)])).toMatchObject([
-      { text: "A, ", emphasis: false, span: null, mark: false },
-      { text: "b ", emphasis: true, span: null, mark: false },
-      { text: "c", emphasis: true, span: { label: "DESC" }, mark: false },
-      { text: " d", emphasis: false, span: { label: "DESC" }, mark: false },
-      { text: ".", emphasis: false, span: null, mark: false },
+      { text: "A, ", emphasis: false, span: null, match: null },
+      { text: "b ", emphasis: true, span: null, match: null },
+      { text: "c", emphasis: true, span: { label: "DESC" }, match: null },
+      { text: " d", emphasis: false, span: { label: "DESC" }, match: null },
+      { text: ".", emphasis: false, span: null, match: null },
     ]);
   });
 
@@ -55,21 +55,21 @@ describe("segments", () => {
 
   it("affiche un astérisque échappé sans changer l'emphase", () => {
     expect(segments("8 \\*", [])).toMatchObject([
-      { text: "8 *", emphasis: false, span: null, mark: false },
+      { text: "8 *", emphasis: false, span: null, match: null },
     ]);
   });
 
   it("compte les positions en points de code", () => {
     // « 𝔄 » tient deux unités UTF-16 mais un seul point de code
     expect(segments("𝔄 b", [span("SUBJ", 2, 3)])).toMatchObject([
-      { text: "𝔄 ", emphasis: false, span: null, mark: false },
-      { text: "b", emphasis: false, span: { label: "SUBJ" }, mark: false },
+      { text: "𝔄 ", emphasis: false, span: null, match: null },
+      { text: "b", emphasis: false, span: { label: "SUBJ" }, match: null },
     ]);
   });
 
   it("garde les retours à la ligne", () => {
     expect(segments("a.\nb.", [])).toMatchObject([
-      { text: "a.\nb.", emphasis: false, span: null, mark: false },
+      { text: "a.\nb.", emphasis: false, span: null, match: null },
     ]);
   });
 });
@@ -80,11 +80,11 @@ describe("segments et correspondances", () => {
     expect(
       segments("Bonardot (*de la Paix*)", [span("DESC", 9, 23)], [{ charStart: 14, charEnd: 21 }]),
     ).toMatchObject([
-      { text: "Bonardot ", emphasis: false, span: null, mark: false },
-      { text: "(", emphasis: false, span: { label: "DESC" }, mark: false },
-      { text: "de ", emphasis: true, span: { label: "DESC" }, mark: false },
-      { text: "la Paix", emphasis: true, span: { label: "DESC" }, mark: true },
-      { text: ")", emphasis: false, span: { label: "DESC" }, mark: false },
+      { text: "Bonardot ", emphasis: false, span: null, match: null },
+      { text: "(", emphasis: false, span: { label: "DESC" }, match: null },
+      { text: "de ", emphasis: true, span: { label: "DESC" }, match: null },
+      { text: "la Paix", emphasis: true, span: { label: "DESC" }, match: { charStart: 14 } },
+      { text: ")", emphasis: false, span: { label: "DESC" }, match: null },
     ]);
   });
 
@@ -94,8 +94,8 @@ describe("segments et correspondances", () => {
       { charStart: 2, charEnd: 4 },
     ];
     expect(segments("aaaa", [], marks)).toMatchObject([
-      { text: "aa", emphasis: false, span: null, mark: true },
-      { text: "aa", emphasis: false, span: null, mark: true },
+      { text: "aa", emphasis: false, span: null, match: marks[0] },
+      { text: "aa", emphasis: false, span: null, match: marks[1] },
     ]);
   });
 });

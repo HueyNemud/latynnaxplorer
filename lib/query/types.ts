@@ -5,11 +5,15 @@ export type NodeKind = "entry" | "section" | "out_of_scope";
 /** sujet, description, adresse */
 export type SpanLabel = "SUBJ" | "DESC" | "ADDR";
 
-/** Champ structuré d'une entrée ; positions dans `text` brut, en points de code, fin exclue. */
-export interface Span {
+/** Place d'un empan dans `text` brut, en points de code, fin exclue. */
+export interface SpanRange {
   label: SpanLabel;
   charStart: number;
   charEnd: number;
+}
+
+/** Champ structuré d'une entrée. */
+export interface Span extends SpanRange {
   normalized: string;
 }
 

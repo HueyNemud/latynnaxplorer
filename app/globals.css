@@ -1,17 +1,40 @@
 /* Feuille de style unique, par-dessus celle de Radix Themes (app/layout.tsx) : seulement ce que
    Radix n'a pas. Ordre : jetons, base, texte imprimé, styles partagés (ce qui se répète d'un
-   composant à l'autre, écrit une fois), puis chaque composant : barre, vue Liste et sa colonne
-   du temps, fiche, facettes. Fiches de composant : docs/composants/. */
+   composant à l'autre, écrit une fois), puis chaque composant : barre, message, vue Liste et sa
+   colonne du temps, fiche, facettes. Fiches de composant : docs/composants/. Sur l'encre, les
+   clairs et les ombres sont les blancs et les noirs transparents de Radix (--white-a*,
+   --black-a*). */
 
 /* ── Jetons ── */
 
 /* Couleurs, espacements, rayons, ombres, tailles : ceux du thème Radix. Ici, seulement nos
    jetons qui servent plusieurs fois, définis sur le thème, où les variables de Radix existent. */
 .radix-themes {
-  /* Fira Sans (next/font, app/layout.tsx), pour ses vraies petites capitales */
-  --default-font-family:
-    var(--font-fira), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    sans-serif;
+  /* Alegreya (next/font, app/layout.tsx) : sans-serif pour l'interface, serif pour le texte
+     imprimé (vue, fiche, cartes des volumes) */
+  --default-font-family: var(--font-sans), system-ui, sans-serif;
+  --serif: var(--font-serif), Georgia, serif;
+
+  /* Couleurs : la page à l'encre ; un seul papier (bande, cartes, Sections) ; le vélin de la
+     colonne du temps survolée. Le jaune dit « sélectionné », et lui seul : le complémentaire
+     exact de l'encre (teinte 97 contre 277, en OKLCH), assez peu saturé pour ne pas crier. Il
+     remplace le jaune de Radix : color="yellow" et var(--yellow-*) le prennent partout. */
+  --encre: #262a4d;
+  --paper: #fcfaf4;
+  --velin: #e4cf9c;
+  --yellow-9: oklch(0.9 0.13 97);
+  --yellow-10: oklch(0.86 0.13 97);
+  --yellow-11: oklch(0.66 0.12 94);
+  /* le fond des composants de Radix et des lignes est le papier ; la page, l'encre (body) */
+  --color-background: var(--paper);
+  /* verre dépoli : la barre, la bande qui se charge */
+  --glass: blur(18px) saturate(1.5);
+  /* ombre de ce qui est posé sur l'encre */
+  --lift: 0 2px 4px var(--black-a4), 0 16px 36px -12px var(--black-a8);
+
+  /* mise en page : hauteur de la barre, largeur de la colonne des facettes */
+  --bar-h: 3.75rem;
+  --facets: 27rem;
 
   /* lignes (Liste, arbre des facettes) : marges intérieures horizontale et verticale ; icônes
      (@radix-ui/react-icons, dessinées sur 15 × 15 : à cette taille, elles restent nettes) */
@@ -19,32 +42,63 @@
   --line-pad-y: 0.125rem;
   --icon: 15px;
 
-  /* Liste : hauteur de la ligne d'une rubrique (pas de la pile des intitulés fixés) ; guide :
-     épaisseur (en pixels entiers, sinon les traits sont inégaux), écart avec les lignes, boule */
-  --heading-height: 1.75rem;
-  --guide-width: 2px;
-  --guide-gap: 0.25rem;
-  --ball: 6px;
+  /* Liste : hauteur de la ligne d'une rubrique (pas de la pile des intitulés fixés) ; marge
+     intérieure de la bande (texte sur le papier) ; écart entre la bande et la colonne du temps */
+  --heading-height: 2.4rem;
+  --strip-pad: 2.75rem;
+  --gutter: 1.25rem;
 }
 
 /* ── Base ── */
 
-/* police, taille, interligne, couleur et fond : ceux du thème */
+/* police, taille, interligne et couleur : ceux du thème ; la page (dans le thème, où sont nos
+   jetons) à l'encre, d'un grain léger de papier (bruit SVG) */
 body {
   margin: 0;
 }
 
-/* Vue (à côté des facettes, ou seule) : la hauteur et la largeur de la fenêtre, en étages
-   (Explorer : la barre, puis la vue) ; le contenu de chacun collé aux panneaux */
-.view {
-  display: flex;
-  flex-direction: column;
+main {
+  min-height: 100vh;
+  background:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    var(--encre);
+}
+
+/* Page (components/Explorer.tsx) : la hauteur de la fenêtre ; la barre en haut, sur toute la
+   largeur ; sous elle, les facettes à gauche, par-dessus la vue, qui prend toute la page et passe
+   sous la barre (en verre, on la voit défiler dessous) */
+.explorer {
+  /* la bande (vue Liste) : du bord des facettes, un peu à l'écart (--view-x), jusqu'à l'écart et
+     la colonne du temps (--track), à distance du bord de la fenêtre ; la recherche est alignée
+     dessus */
+  --view-x: calc(var(--facets) + var(--space-6));
+  --room: calc(100vw - var(--view-x) - var(--space-8));
+  /* jusqu'au bord de la bande, où est la poignée (--grip-set, components/Explorer.tsx) ; par
+     défaut, la colonne du temps et son écart : un tiers de la place. Au moins 10 rem ; au plus, ce
+     qui laisse 28 rem au texte de la bande */
+  --track: clamp(
+    10rem,
+    var(--grip-set, calc(var(--room) / 3)) -
+    var(--gutter),
+    var(--room) -
+    var(--gutter) -
+    2 *
+    var(--strip-pad) -
+    28rem
+  );
+  --strip: calc(var(--room) - var(--gutter) - var(--track));
+  display: grid;
+  grid-template-columns: var(--facets) minmax(0, 1fr);
+  grid-template-rows: var(--bar-h) minmax(0, 1fr);
   height: 100vh;
 }
 
-.view > * {
-  padding-left: var(--space-3);
-  padding-right: var(--space-5);
+/* la vue défile seule, sous la barre ; ses intitulés fixés restent juste sous elle (Chromium et
+   Firefox comptent leur `top` depuis le bas de cette marge) */
+.view {
+  grid-area: 1 / 1 / 3 / 3;
+  overflow-y: auto;
+  padding: var(--bar-h) 0 var(--space-6);
 }
 
 /* listes : rien de la typographie par défaut (le site n'a pas de listes à puces) */
@@ -71,56 +125,62 @@ summary::-webkit-details-marker {
   outline-offset: 2px;
 }
 
-/* Lu par les lecteurs d'écran, invisible à l'écran */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* ── Texte imprimé (components/PrintedText.tsx) ── */
 
-/* retours à la ligne de soduco gardés (groupes à accolade) */
+/* retours à la ligne de soduco gardés (groupes à accolade) ; la serif du texte imprimé */
+.printed,
+.text {
+  font-family: var(--serif);
+}
+
+/* texte d'un nœud de la Liste : seul il distingue les types */
+.text {
+  min-width: 0;
+  font-size: var(--font-size-4);
+}
+
 .printed {
   white-space: pre-line;
 }
 
-/* Empan : fond coloré aux coins arrondis, transparent pour se fondre dans le fond d'une ligne
-   survolée ou ouverte (mêmes couleurs que les boutons des zones, components/SearchForm.tsx). Le
-   fond déborde un peu de chaque côté (marge négative) sans décaler le texte ; un filet blanc
-   sépare deux empans voisins. */
+/* Empan : marqué par la typographie seule (sujet en petites capitales grasses, description en
+   italique, adresse en gris) ; sa couleur (--hue) sur un fond aux coins arrondis qui déborde un peu sans décaler le texte, seulement à la demande :
+   ligne survolée, ligne ouverte et sa fiche, bouton de sa zone survolé ou au focus. */
 .span {
   padding: 0.08em;
   margin: 0 -0.08em;
   border-radius: 0.35em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+  transition: background-color 0.15s;
 }
 
 .span-subj {
+  --hue: var(--iris-a4);
   font-variant: small-caps;
-  background: var(--violet-a4);
+  font-weight: 600;
 }
 
 .span-desc {
-  background: var(--teal-a4);
+  --hue: var(--jade-a4);
+  font-style: italic;
 }
 
 .span-addr {
-  background: var(--pink-a4);
+  --hue: var(--tomato-a4);
+  color: var(--gray-11);
 }
 
-/* réglage Span colors décoché (components/Settings.tsx) : les empans sans fond */
-.no-span-colors .span {
-  background: none;
+.row:hover .span,
+.node[open] > * .span,
+.explorer:has(.zone-subj:is(:hover, :focus-visible)) .span-subj,
+.explorer:has(.zone-desc:is(:hover, :focus-visible)) .span-desc,
+.explorer:has(.zone-addr:is(:hover, :focus-visible)) .span-addr {
+  background: var(--hue);
 }
 
-/* Correspondance du texte cherché : fond jaune vif de surligneur, opaque, qui recouvre celui des
-   empans et se lit pareil sur tous (aucun empan n'est jaune) ; texte foncé, même hors champ (le
-   gris n'y atteint pas 4,5:1) */
+/* Correspondance du texte cherché : fond jaune de surligneur, opaque, qui recouvre celui des
+   empans ; texte foncé, même hors champ (le gris n'y atteint pas 4,5:1) */
 .printed mark {
   color: var(--gray-12);
   background: var(--yellow-9);
@@ -129,34 +189,17 @@ summary::-webkit-details-marker {
 
 /* ── Styles partagés ── */
 
-/* Texte secondaire : petit et atténué (en-tête de la Liste, clés de la fiche, décomptes et nom
-   du volume des facettes, bandes de repli) ; chiffres alignés en colonne */
-.columns,
+/* Texte secondaire : petit et atténué (clés de la fiche, décomptes de Sections) ; chiffres
+   alignés en colonne */
 .node-detail dt,
-.tree-count,
-.volume-name,
-.panel-strip {
+.tree-count {
   font-size: var(--font-size-2);
   color: var(--gray-11);
-}
-
-.tree-count {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Intitulés (rubriques de la Liste, année d'un volume) : gras, tout en capitales espacées,
-   quelle que soit la casse imprimée */
-.text-section,
-.volume-year {
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 
 /* Une ligne, bornée à sa colonne, « … » si le texte est trop long (entier ailleurs : fiche,
    nœud seul) */
 .path li,
-.text-section .label,
 .text-out_of_scope .label,
 .tree-label {
   display: inline-block;
@@ -167,7 +210,7 @@ summary::-webkit-details-marker {
   vertical-align: top;
 }
 
-:is(.path, .text-section, .text-out_of_scope) .printed {
+:is(.path, .text-out_of_scope) .printed {
   white-space: nowrap;
 }
 
@@ -199,65 +242,181 @@ details[open] > summary .chevron {
   transform: rotate(90deg);
 }
 
-/* Surface en relief (nœud ouvert de la Liste) */
-.node[open] > * {
-  background: var(--gray-2);
-  box-shadow: var(--shadow-4);
+/* ── Barre (components/Explorer.tsx) ── */
+
+/* Verre sombre sur toute la largeur. Ses colonnes : celle des facettes, la recherche au-dessus
+   de la bande, puis le reste (décompte, export, réglages), qui garde au moins sa place, quitte à
+   rétrécir la recherche (fenêtre étroite : la colonne des facettes d'abord). */
+.bar {
+  grid-area: 1 / 1 / 2 / 3;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: minmax(0, var(--view-x)) minmax(min-content, var(--strip)) minmax(
+      max-content,
+      1fr
+    );
+  align-items: center;
+  padding-right: var(--space-5);
+  background: color-mix(in oklab, var(--encre) 72%, transparent);
+  backdrop-filter: var(--glass);
+  box-shadow: var(--lift);
 }
 
-/* ── Barre (components/Explorer.tsx, mise en page par Flex de Radix) ── */
-
-/* sous la barre, la liste défile seule : ses intitulés fixés restent juste sous la barre */
-.view-scroll {
-  flex: 1;
-  overflow-y: auto;
-  padding-bottom: var(--space-4);
-}
-
-/* recherche (components/SearchForm.tsx) : les boutons des zones, puis le champ soudé à son
-   bouton Search, à une largeur raisonnable ; faute de place, le champ passe sous les zones (il
-   garde une largeur minimale) ; Export et les réglages restent au bord droit */
 .search-form {
-  flex: 1 1 0;
-  max-width: 46rem;
+  grid-column: 2;
+  min-width: 0;
 }
 
-/* le champ et le bouton Search soudés */
+.bar-end {
+  grid-column: 3;
+  padding-left: var(--space-4);
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* décompte de la sélection, au jaune qui la désigne ; chiffres de même largeur et place gardée
+   pour six chiffres : il change sur place */
+.count {
+  min-width: 15ch;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--yellow-9);
+}
+
+/* Boutons de la barre : un seul style, du texte clair dans un contour fin */
+.bar button {
+  color: #fff;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--white-a4);
+}
+
+.bar button:hover {
+  background: var(--white-a2);
+}
+
+.bar button:disabled {
+  opacity: 0.4;
+}
+
+/* Boutons des zones (components/SearchForm.tsx) : estompés relâchés, creusés enfoncés ; un voyant
+   de la teinte des empans de la zone, plus soutenue, allumé seulement enfoncé (au papier pour Other,
+   sans empans) */
+.search-form .zone {
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+}
+
+.search-form .zone[aria-pressed="false"] {
+  color: var(--white-a8);
+}
+
+.search-form .zone[aria-pressed="true"] {
+  background: var(--black-a5);
+  box-shadow: inset 0 1px 3px var(--black-a7);
+}
+
+.zone::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--white-a4);
+}
+
+.zone[aria-pressed="true"]::before {
+  background: var(--hue, var(--paper));
+}
+
+.zone-subj {
+  --hue: var(--iris-8);
+}
+
+.zone-desc {
+  --hue: var(--jade-7);
+}
+
+.zone-addr {
+  --hue: var(--tomato-8);
+}
+
+/* le champ et le bouton Search soudés ; le champ, sur le papier jusqu'à son bord */
 .search-form .search-input {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
+  background: var(--paper);
+  box-shadow: none;
 }
 
 .search-form .search-submit {
-  margin-left: -1px;
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
 }
 
-/* vue vide (components/Explorer.tsx, mise en page par Flex de Radix) : un grand aplat */
-.empty {
+/* ── Message (components/Message.tsx) ── */
+
+/* seul sur la page, à l'encre ; dans la vue, sur le papier, à la place de la bande */
+.message {
+  min-height: 60vh;
+  color: #fff;
+}
+
+.view > .message {
+  width: var(--strip);
+  margin-left: var(--view-x);
   border-radius: var(--radius-4);
-  background: var(--gray-2);
+  color: var(--gray-11);
+  background: var(--paper);
 }
 
 /* ── Vue Liste (components/NodeList.tsx, docs/composants/noeud-liste.md) ── */
 
-/* En-tête (décompte de la sélection, axe des années) et lignes, rubriques comprises : mêmes
-   colonnes texte | piste (colonne du temps). La piste prend 3 rem par année (--years), et ce
-   qui dépasse 40 rem de texte sur un grand écran, au plus 60 % de la Liste (unités de
-   conteneur : la même largeur quel que soit le retrait de la rubrique), au bord droit, pour que
-   l'axe tombe sur les barres ; le texte prend le reste. */
+/* La bande : le texte sur le papier, qui flotte sur l'encre ; la colonne du temps à sa droite,
+   dans la marge. En-tête (axe des années) et lignes, rubriques comprises : mêmes colonnes
+   texte | piste, séparées par la marge intérieure de la bande et l'écart. */
 .list {
-  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  width: calc(var(--strip) + var(--gutter) + var(--track));
+  min-height: 100%;
+  margin-left: var(--view-x);
+}
+
+/* sur toute la hauteur de la Liste : la bande, dessous ; la case du volume au focus, par-dessus la
+   colonne du temps, jusqu'à son année dans l'en-tête */
+.list::before,
+.list::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--strip);
+}
+
+.list::before {
+  z-index: -1;
+  background: var(--paper);
+}
+
+.list::after {
+  z-index: 12;
+  left: calc(var(--strip) + var(--gutter) + var(--space-3));
+  width: calc(var(--track) - 2 * var(--space-3));
+  background: linear-gradient(
+    to right,
+    transparent var(--focus-x),
+    var(--white-a2) 0 calc(var(--focus-x) + var(--year)),
+    transparent 0
+  );
+  pointer-events: none;
 }
 
 .columns,
 .line {
   display: grid;
-  grid-template-columns:
-    minmax(0, 1fr)
-    min(60cqi, max(100cqi - 40rem, calc(var(--years) * 3rem + 2 * var(--space-3))));
-  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr) var(--track);
+  column-gap: calc(var(--strip-pad) + var(--gutter));
 }
 
 /* l'en-tête reste en haut, les intitulés fixés s'empilent dessous */
@@ -268,47 +427,63 @@ details[open] > summary .chevron {
   box-sizing: border-box;
   height: var(--heading-height);
   align-items: center;
-  padding: 0 var(--line-pad);
-  background: var(--color-background);
+  background: linear-gradient(to right, var(--paper) var(--strip), var(--encre) 0);
 }
 
-/* Rubrique, contexte compris, à plat : marquée par son guide (à --guide-x), qui part de sa
-   ligne et finit par une boule. Hors de l'écran, le navigateur ne le calcule ni ne le dessine
-   (hauteur estimée tant qu'il n'a jamais été montré, puis retenue). */
+/* Poignée (components/NodeList.tsx) : contre le bord droit de la bande, sur toute la hauteur de la
+   Liste ; sa languette striée reste au milieu de la vue ; au survol ou au focus, en vélin, et un
+   filet marque la frontière qu'elle déplace */
+.grip {
+  position: absolute;
+  z-index: 12;
+  top: 0;
+  bottom: 0;
+  left: var(--strip);
+  width: 0.75rem;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.grip::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+}
+
+.grip::after {
+  content: "";
+  position: sticky;
+  top: calc(50% - 1.3rem);
+  display: block;
+  width: 6px;
+  height: 2.6rem;
+  border-radius: 0 4px 4px 0;
+  background:
+    radial-gradient(circle, var(--grip-dot) 0 1px, transparent 1.4px) 50% 0 / 6px 5px repeat-y,
+    var(--grip);
+  box-shadow: 0 1px 3px var(--black-a6);
+  --grip: var(--white-a6);
+  --grip-dot: var(--encre);
+}
+
+.grip:is(:hover, :focus-visible)::before {
+  background: color-mix(in oklab, var(--velin) 55%, transparent);
+}
+
+.grip:is(:hover, :focus-visible)::after {
+  --grip: var(--velin);
+}
+
+/* Rubrique, contexte compris, à plat ; hors de l'écran, le navigateur ne la calcule ni ne la
+   dessine (hauteur estimée tant qu'elle n'a jamais été montrée, puis retenue). */
 .section {
-  --guide-x: 0rem;
-  position: relative;
-  padding: 0 0 var(--space-1) calc(var(--guide-width) + var(--guide-gap));
   content-visibility: auto;
   contain-intrinsic-size: auto 20rem;
 }
 
-.section::before,
-.section::after {
-  content: "";
-  position: absolute;
-  background: var(--gray-11);
-}
-
-.section::before {
-  left: var(--guide-x);
-  top: var(--heading-height);
-  bottom: var(--ball);
-  width: var(--guide-width);
-}
-
-.section::after {
-  left: calc(var(--guide-x) + (var(--guide-width) - var(--ball)) / 2);
-  bottom: 0;
-  width: var(--ball);
-  height: var(--ball);
-  border-radius: 50%;
-}
-
-/* Sous-rubrique : son guide tombe sous le chevron de la rubrique parente */
-.section .section {
-  --guide-x: var(--line-pad);
-  padding-left: calc(var(--line-pad) + var(--guide-gap) + var(--guide-width));
+.list > .section {
+  margin-bottom: var(--space-5);
 }
 
 /* Nœud : le même pour tous. Le <details> ne forme pas de boîte : sa ligne peut ainsi être fixée
@@ -318,74 +493,136 @@ details[open] > summary .chevron {
   display: contents;
 }
 
-/* lignes jointives (une marge entre elles gênait la sélection du texte) ; fond de la page, qui
-   cache ce qui défile sous un intitulé fixé */
-.line {
+/* lignes jointives (la sélection du texte passe de l'une à l'autre), le texte à la marge
+   intérieure de la bande, le chevron dans cette marge */
+.list .line {
   width: 100%;
-  background: var(--color-background);
+  padding: var(--line-pad-y) 0 var(--line-pad-y) var(--strip-pad);
+  border-radius: 0;
 }
 
-/* une lignée dépliée : le texte seul, sans piste */
-.lineage .line {
+/* Fond d'une ligne et de sa fiche, en deux parts : sous le texte (--text-bg), le papier, qui cache
+   ce qui défile sous un intitulé fixé ; dans la marge (--margin-bg), rien. Chaque état ne change
+   que ces couleurs. */
+.list :is(.line, .detail) {
+  background: linear-gradient(
+    to right,
+    var(--text-bg, var(--paper)) var(--strip),
+    var(--margin-bg, transparent) 0
+  );
+}
+
+/* survolée : son fond, et sa lignée au vélin (.mark, .gap, .rail) */
+.list .row:hover {
+  --text-bg: var(--gray-3);
+  --margin-bg: var(--white-a2);
+  --bar: var(--velin);
+  --dot: var(--velin);
+  --rail: color-mix(in oklab, var(--velin) 70%, transparent);
+}
+
+.list .row .chevron {
+  left: calc(var(--strip-pad) - var(--icon) - var(--space-2));
+  opacity: 0;
+}
+
+.list .row:hover .chevron,
+.list .node[open] > summary .chevron {
+  opacity: 0.7;
+}
+
+/* numéro de page, quand la Liste passe à une autre page : en gras, gris, près du bord gauche de
+   la bande */
+.list .page {
+  position: absolute;
+  top: calc(var(--line-pad-y) + 0.3rem);
+  left: var(--space-2);
+  font-size: var(--font-size-2);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--gray-10);
+}
+
+/* le texte d'une entrée, en retrait suspendu */
+.text-entry {
+  display: block;
+  padding-left: 1.25em;
+  text-indent: -1.25em;
+}
+
+/* une lignée dépliée dans la fiche : le texte seul, sans piste, dans une marge à la mesure du
+   chevron, où s'alignent aussi ses fiches */
+.lineage {
+  --strip-pad: calc(var(--line-pad) + var(--icon) + var(--space-2));
+}
+
+.list .lineage .line {
   grid-template-columns: minmax(0, 1fr);
+  border-radius: var(--radius-3);
 }
 
-/* marge sous la fiche seulement : au-dessus, elle décalait la ligne cliquée */
+.list .lineage :is(.line, .detail) {
+  background: none;
+}
+
+.list .lineage .row:hover {
+  background: var(--gray-a3);
+}
+
+/* marge sous la fiche seulement : la ligne cliquée ne bouge pas ; le texte dans la bande */
 .detail {
+  box-sizing: border-box;
+  scroll-margin-top: calc(var(--bar-h) + var(--stuck, 0px));
   margin-bottom: var(--space-2);
-  padding: var(--space-4) var(--space-4) var(--space-1) var(--space-5);
+  padding: var(--space-4) calc(100% - var(--strip) + var(--strip-pad)) var(--space-1)
+    var(--strip-pad);
 }
 
-/* Ouvert : ligne et fiche forment une carte en relief ; chaque morceau coupe son ombre du côté
-   où il touche l'autre. */
-.node[open] > .line {
-  border-radius: var(--radius-4) var(--radius-4) 0 0;
-  clip-path: inset(-1rem -1rem 0 -1rem);
-}
-
-.node[open] > .detail {
-  border-radius: 0 0 var(--radius-4) var(--radius-4);
-  clip-path: inset(0 -1rem -1rem -1rem);
+/* Ouvert : ligne et fiche, une même bande sur toute la largeur, comme la ligne survolée */
+.list .node[open] > :is(.line, .detail) {
+  --text-bg: var(--gray-2);
+  --margin-bg: var(--white-a2);
 }
 
 /* Intitulé fixé (ligne d'une rubrique, premier nœud de son contenu) : en haut tant que la
-   rubrique est visible, sous l'en-tête et ceux de ses parentes ; sa fiche n'est pas fixée. Il
-   porte le coude du guide, pour que le coude le suive une fois fixé ; un cache masque le guide qui
-   monte encore derrière lui. */
+   rubrique est visible, sous l'en-tête et ceux de ses parentes (--top, mesuré :
+   components/NodeList.tsx, car un intitulé long revient à la ligne) ; sa fiche n'est pas fixée.
+   Centré, en capitales espacées, un trait court dessous (plus long et plus noir pour une
+   rubrique du premier niveau) ; l'encre, sous sa marge, cache ce qui y défile. */
 .section > .node:first-child > .line {
+  --line-pad-y: 0.3rem;
   position: sticky;
-  top: calc((var(--depth) + 1) * var(--heading-height));
+  top: var(--top, calc((var(--depth) + 1) * var(--heading-height)));
   z-index: calc(10 - var(--depth));
-  height: var(--heading-height);
+  min-height: var(--heading-height);
+  align-items: start;
+  background-color: var(--encre);
 }
 
-.section > .node:first-child > .line::before,
-.section > .node:first-child > .line::after {
+.text-section {
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.text-section::after {
   content: "";
-  position: absolute;
-  left: calc(-1 * (var(--guide-gap) + var(--guide-width)));
+  display: block;
+  width: 2.5rem;
+  height: 1px;
+  margin: 0.3rem auto 0;
+  background: var(--gray-8);
 }
 
-.section > .node:first-child > .line::before {
-  top: 0;
-  bottom: 0;
-  width: var(--guide-width);
-  background: var(--color-background);
+.list > .section > .node .text-section {
+  letter-spacing: 0.09em;
 }
 
-.section > .node:first-child > .line::after {
-  box-sizing: border-box;
-  top: calc(50% - var(--guide-width) / 2);
-  bottom: 0;
-  width: calc(var(--guide-width) + var(--guide-gap) + var(--line-pad) - 0.2rem);
-  border: solid var(--gray-11);
-  border-width: var(--guide-width) 0 0 var(--guide-width);
-  border-top-left-radius: var(--radius-2);
-}
-
-/* Texte : seul il distingue les types. */
-.text {
-  min-width: 0;
+.list > .section > .node .text-section::after {
+  width: 5rem;
+  background: var(--gray-12);
 }
 
 .text-out_of_scope {
@@ -394,71 +631,88 @@ details[open] > summary .chevron {
 
 /* ── Colonne du temps (components/Lineage.tsx, docs/DESIGN.md « Liste et temps ») ── */
 
-/* piste : les barres ne touchent pas les bords */
+/* piste : les cases ne touchent pas les bords */
 .list .track {
   position: relative;
   align-self: stretch;
   margin: 0 var(--space-3);
 }
 
-/* la colonne du volume au focus, d'une ligne à l'autre */
-.list .line > .track::before {
-  content: "";
-  position: absolute;
-  left: var(--focus-x);
-  top: calc(-1 * var(--line-pad-y));
-  bottom: calc(-1 * var(--line-pad-y));
-  width: 1.25rem;
-  transform: translateX(-50%);
-  background: var(--accent-a3);
-}
-
-.tick,
-.mark,
-.link {
-  position: absolute;
+/* années de l'axe, nettes sur l'encre ; colonne du temps étroite : « An XII » sur deux lignes, puis
+   une année sur deux */
+.columns > .track {
+  container-type: inline-size;
 }
 
 .tick {
+  position: absolute;
+  bottom: 0.4rem;
   transform: translateX(-50%);
+  font-family: var(--serif);
+  font-size: var(--font-size-3);
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--white-a11);
 }
 
-/* la lignée, une barre continue à hauteur de la première ligne du texte : un trait par lien, une
-   pastille par entrée (qui arrondit les bouts) ; l'entrée survolée ou au focus dans la lignée de
-   la fiche, plus foncée et plus large */
+@container (max-width: 18rem) {
+  .tick {
+    width: min-content;
+    white-space: normal;
+  }
+}
+
+@container (max-width: 12rem) {
+  .tick:nth-child(even) {
+    visibility: hidden;
+  }
+}
+
+/* la lignée, à hauteur de la première ligne du texte, au papier : une case par entrée, large
+   d'une année, un filet entre deux ; vélin pour la ligne survolée et pour la case de
+   l'entrée survolée ou au focus dans la lignée dépliée. Un rail fin la relie au bord de la
+   bande. */
 .mark,
-.link {
-  top: 0.5lh;
-  height: 0.75rem;
-  background: var(--accent-6);
+.gap {
+  position: absolute;
+  top: calc(0.5lh - 0.25rem);
+  height: 0.5rem;
 }
 
 .mark {
-  width: 0.75rem;
-  border-radius: 999px;
-  transform: translate(-50%, -50%);
+  width: calc(var(--year) - 2px);
+  margin-left: 1px;
+  border-radius: 2px;
+  background: var(--bar, var(--paper));
 }
 
 .mark[data-pointed] {
-  width: 1.75rem;
-  background: var(--accent-9);
+  background: var(--velin);
 }
 
-.link {
-  transform: translateY(-50%);
+/* le rail, du bord de la bande à la première entrée */
+.rail {
+  position: absolute;
+  left: calc(-1 * (var(--gutter) + var(--space-3)));
+  top: calc(0.5lh - 0.5px);
+  height: 1px;
+  background: var(--rail, var(--white-a3));
 }
 
-/* tronçon d'un lien sur des années sans annuaire : son contour seul */
-.link[data-empty] {
-  box-sizing: border-box;
-  border: 1.5px solid var(--accent-6);
-  border-left: none;
-  border-right: none;
-  background: none;
+/* années entre deux entrées : des points légers, en nombre entier */
+.gap {
+  background:
+    radial-gradient(circle, var(--dot, var(--white-a7)) 0 1.1px, transparent 1.5px) 0 50% / 7px 100%
+    round;
 }
 
 /* lignée dans la fiche : l'année de chaque volume devant le texte de son entrée */
 .lead {
+  display: inline-block;
+  min-width: 3.25em;
+  text-indent: 0;
   margin-right: var(--space-2);
   font-variant-numeric: tabular-nums;
 }
@@ -500,148 +754,169 @@ details[open] > summary .chevron {
 
 /* ── Facettes de structure (components/Facets.tsx, docs/composants/facettes.md) ── */
 
-/* Colonnes de Miller : Volumes | Contents | vue. Les panneaux sont des colonnes de la grille (leur
-   conteneur sans boîte) ; chacun tient la hauteur de la fenêtre et défile à part, comme la liste de
-   la vue, qui reste centrée dans la place qu'ils laissent. */
-.explorer {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: start;
-}
-
+/* Les cartes des volumes, collées au bord gauche de la page, puis Sections ; sous la barre,
+   chacun défile à part */
 .facets {
-  display: contents;
-}
-
-/* Panneau (components/Panel.tsx) : son contenu (Volumes 9,5 rem, Contents 22 rem), puis à
-   droite la bande qui le replie ; replié, il ne reste que la bande */
-.panel {
-  position: sticky;
-  top: 0;
+  grid-area: 2 / 1;
+  z-index: 1;
   display: flex;
-  height: 100vh;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: 0;
+  padding: var(--space-5) var(--space-5) var(--space-5) 0;
 }
 
-.panel-body {
-  box-sizing: border-box;
-  overflow-y: auto;
-  padding: var(--space-4) var(--space-2);
-}
-
-.panel-volumes {
-  width: 9.5rem;
-}
-
-.panel-contents {
-  width: 22rem;
-}
-
-/* bande de repli : chevron, puis titre écrit de bas en haut ; sépare aussi les colonnes ; un
-   cran plus foncée au survol */
-.panel-strip {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  width: 1.5rem;
-  padding: var(--space-4) 0;
-  font-family: inherit;
-  background: var(--gray-2);
-  border: 0;
-  cursor: pointer;
-}
-
-.panel-strip:hover {
-  color: var(--gray-12);
-  background: var(--gray-3);
-}
-
-.panel-strip-title {
-  writing-mode: vertical-rl;
-  rotate: 180deg;
-}
-
-/* Carte de volume */
+/* Cartes des volumes, comme des signets glissés dans un livre : une page de titre (l'année, un
+   double filet) et une languette au bord droit, grise, jaune pour le volume ouvert, dont la carte
+   sort de la pile ; les autres s'avancent un peu au survol */
 .volume-cards {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 7.5rem;
+  flex: none;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 
 .volume-card {
-  position: relative;
-  width: 8rem;
+  --flag: var(--gray-6);
+  flex: none;
+  height: 4.6rem;
+  padding: var(--space-2) 1rem var(--space-2) 0;
+  border: 0;
+  border-radius: 0 var(--radius-4) var(--radius-4) 0;
+  font: 1.2rem / 1.4 var(--serif);
+  text-align: right;
+  color: var(--gray-12);
+  background: linear-gradient(90deg, var(--paper) calc(100% - 0.55rem), var(--flag) 0);
+  transform: translateX(-1.9rem);
+  transition: transform 0.2s;
 }
 
-/* vignette provisoire : une carte de Radix (relief, survol), l'année et le nom du volume dessus ;
-   un clic met le focus sur le volume */
-.volume-thumb {
+.volume-card:hover {
+  transform: translateX(-1.4rem);
+}
+
+.volume-card[aria-current] {
+  --flag: var(--yellow-9);
+  transform: none;
+  box-shadow: var(--lift);
+}
+
+.volume-card::after {
+  content: "";
+  display: block;
+  width: 2.2rem;
+  margin: var(--space-1) 0 0 auto;
+  border-top: 3px double var(--gray-8);
+}
+
+/* Sections : le papier, aux coins arrondis ; l'en-tête, puis l'arbre qui défile dedans */
+.sections {
   display: flex;
   flex-direction: column;
+  width: 18rem;
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-5);
+  background: var(--paper);
+  box-shadow: var(--lift);
+}
+
+/* le titre, et Clear au bout si une rubrique est cochée */
+.sections-head {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  padding: var(--space-2);
-  text-align: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  border-bottom: 1px solid var(--gray-a4);
 }
 
-.volume-name {
-  overflow-wrap: anywhere;
+.tree-root {
+  flex: 1;
+  font-weight: 500;
+  overflow-y: auto;
+  padding: var(--space-1) var(--space-1) var(--space-2) 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gray-a6) transparent;
 }
 
-/* focus (le volume au focus) : vignette cernée, encoche pointée vers Contents, qui montre son
-   arbre */
-.volume-card[data-focus] .volume-thumb {
-  outline: 2px solid var(--gray-12);
-  outline-offset: 2px;
-}
-
-.volume-card[data-focus]::after {
-  content: "";
-  position: absolute;
-  top: calc(50% - 0.5rem);
-  right: -0.75rem;
-  border: 0.5rem solid transparent;
-  border-right-width: 0;
-  border-left-color: var(--gray-12);
-}
-
-/* sélection : une grande case ronde sur la vignette (la case de Radix, arrondie) */
-.volume-box {
-  position: absolute;
-  top: var(--space-2);
-  left: var(--space-2);
-  --checkbox-size: 1.5rem;
-  --checkbox-border-radius: 50%;
-}
-
-/* Arbre des rubriques (Contents) : simple retrait par niveau, sans guides */
+/* Arbre des rubriques : simple retrait par niveau, sans guides */
 .tree .tree {
   padding-left: 1.25rem;
+  font-weight: 400;
 }
 
-/* ligne de l'arbre : case | intitulé | décompte, centrés (intitulé sur une ligne) */
+/* ligne de l'arbre : case | intitulé | décompte, centrés (intitulé sur une ligne) ; les
+   rubriques du premier niveau un peu plus appuyées ; sans résultat, estompée */
 .tree-line {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
 }
 
-/* Clear (bouton de Radix Themes) : en haut de Contents, fixé au-dessus de l'arbre qui défile,
-   toujours là, sur toute la largeur */
-.facet-actions {
-  position: sticky;
-  top: calc(-1 * var(--space-4));
-  z-index: 1;
-  display: grid;
-  margin-top: calc(-1 * var(--space-4));
-  padding: var(--space-4) 0 var(--space-2);
-  background: var(--color-background);
+.tree-line[data-zero] {
+  opacity: 0.4;
 }
 
-/* pendant qu'une nouvelle sélection se charge, la liste est estompée (la barre reste nette) */
-.explorer:has(> .facets[aria-busy="true"]) > .view > .view-scroll {
-  opacity: 0.5;
+/* la rubrique en cours de lecture (components/Explorer.tsx), ou la rubrique repliée qui la
+   contient */
+.tree-line[data-here],
+.tree details:not([open]):has([data-here]) > .tree-line {
+  background: var(--gray-a4);
+}
+
+/* décompte, sa jauge dessous : sa part du plus grand (--w, components/Facets.tsx), à l'or de la
+   sélection */
+.tree-count {
+  font-variant-numeric: tabular-nums;
+  min-width: 2.75rem;
+  padding-bottom: 2px;
+  text-align: right;
+  background:
+    linear-gradient(to left, var(--yellow-11) var(--w, 0%), var(--gray-a3) 0) bottom right / 100%
+    2px no-repeat;
+}
+
+/* ── Écrans étroits (sous 1430 px, la barre ne tient plus au-dessus de la bande et de la
+   frise) : facettes et Sections resserrées, boutons des zones réduits à leur voyant, Export à ses
+   icônes (le nom reste dans l'info-bulle et pour les lecteurs d'écran) ── */
+@media (max-width: 1430px) {
+  .radix-themes {
+    --facets: 24rem;
+  }
+
+  .sections {
+    width: 16.5rem;
+  }
+
+  .search-form .zone {
+    gap: 0;
+    padding: 0 var(--space-3);
+    font-size: 0;
+  }
+
+  .bar .export {
+    gap: var(--space-1);
+    font-size: 0;
+  }
+}
+
+/* pendant qu'une sélection se charge, la bande est sous un verre dépoli, comme celui de la barre,
+   au papier ; la barre, les facettes et la colonne du temps restent nettes */
+.explorer:has(> .facets[aria-busy="true"])::after {
+  content: "";
+  grid-area: 2 / 1 / 3 / 3;
+  width: var(--strip);
+  margin-left: var(--view-x);
+  background: color-mix(in oklab, var(--paper) 55%, transparent);
+  backdrop-filter: var(--glass);
+  animation: glass 0.15s;
+}
+
+@keyframes glass {
+  from {
+    opacity: 0;
+  }
 }

@@ -39,23 +39,20 @@ dépendances, choix discutables).
 | 22, hors champ | #40 | hors champ écartés par défaut, menu des réglages de l'application (General, List) |
 | 24, volume au focus | #42 | sélection limitée au volume au focus, `volume` dans l'URL, seul ce volume téléchargé ; case ronde sur la vignette au focus |
 | 25, Frise | #44 | liens `splink` exportés, lignées ; la Liste porte une colonne du temps (axe `d3-scale`, lignée en barre) à la place des pages ; une entrée liée déplie sa lignée ; vue collée aux panneaux et étirée à droite ; Export au bord droit |
+| 26, habillage | #45 | page à l'encre, bande de papier, Alegreya, barre en verre ; volumes en signets, Sections ; colonne du temps en marge avec poignée ; une seule couleur de sélection |
 
-## Prochain : sprint 26, collection (`feat/collection`)
+## Prochain : sprint 27, collection (`feat/collection`)
 
 Des entrées retenues à la main, de tous les volumes, dans l'URL ; une
-vignette Collection dans le panneau Volumes, qu'on met au focus comme un
+carte Collection parmi celles des volumes, qu'on ouvre comme un
 volume ; on y glisse une ligne de la Liste (ou bouton « Pin » de la
 fiche). La Liste et l'export montrent alors la collection.
 
 ## Ensuite
 
 - Sprint 23, facettes (`feat/facettes`) :
-  - Clear de Contents : « Clear sections », caché quand il ne sert pas mais
-    gardant sa place (`visibility: hidden`), pour que l'arbre ne saute pas ;
-    vérifié sur captures, case cochée puis décochée.
-  - Écran étroit : sous 64 rem (panneaux 34,5 rem + Liste 30 rem), Volumes
-    et Contents repliés au chargement (`matchMedia`, lu une fois). Pas de
-    tiroir.
+  - Écran étroit, sous 1 100 px : comment replier les facettes, que devient
+    la colonne du temps (`docs/IDEES.md`).
 
 ## Hors sprint : demandes à soduco
 

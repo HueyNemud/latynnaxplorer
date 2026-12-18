@@ -1,9 +1,8 @@
-// Exploration du volume interrogé : ce que la requête y donne, commun à toutes les vues ; le
-// contexte de ce qu'une vue montre. Fonctions pures.
+// Exploration du volume interrogé : ce que la requête y donne, commun à toutes les vues.
 
 import { sections } from "./facets.ts";
 import type { Query } from "./query.ts";
-import { context, NodeNotFoundError, selection } from "./resolve.ts";
+import { NodeNotFoundError, selection } from "./resolve.ts";
 import type { FacetSection, SubgraphNode } from "./types.ts";
 import type { LoadedVolume } from "./volume.ts";
 
@@ -20,14 +19,4 @@ export function explore(volume: LoadedVolume, query: Query): Exploration {
   const unknown = query.subtree?.find((id) => !volume.byId.has(id));
   if (unknown !== undefined) throw new NodeNotFoundError(unknown);
   return { selection: selection(volume, query), sections: sections(volume, query) };
-}
-
-/**
- * Des nœuds du volume (une part de la sélection) et leur contexte (rubriques ancêtres qui n'en
- * sont pas), à montrer ensemble dans l'ordre de lecture.
- */
-export function withContext(volume: LoadedVolume, nodes: readonly SubgraphNode[]): SubgraphNode[] {
-  return [...context(volume, nodes), ...nodes].sort(
-    (a, b) => a.documentReadingOrder - b.documentReadingOrder,
-  );
 }

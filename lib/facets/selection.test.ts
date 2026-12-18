@@ -2,16 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { FacetSection } from "../query/types.ts";
-import {
-  checkedOf,
-  coveredBy,
-  keepOnly,
-  pathTo,
-  sectionTree,
-  toggleSection,
-  toggleVolume,
-  volumeState,
-} from "./selection.ts";
+import { checkedOf, coveredBy, keepOnly, pathTo, sectionTree, toggleSection } from "./selection.ts";
 
 const section = (id: string, parentId: string | null): FacetSection => ({
   id,
@@ -80,23 +71,6 @@ describe("toggleSection", () => {
     const checked = set("B");
     toggleSection(tree, checked, "A");
     expect(checked).toEqual(set("B"));
-  });
-});
-
-describe("case ronde", () => {
-  it("coche les rubriques de premier niveau, que le volume soit en partie coché ou non", () => {
-    expect(toggleVolume(tree, set())).toEqual(set("A", "B"));
-    expect(toggleVolume(tree, set("A2a"))).toEqual(set("A", "B"));
-  });
-
-  it("décoche tout quand le volume est entier", () => {
-    expect(toggleVolume(tree, set("A", "B"))).toEqual(set());
-  });
-
-  it("état : entier, en partie ou rien", () => {
-    expect(volumeState(tree, set("A", "B"))).toBe(true);
-    expect(volumeState(tree, set("A2a"))).toBe("indeterminate");
-    expect(volumeState(tree, set())).toBe(false);
   });
 });
 

@@ -95,7 +95,12 @@ de revenir.
 - Radix Themes pour toute l'interface (iris sur gris mauve), feuille
   importée entière, et ses icônes (`@radix-ui/react-icons`) ;
   `app/globals.css` ne garde que ce que Radix n'a pas. Écartés sur maquette : Primer React, shadcn/ui (Tailwind obligatoire).
-- Police Fira Sans (vraies petites capitales), servie par `next/font`.
+- Habillage (`docs/DESIGN.md`, « Habillage ») : page à l'encre, un seul
+  papier ; une seule couleur, le jaune, dit « sélectionné » ; la bande de
+  la Liste est l'objet central, la colonne du temps une marge (un tiers par
+  défaut, poignée).
+- Superfamille Alegreya (serif pour le texte imprimé, sans-serif pour
+  l'interface), servie par `next/font`.
 - Une seule navigation : seules les facettes et la recherche changent la
   sélection. Pas de `nuqs`.
 - Script assumé : sans lui, rien ne s'affiche.
@@ -105,25 +110,30 @@ de revenir.
 
 ## Vue Liste (`docs/composants/noeud-liste.md`)
 
-- Liste à plat : guides de niveau et intitulés fixés, plutôt que des
-  cartes emboîtées.
+- Liste à plat : intitulés centrés et fixés, sans retrait ni guide.
+- Empans distingués par la typographie ; leurs couleurs à la demande
+  seulement (survol, ouvert, bouton de zone).
 - Un seul élément pour tout nœud, deux états (survol, ouvert) ; les types
   ne se distinguent que par leur texte.
 - Fiche rendue au premier dépliage.
 - Correspondances surlignées là où elles sélectionnent (texte plié, zones
-  fouillées), contexte compris, sur le jaune opaque d'un surligneur,
-  qu'aucun empan ne porte ; un empan reste un seul élément.
+  fouillées), contexte compris, sur le jaune opaque de la sélection ; un empan reste un seul élément.
 - Sélection montrée par tranches de 200 nœuds ; écartées : la pagination
   (lecture coupée) et la virtualisation (dépendance, mal accordée aux
   rubriques emboîtées et aux intitulés fixés).
 
 ## Liste et temps (`docs/DESIGN.md`, « Liste et temps »)
 
+- 1803 et 1804 s'écrivent An XII et An XIII à l'écran (`yearLabel`,
+  `lib/query/volume.ts`) ; l'export garde les données telles quelles.
 - Pas de vue Frise à part : la Liste porte une colonne du temps, à la
-  place de celle des pages (la page reste dans la fiche). Écartées : une
+  place de celle des pages (un numéro dans la marge de la bande à chaque
+  changement de page, et la fiche). Écartées : une
   vue Frise à côté de la Liste, choisie par des onglets (deux fois la même
   liste), et un réglage pour masquer la colonne (`docs/IDEES.md`).
-- La lignée, une barre continue sur un axe en années ; une entrée liée
+- La lignée, une suite de cases d'une année (pleine : une entrée ; en
+  pointillés : aucune), plutôt qu'une barre et des pastilles, dont les
+  bouts ne tombaient pas aux mêmes endroits ; une entrée liée
   déplie sa lignée, dont chaque entrée déplie sa fiche (entrée → lignée →
   fiche, plutôt qu'entrée → fiche → lignée).
 - Dessinée en React et CSS, sur Radix ; l'échelle du temps et ses
@@ -135,11 +145,12 @@ de revenir.
 
 ## Facettes (`docs/composants/facettes.md`)
 
-- Colonnes de Miller repliables, liées par niveau.
+- Cartes des volumes et Sections toujours ouvertes, sans panneau
+  repliable.
 - Une rubrique cochée prend tout son sous-arbre ; « A sauf B » ne
   s'exprime pas en union de sous-arbres.
 - Chaque case s'applique aussitôt ; l'URL suit les cases sans les
   synchroniser.
-- Pas de bouton All : tout cocher revient à ne rien cocher ; la case
-  ronde, sur la seule vignette au focus, coche ou décoche toutes ses
-  rubriques.
+- Cliquer la carte d'un volume l'ouvre, sans rien cocher ; un bouton
+  Clear décoche tout. Pas de bouton All : tout cocher revient à ne rien
+  cocher.

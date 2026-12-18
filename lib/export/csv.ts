@@ -1,9 +1,8 @@
 // Export de la sélection en CSV (docs/DESIGN.md, « Export ») : une ligne par nœud, dans l'ordre
-// de lecture ; une colonne par niveau de rubrique du chemin, une par
-// libellé d'empan. Textes tels que soduco les donne. Fonction pure.
+// de lecture ; une colonne par niveau de rubrique du chemin, une par libellé d'empan. Textes tels que soduco les donne. Fonction pure.
 
 import type { SpanLabel, SubgraphNode } from "../query/types.ts";
-import { ancestors, type LoadedVolume } from "../query/volume.ts";
+import { type LoadedVolume, pathOf } from "../query/volume.ts";
 
 /** Séparateur de plusieurs valeurs dans une case : empans de même libellé, pages. */
 const MANY = " | ";
@@ -15,7 +14,7 @@ const MANY = " | ";
 export function selectionCsv(volume: LoadedVolume, selection: readonly SubgraphNode[]): string {
   const rows = selection.map((node) => ({
     node,
-    path: [...ancestors(volume, node)].reverse().map((s) => s.text),
+    path: pathOf(volume, node).map((s) => s.text),
   }));
   const depth = Math.max(0, ...rows.map((r) => r.path.length));
   const levels = Array.from({ length: depth }, (_, i) => i);

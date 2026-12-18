@@ -68,6 +68,31 @@ Ce qui a été fait, en bref, le plus récent en haut ; le détail est dans
 - **commitlint** : le sujet ne commence pas par une majuscule, même un
   nom de type (`renommer FacetVolume…`, pas `FacetVolume devient…`).
 
+- **Dégradé net** : `linear-gradient(to right, A x, B 0)` peint deux fonds
+  dans un seul élément ; avec une variable par couleur, un état n'en change
+  que la couleur.
+- **Refactor CSS** : capturer chaque état (survol, ouvert, fixé, vide…) du
+  build d'avant, puis comparer au pixel près après ; deux passages sur le
+  même build disent d'abord si la comparaison est fiable.
+
+## 2026-12-18 — Habillage (sprint 26)
+
+- Direction trouvée par maquettes (CSS injecté dans le site), puis
+  appliquée : page à l'encre, bande de papier, Alegreya, barre en verre, une
+  seule couleur de sélection, empans par la typographie.
+- Facettes : volumes en signets, Contents devenu Sections (jauges,
+  rubrique en cours de lecture), plus de panneau repliable ; Clear
+  seulement quand une rubrique est cochée.
+- Liste : intitulés entiers, centrés et empilés par mesure ; colonne du
+  temps dans la marge, au tiers, avec une poignée contre la bande
+  (double-clic : à mi-largeur, puis au défaut) ; numéros de page dans la
+  marge ; un clic dans le vide d'une fiche la replie ; lignées en cases
+  d'une année ; années républicaines écrites An XII et An XIII ; bande
+  sous un verre dépoli pendant un chargement.
+- Code et styles audités et factorisés.
+- Sous 1 100 px : reporté (`docs/IDEES.md`).
+- Vérifié par captures comparées dans Chromium. 128 tests.
+
 ## 2026-12-16 — Frise (sprint 25)
 
 - Liens tirés des appariements `splink` de soduco (`pnpm links:export`),

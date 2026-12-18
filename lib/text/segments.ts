@@ -4,11 +4,8 @@
 // ne s'emboîtent pas toujours (un empan peut commencer au milieu d'une emphase) : on découpe
 // aux bornes des deux, et à celles des correspondances du texte cherché (lib/text/matches.ts).
 
-import type { Span } from "../query/types.ts";
+import type { SpanRange } from "../query/types.ts";
 import type { Match } from "./matches.ts";
-
-/** Un empan, tel qu'on le découpe : son libellé et ses positions. */
-type SpanRange = Pick<Span, "label" | "charStart" | "charEnd">;
 
 export interface Segment {
   /** Texte à afficher, sans marques d'emphase. */
@@ -17,8 +14,9 @@ export interface Segment {
   /** Empan auquel appartient le segment, s'il y en a un : celui de `spans`, le même objet pour
    * tous ses segments. */
   span: SpanRange | null;
-  /** Le segment est-il dans une correspondance du texte cherché ? */
-  mark: boolean;
+  /** Correspondance du texte cherché où il se trouve, s'il y en a une : de même, celle de
+   * `matches`. */
+  match: Match | null;
 }
 
 /** Segments consécutifs de même emphase, de même empan et de même correspondance, dans l'ordre du
@@ -31,9 +29,6 @@ export function segments(
   const chars = Array.from(text); // points de code, comme les positions des empans
   const result: Segment[] = [];
   let emphasis = false;
-  // empan et correspondance du dernier segment : deux voisins restent distincts
-  let current: SpanRange | undefined;
-  let currentMatch: Match | undefined;
   for (let i = 0; i < chars.length; i++) {
     let char = chars[i] as string;
     if (char === "\\" && (chars[i + 1] === "*" || chars[i + 1] === "\\")) {
@@ -43,21 +38,12 @@ export function segments(
       emphasis = !emphasis;
       continue;
     }
-    const found = spans.find((s) => s.charStart <= i && i < s.charEnd);
-    const match = matches.find((m) => m.charStart <= i && i < m.charEnd);
+    const span = spans.find((s) => s.charStart <= i && i < s.charEnd) ?? null;
+    const match = matches.find((m) => m.charStart <= i && i < m.charEnd) ?? null;
     const last = result.at(-1);
-    if (last && last.emphasis === emphasis && current === found && currentMatch === match) {
+    if (last?.emphasis === emphasis && last.span === span && last.match === match)
       last.text += char;
-    } else {
-      result.push({
-        text: char,
-        emphasis,
-        span: found ?? null,
-        mark: match !== undefined,
-      });
-      current = found;
-      currentMatch = match;
-    }
+    else result.push({ text: char, emphasis, span, match });
   }
   return result;
 }

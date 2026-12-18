@@ -110,8 +110,8 @@ describe("serializeQuery", () => {
 });
 
 describe("queryUrl", () => {
-  it("ajoute les paramètres au chemin, et aucun sans critère", () => {
-    expect(queryUrl("/", { subtree: [ID], text: "paix" })).toBe(`/?subtree=${ID}&text=paix`);
-    expect(queryUrl("/", {})).toBe("/");
+  it("donne une adresse relative à la page", () => {
+    expect(queryUrl({ subtree: [ID], text: "paix" })).toBe(`?subtree=${ID}&text=paix`);
+    expect(queryUrl({})).toBe("?");
   });
 });

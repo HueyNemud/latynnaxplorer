@@ -155,13 +155,12 @@ leur texte plié pour la recherche, en entier et par zone.
 - `selection` : les nœuds que désigne la requête (conjonction de ses
   critères ; sous-arbre : le nœud et tous ses descendants, reconnus par
   leurs ancêtres, `ancestors`), dans l'ordre de lecture ;
-- `context` : les rubriques ancêtres d'une sélection qui n'en font pas
-  partie ;
+- `withContext` : des nœuds et les rubriques au-dessus d'eux, dans
+  l'ordre de lecture ;
 - `sections` (`facets.ts`) : les rubriques et le nombre d'entrées de leur
   sous-arbre qui contiennent le texte cherché ;
 - `explore.ts` : ce que la requête donne sur son volume, sélection et
-  rubriques (`explore`), et le contexte de ce qu'une vue en montre
-  (`withContext`).
+  rubriques.
 
 Une requête parcourt tout le volume, sans index. Le coût d'une grosse
 sélection est son rendu : la Liste la montre par tranches

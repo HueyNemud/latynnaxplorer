@@ -4,7 +4,7 @@
 
 import { fold } from "./fold.ts";
 import type { Zone } from "./query.ts";
-import type { Anchor, NodeKind, Span, SubgraphNode, Volume } from "./types.ts";
+import type { Anchor, NodeKind, Span, SpanRange, SubgraphNode, Volume } from "./types.ts";
 
 /** Index des volumes : leurs métadonnées et celles de leurs liens, et l'adresse des fichiers. */
 export interface VolumeIndex {
@@ -36,9 +36,22 @@ export interface LinksFile {
   links: [string, string][];
 }
 
+/** Année d'un volume : celle où il commence. */
+export function volumeYear(volume: Volume): number {
+  return Number(volume.temporalStart.slice(0, 4));
+}
+
+/** Années du calendrier républicain, par l'année où elles commencent. */
+const REPUBLICAN: Record<number, string> = { 1803: "An XII", 1804: "An XIII" };
+
+/** Une année à l'écran, telle que la donnent les annuaires. */
+export function yearLabel(year: number): string {
+  return REPUBLICAN[year] ?? String(year);
+}
+
 /** Nom d'un volume à l'écran : son année, puis son titre, sinon son identifiant. */
 export function volumeName(volume: Volume): string {
-  return `${volume.temporalStart.slice(0, 4)} ${volume.title ?? volume.id}`;
+  return `${yearLabel(volumeYear(volume))} ${volume.title ?? volume.id}`;
 }
 
 /** Fichier d'un volume : JSON compact, sans ce qui se déduit. */
@@ -59,7 +72,7 @@ export interface FileNode {
 }
 
 /** Un empan ; `normalized` omis quand il est le texte de l'empan tel quel. */
-export interface FileSpan extends Omit<Span, "normalized"> {
+export interface FileSpan extends SpanRange {
   normalized?: string;
 }
 
@@ -109,7 +122,7 @@ export function indexVolume(file: VolumeFile): LoadedVolume {
  */
 export function zonePieces(
   length: number,
-  spans: readonly Pick<Span, "label" | "charStart" | "charEnd">[],
+  spans: readonly SpanRange[],
   zones: readonly Zone[] | undefined,
 ): [number, number][] {
   if (zones === undefined) return [[0, length]];
@@ -152,4 +165,9 @@ export function* ancestors<T extends { parentId: string | null }>(
     yield parent;
     id = parent.parentId;
   }
+}
+
+/** Chemin d'un nœud : les rubriques au-dessus de lui, de la racine à son parent. */
+export function pathOf(volume: LoadedVolume, node: SubgraphNode): SubgraphNode[] {
+  return [...ancestors(volume, node)].reverse();
 }
