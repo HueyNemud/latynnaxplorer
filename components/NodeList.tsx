@@ -12,9 +12,8 @@ import { type Time, TimeAxis } from "./Lineage.tsx";
 import { ListNode, type Search } from "./ListNode.tsx";
 import { More, useTranches } from "./Tranches.tsx";
 
-/** Largeur de la colonne du temps, en rem : par défaut et au moins ; au plus, ce qui laisse au
- * texte de la bande TEXT_MIN rem. */
-export const TRACK = 18;
+/** Largeur de la colonne du temps, en rem : au moins ; au plus, ce qui laisse au texte de la
+ * bande TEXT_MIN rem (par défaut : app/globals.css, .explorer). */
 const TRACK_MIN = 10;
 const TEXT_MIN = 28;
 
@@ -40,8 +39,8 @@ export function NodeList({
   x: ScaleTime<number, number>;
   empty: Time["empty"];
   lineages: Time["loaded"];
-  track: number;
-  onTrack: (rem: number) => void;
+  track: number | null;
+  onTrack: (rem: number | null) => void;
 }) {
   const time = useMemo<Time>(
     () => ({ x, empty, volume: volume.meta.id, loaded: lineages }),
@@ -63,9 +62,15 @@ export function NodeList({
     n.parentId !== null && ids.has(n.parentId) ? n.parentId : null,
   );
 
+  // la page du dernier nœud montré, hors intitulés (fixés, ils ne portent pas de numéro) : un
+  // nœud sur une autre page porte la sienne, dans la marge de la bande
+  let page: number | undefined;
   // un nœud et, pour une rubrique, son contenu ; `path` : son chemin (rubriques montrées, de la
   // racine au parent), qui donne aussi sa profondeur
   const render = (n: SubgraphNode, path: SubgraphNode[]): ReactNode => {
+    const at = n.kind === "section" ? undefined : n.anchors[0]?.page;
+    const turn = at !== undefined && at !== page;
+    if (at !== undefined) page = at;
     const node = (
       <ListNode
         key={n.id}
@@ -74,6 +79,7 @@ export function NodeList({
         open={n.id === opened}
         search={search}
         time={time}
+        page={turn ? at : undefined}
       />
     );
     if (n.kind !== "section") return node;
@@ -111,15 +117,18 @@ export function NodeList({
 }
 
 /** Poignée entre la bande et la colonne du temps : tirée, ou au clavier par les flèches, elle
- * élargit l'une et rétrécit l'autre ; un double-clic rend la largeur par défaut. */
-function Grip({ track, onTrack }: { track: number; onTrack: (rem: number) => void }) {
-  // la taille d'un rem, et la plus grande largeur : ce qui laisse TEXT_MIN rem au texte (largeur
-  // lue dans l'en-tête de la Liste)
-  const measure = (grip: HTMLElement): [number, number] => {
+ * élargit l'une et rétrécit l'autre ; un double-clic rend la largeur par défaut (null). */
+function Grip({ track, onTrack }: { track: number | null; onTrack: (rem: number | null) => void }) {
+  // la taille d'un rem, la largeur de la colonne du temps et la plus grande : ce qui laisse
+  // TEXT_MIN rem au texte (largeurs lues dans l'en-tête de la Liste)
+  const measure = (grip: HTMLElement): [number, number, number] => {
     const columns = grip.parentElement?.querySelector(".columns");
-    const text = columns ? getComputedStyle(columns).gridTemplateColumns.split(" ")[0] : "0";
+    const [text = "0", time = "0"] = columns
+      ? getComputedStyle(columns).gridTemplateColumns.split(" ")
+      : [];
     const size = Number.parseFloat(getComputedStyle(grip).fontSize);
-    return [size, Math.max(TRACK_MIN, track + Number.parseFloat(text ?? "0") / size - TEXT_MIN)];
+    const now = Number.parseFloat(time) / size;
+    return [size, now, Math.max(TRACK_MIN, now + Number.parseFloat(text) / size - TEXT_MIN)];
   };
   const clamp = (rem: number, max: number) =>
     Math.min(max, Math.max(TRACK_MIN, Math.round(rem * 2) / 2));
@@ -132,12 +141,13 @@ function Grip({ track, onTrack }: { track: number; onTrack: (rem: number) => voi
       aria-orientation="vertical"
       aria-label="Width of the timeline"
       aria-valuemin={TRACK_MIN}
-      aria-valuenow={track}
+      aria-valuenow={track ?? 0}
+      aria-valuetext={track === null ? "Default width" : `${track} rem`}
       title="Drag to resize the list and the timeline"
       onPointerDown={(event) => {
         const grip = event.currentTarget;
-        const [from, start] = [track, event.clientX];
-        const [size, max] = measure(grip);
+        const start = event.clientX;
+        const [size, from, max] = measure(grip);
         grip.setPointerCapture(event.pointerId);
         grip.onpointermove = (move) => onTrack(clamp(from - (move.clientX - start) / size, max));
         grip.onpointerup = () => {
@@ -146,9 +156,10 @@ function Grip({ track, onTrack }: { track: number; onTrack: (rem: number) => voi
       }}
       onKeyDown={(event) => {
         const step = { ArrowLeft: 1, ArrowRight: -1 }[event.key];
-        if (step) onTrack(clamp(track + step, measure(event.currentTarget)[1]));
+        const [, now, max] = measure(event.currentTarget);
+        if (step) onTrack(clamp(now + step, max));
       }}
-      onDoubleClick={() => onTrack(TRACK)}
+      onDoubleClick={() => onTrack(null)}
     />
   );
 }

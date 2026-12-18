@@ -65,6 +65,11 @@ main {
      la colonne du temps (--track, components/Explorer.tsx), à distance du bord de la fenêtre ; la
      recherche est alignée dessus */
   --view-x: calc(var(--facets) + var(--space-6));
+  /* par défaut, la colonne du temps et son écart : un tiers de la place, la bande deux tiers */
+  --track: var(
+    --track-set,
+    max(12rem, (100vw - var(--view-x) - var(--space-8)) / 3 - var(--gutter))
+  );
   --strip: calc(100vw - var(--view-x) - var(--gutter) - var(--track) - var(--space-8));
   display: grid;
   grid-template-columns: var(--facets) minmax(0, 1fr);
@@ -516,6 +521,24 @@ details[open] > summary .chevron {
 .list .row:hover .chevron,
 .list .node[open] > summary .chevron {
   opacity: 0.7;
+}
+
+/* numéro de page, quand la Liste passe à une autre page : léger, dans la marge de la bande, à la
+   place du chevron, qui le remplace sur la ligne survolée ou ouverte */
+.list .page {
+  position: absolute;
+  top: calc(var(--line-pad-y) + 0.3rem);
+  left: 0;
+  width: calc(var(--strip-pad) - var(--space-2));
+  font-size: var(--font-size-2);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--gray-10);
+}
+
+.list .row:hover > .page,
+.list .node[open] > summary > .page {
+  visibility: hidden;
 }
 
 .text-entry {

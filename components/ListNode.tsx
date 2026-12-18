@@ -29,6 +29,7 @@ export const ListNode = memo(
     search,
     time,
     lead,
+    page,
     onPoint,
   }: {
     node: SubgraphNode;
@@ -40,6 +41,8 @@ export const ListNode = memo(
     time?: Time;
     /** ce qui précède le texte (l'année du volume, dans une lignée) */
     lead?: string;
+    /** sa page, s'il en commence une dans la Liste : dans la marge de la bande */
+    page?: number;
     /** appelée quand la ligne est survolée ou prend le focus (true), puis les perd (false) ;
      * hors de la comparaison du memo : elle ne doit dépendre que du nœud */
     onPoint?: (pointed: boolean) => void;
@@ -73,6 +76,11 @@ export const ListNode = memo(
           onFocus={onPoint && (() => onPoint(true))}
           onBlur={onPoint && (() => onPoint(false))}
         >
+          {page !== undefined && (
+            <span className="page" title={`Page ${page}`}>
+              {page}
+            </span>
+          )}
           <span className={`text text-${node.kind}`}>
             <ChevronRightIcon className="chevron" aria-hidden="true" />
             <span id={`text-${node.id}`} className="label">
@@ -114,6 +122,7 @@ export const ListNode = memo(
     a.node === b.node &&
     a.time === b.time &&
     a.lead === b.lead &&
+    a.page === b.page &&
     a.open === b.open &&
     a.search.text === b.search.text &&
     a.search.zones?.join() === b.search.zones?.join(),
