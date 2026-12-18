@@ -45,6 +45,6 @@ export function PrintedText({
 function inline(segment: Segment, i: number): ReactNode {
   let content: ReactNode = segment.text;
   if (segment.emphasis) content = <em>{content}</em>;
-  if (segment.mark) content = <mark>{content}</mark>;
+  if (segment.match) content = <mark>{content}</mark>;
   return <Fragment key={i}>{content}</Fragment>;
 }

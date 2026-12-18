@@ -5,12 +5,12 @@
 import { Fragment } from "react";
 import { type Links, lineage } from "../lib/query/lineage.ts";
 import type { SubgraphNode } from "../lib/query/types.ts";
-import type { LoadedVolume } from "../lib/query/volume.ts";
-import { position, type TimeScale, yearTicks, yearWidth } from "../lib/timeline/scale.ts";
+import { type LoadedVolume, volumeYear } from "../lib/query/volume.ts";
+import { type TimeScale, yearTicks, yearWidth } from "../lib/timeline/scale.ts";
 
 /** De quoi placer les entrées dans le temps. */
 export interface Time {
-  /** l'échelle du temps, en pour cent de la piste, sur les dates des volumes de l'index */
+  /** l'échelle du temps, en pour cent de la piste, sur les années des volumes de l'index */
   x: TimeScale;
   /** identifiant du volume au focus, celui des entrées sélectionnées */
   volume: string;
@@ -22,7 +22,7 @@ export interface Time {
 export interface Step {
   node: SubgraphNode;
   volume: LoadedVolume;
-  year: string;
+  year: number;
   at: number;
 }
 
@@ -34,8 +34,8 @@ export function lineageSteps({ x, volume, loaded }: Time, node: SubgraphNode): S
     const v = loaded.volumes.get(volume);
     const n = v?.byId.get(id);
     if (!v || !n) return [];
-    const date = v.meta.temporalStart;
-    return [{ node: n, volume: v, year: date.slice(0, 4), at: position(x, date) }];
+    const year = volumeYear(v.meta);
+    return [{ node: n, volume: v, year, at: x(year) }];
   });
 }
 
@@ -43,9 +43,9 @@ export function lineageSteps({ x, volume, loaded }: Time, node: SubgraphNode): S
 export function TimeAxis({ x }: { x: TimeScale }) {
   return (
     <span className="track" aria-hidden="true">
-      {yearTicks(x).map(({ at, label }) => (
-        <span key={label} className="tick" style={{ left: `${at}%` }}>
-          {label}
+      {yearTicks(x).map(({ at, year }) => (
+        <span key={year} className="tick" style={{ left: `${at}%` }}>
+          {year}
         </span>
       ))}
     </span>

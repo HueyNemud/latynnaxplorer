@@ -3,12 +3,9 @@
 // Formulaire de la requête (docs/SCENARIOS.md) : le volume interrogé, les boutons des zones, le
 // champ soudé à son bouton Search, et les cases des facettes, rattachées par l'attribut `form`
 // (components/Facets.tsx).
-// L'envoi, comme le lien qui efface la recherche, ajoute une entrée à l'historique sans recharger
-// la page, comme un envoi natif.
 
 import { Cross2Icon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { Box, Button, Flex, IconButton, TextField } from "@radix-ui/themes";
-import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { parseQuery, type Query, queryUrl, ZONES, type Zone } from "../lib/query/query.ts";
@@ -16,17 +13,15 @@ import { parseQuery, type Query, queryUrl, ZONES, type Zone } from "../lib/query
 /** Identifiant du formulaire de la requête, auquel les cases des facettes se rattachent. */
 export const QUERY_FORM = "query";
 
-/** Chemin de la page, sous-chemin du site compris (next.config.ts), que usePathname omet. */
-export function usePagePath(): string {
-  return `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${usePathname()}`;
+/** Change la requête de l'URL, en une nouvelle entrée d'historique, sans recharger la page. */
+export function go(query: Query) {
+  window.history.pushState(null, "", queryUrl(query));
 }
 
 /** `query` : la requête de la sélection affichée ; effacer la recherche garde son volume et ses
  * rubriques, et oublie ses zones. */
 export function SearchForm({ query }: { query: Query }) {
   const { text, zones, ...cleared } = query;
-  const pathname = usePagePath();
-  const go = (query: Query) => window.history.pushState(null, "", queryUrl(pathname, query));
   return (
     <search className="search-form">
       <Flex asChild align="center" gap="3">
@@ -45,16 +40,13 @@ export function SearchForm({ query }: { query: Query }) {
           {/* clé : des boutons neufs à chaque requête, comme le champ */}
           <ZoneToggles key={zones?.join()} zones={zones} live={text !== undefined} />
           <Flex flexGrow="1" flexBasis="16rem" minWidth="16rem">
-            <label htmlFor="search-text" className="visually-hidden">
-              Search text
-            </label>
             <Box flexGrow="1" minWidth="0">
               {/* clé : un champ neuf à chaque texte, même quand une navigation garde la page */}
               <TextField.Root
                 key={text}
                 size="3"
                 className="search-input"
-                id="search-text"
+                aria-label="Search text"
                 type="search"
                 name="text"
                 defaultValue={text}
@@ -66,15 +58,15 @@ export function SearchForm({ query }: { query: Query }) {
                   <TextField.Slot side="right">
                     <IconButton asChild size="1" variant="ghost" color="gray">
                       <a
-                        href={queryUrl(pathname, cleared)}
+                        href={queryUrl(cleared)}
                         title="Clear search"
+                        aria-label="Clear search"
                         onClick={(event) => {
                           event.preventDefault();
                           go(cleared);
                         }}
                       >
                         <Cross2Icon aria-hidden="true" />
-                        <span className="visually-hidden">Clear search</span>
                       </a>
                     </IconButton>
                   </TextField.Slot>

@@ -4,17 +4,15 @@
 // volume, en éléments de la Liste sans piste, chacune dépliant sa fiche.
 
 import { ChevronRightIcon } from "@radix-ui/react-icons";
+import { VisuallyHidden } from "@radix-ui/themes";
 import { memo, useState } from "react";
-import type { Query } from "../lib/query/query.ts";
+import { type Search, sameSearch } from "../lib/query/query.ts";
 import type { SubgraphNode } from "../lib/query/types.ts";
-import { ancestors } from "../lib/query/volume.ts";
+import { pathOf } from "../lib/query/volume.ts";
 import { matches } from "../lib/text/matches.ts";
 import { lineageSteps, type Step, type Time, Track } from "./Lineage.tsx";
 import { NodeDetail } from "./NodeDetail.tsx";
 import { PrintedText } from "./PrintedText.tsx";
-
-/** Texte cherché et zones fouillées, dont les vues surlignent les correspondances. */
-export type Search = Pick<Query, "text" | "zones">;
 
 /**
  * Un nœud, quel que soit son type : seul son texte change. Sa fiche est rendue au premier
@@ -30,7 +28,6 @@ export const ListNode = memo(
     time,
     lead,
     page,
-    onPoint,
   }: {
     node: SubgraphNode;
     path: SubgraphNode[];
@@ -40,12 +37,9 @@ export const ListNode = memo(
      * lignée d'une autre) */
     time?: Time;
     /** ce qui précède le texte (l'année du volume, dans une lignée) */
-    lead?: string;
+    lead?: number;
     /** sa page, s'il en commence une dans la Liste : dans la marge de la bande */
     page?: number;
-    /** appelée quand la ligne est survolée ou prend le focus (true), puis les perd (false) ;
-     * hors de la comparaison du memo : elle ne doit dépendre que du nœud */
-    onPoint?: (pointed: boolean) => void;
   }) {
     const [unfolded, setUnfolded] = useState(open);
     const steps = time ? lineageSteps(time, node) : [];
@@ -67,15 +61,7 @@ export const ListNode = memo(
             );
         }}
       >
-        {/* biome-ignore lint/a11y/noStaticElementInteractions: <summary> est interactif, il ouvre son <details> */}
-        <summary
-          className="row line"
-          aria-labelledby={`text-${node.id}`}
-          onMouseEnter={onPoint && (() => onPoint(true))}
-          onMouseLeave={onPoint && (() => onPoint(false))}
-          onFocus={onPoint && (() => onPoint(true))}
-          onBlur={onPoint && (() => onPoint(false))}
-        >
+        <summary className="row line" aria-labelledby={`text-${node.id}`}>
           {page !== undefined && (
             <span className="page" title={`Page ${page}`}>
               {page}
@@ -85,9 +71,7 @@ export const ListNode = memo(
             <ChevronRightIcon className="chevron" aria-hidden="true" />
             <span id={`text-${node.id}`} className="label">
               {lead !== undefined && <span className="lead">{lead}</span>}
-              {node.kind === "out_of_scope" && (
-                <span className="visually-hidden">Out of scope: </span>
-              )}
+              {node.kind === "out_of_scope" && <VisuallyHidden>Out of scope: </VisuallyHidden>}
               <PrintedText
                 text={node.text}
                 spans={node.spans}
@@ -104,7 +88,9 @@ export const ListNode = memo(
             // un clic dans la fiche hors du texte et des entrées de la lignée (sur la frise, entre
             // les champs) replie l'entrée, comme sur sa ligne ; pas en fin de sélection de texte
             const target = event.target as Element;
-            if (target.matches(BLANK) && getSelection()?.isCollapsed !== false)
+            const blank =
+              target.matches(BLANK) && target.closest(".detail") === event.currentTarget;
+            if (blank && getSelection()?.isCollapsed !== false)
               (event.currentTarget.parentElement as HTMLDetailsElement).open = false;
           }}
         >
@@ -124,8 +110,7 @@ export const ListNode = memo(
     a.lead === b.lead &&
     a.page === b.page &&
     a.open === b.open &&
-    a.search.text === b.search.text &&
-    a.search.zones?.join() === b.search.zones?.join(),
+    sameSearch(a.search, b.search),
 );
 
 /** Les vides d'une fiche : là, un clic replie l'entrée (components/NodeDetail.tsx) */
@@ -143,18 +128,24 @@ function LineageList({
   onPoint: (id: string | undefined) => void;
 }) {
   return (
-    <div className="lineage">
+    <ul className="lineage">
       {steps.map((s) => (
-        <ListNode
+        <li
           key={s.node.id}
-          node={s.node}
-          path={[...ancestors(s.volume, s.node)].reverse()}
-          open={false}
-          search={search}
-          lead={s.year}
-          onPoint={(on) => onPoint(on ? s.node.id : undefined)}
-        />
+          onMouseEnter={() => onPoint(s.node.id)}
+          onMouseLeave={() => onPoint(undefined)}
+          onFocus={() => onPoint(s.node.id)}
+          onBlur={() => onPoint(undefined)}
+        >
+          <ListNode
+            node={s.node}
+            path={pathOf(s.volume, s.node)}
+            open={false}
+            search={search}
+            lead={s.year}
+          />
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

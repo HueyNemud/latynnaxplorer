@@ -26,6 +26,13 @@ export interface Query {
   zones?: readonly Zone[];
 }
 
+/** Le texte cherché et les zones fouillées. */
+export type Search = Pick<Query, "text" | "zones">;
+
+export function sameSearch(a: Search, b: Search): boolean {
+  return a.text === b.text && a.zones?.join() === b.zones?.join();
+}
+
 /** Requête invalide : paramètre répété ou mal formé. */
 export class QueryError extends Error {
   override name = "QueryError";
@@ -74,8 +81,7 @@ export function serializeQuery(query: Query): URLSearchParams {
   return params;
 }
 
-/** Adresse de la page pour la requête : `pathname`, et ses paramètres s'il y en a. */
-export function queryUrl(pathname: string, query: Query): string {
-  const params = serializeQuery(query);
-  return params.size > 0 ? `${pathname}?${params}` : pathname;
+/** Adresse de la requête, relative à la page. */
+export function queryUrl(query: Query): string {
+  return `?${serializeQuery(query)}`;
 }

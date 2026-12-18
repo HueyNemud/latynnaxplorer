@@ -54,15 +54,10 @@ export function toggleSection(
   id: string,
 ): Set<string> {
   const next = new Set(checked);
-  if (next.has(id)) next.delete(id);
-  else {
-    next.add(id);
-    const stack = [...(tree.children.get(id) ?? [])];
-    for (let s = stack.pop(); s; s = stack.pop()) {
-      next.delete(s.id);
-      stack.push(...(tree.children.get(s.id) ?? []));
-    }
-  }
+  if (next.delete(id)) return next;
+  next.add(id);
+  for (const other of checked)
+    if ([...above(tree, other)].some((s) => s.id === id)) next.delete(other);
   return next;
 }
 

@@ -3,18 +3,15 @@
 // cherché et de ses zones (pas des rubriques cochées : le décompte dit ce que l'on obtiendrait
 // en cochant la rubrique).
 
-import type { Query } from "./query.ts";
+import type { Search } from "./query.ts";
 import { matcher } from "./resolve.ts";
 import type { FacetSection } from "./types.ts";
 import { ancestors, type LoadedVolume } from "./volume.ts";
 
 /** Les rubriques du volume, dans l'ordre de lecture (un parent avant ses enfants), avec leurs
  * décomptes d'entrées. */
-export function sections(
-  volume: LoadedVolume,
-  query: Pick<Query, "text" | "zones">,
-): FacetSection[] {
-  const matches = matcher(volume, query);
+export function sections(volume: LoadedVolume, search: Search): FacetSection[] {
+  const matches = matcher(volume, search);
   const entries = new Map<string, number>();
   volume.nodes.forEach((n, i) => {
     if (n.kind !== "entry" || !matches(i)) return;

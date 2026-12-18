@@ -3,23 +3,20 @@
 // juste dessous (ListNode), avec sa piste dans la colonne du temps, sous l'axe des années.
 
 import { type CSSProperties, type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
-import { withContext } from "../lib/query/explore.ts";
+import type { Search } from "../lib/query/query.ts";
+import { withContext } from "../lib/query/resolve.ts";
 import type { SubgraphNode } from "../lib/query/types.ts";
-import type { LoadedVolume } from "../lib/query/volume.ts";
-import { position, type TimeScale, yearWidth } from "../lib/timeline/scale.ts";
+import { type LoadedVolume, volumeYear } from "../lib/query/volume.ts";
+import { type TimeScale, yearWidth } from "../lib/timeline/scale.ts";
 import { type Time, TimeAxis } from "./Lineage.tsx";
-import { ListNode, type Search } from "./ListNode.tsx";
+import { ListNode } from "./ListNode.tsx";
 import { More, useTranches } from "./Tranches.tsx";
-
-/** Largeur de la colonne du temps, en rem : au moins ; au plus, ce qui laisse au texte de la
- * bande TEXT_MIN rem (par défaut : app/globals.css, .explorer). */
-const TRACK_MIN = 10;
-const TEXT_MIN = 28;
 
 /**
  * `selection` : les nœuds sélectionnés, dans l'ordre de lecture ; `volume` : leur volume, d'où
  * la Liste tire le contexte ; `search` : le texte cherché et ses zones, surligné dans les lignes ;
- * `x` : l'échelle du temps ; `lineages` : les liens et tous les volumes, une fois arrivés.
+ * `x` : l'échelle du temps ; `lineages` : les liens et tous les volumes, une fois arrivés ;
+ * `grip` : la place de la poignée (null : par défaut).
  */
 export function NodeList({
   selection,
@@ -27,16 +24,16 @@ export function NodeList({
   search,
   x,
   lineages,
-  track,
-  onTrack,
+  grip,
+  onGrip,
 }: {
   selection: SubgraphNode[];
   volume: LoadedVolume;
   search: Search;
   x: TimeScale;
   lineages: Time["loaded"];
-  track: number | null;
-  onTrack: (rem: number | null) => void;
+  grip: number | null;
+  onGrip: (rem: number | null) => void;
 }) {
   const time = useMemo<Time>(
     () => ({ x, volume: volume.meta.id, loaded: lineages }),
@@ -83,6 +80,7 @@ export function NodeList({
       <section
         key={n.id}
         className="section"
+        data-id={n.id}
         aria-labelledby={`text-${n.id}`}
         style={{ "--depth": path.length } as CSSProperties}
       >
@@ -97,7 +95,7 @@ export function NodeList({
   // biome-ignore lint/correctness/useExhaustiveDependencies: les intitulés ne changent qu'avec les nœuds montrés
   useLayoutEffect(() => stackHeadings(ref.current), [shown]);
   const style = {
-    "--focus-x": `${position(x, volume.meta.temporalStart)}%`,
+    "--focus-x": `${x(volumeYear(volume.meta))}%`,
     "--year": `${yearWidth(x)}%`,
   } as CSSProperties;
   return (
@@ -107,7 +105,7 @@ export function NodeList({
         <span />
         <TimeAxis x={x} />
       </div>
-      <Grip track={track} onTrack={onTrack} />
+      <Grip grip={grip} onGrip={onGrip} />
       {children.get(null)?.map((n) => render(n, []))}
       {count < selection.length && <More key={count} onVisible={more} />}
     </div>
@@ -115,21 +113,15 @@ export function NodeList({
 }
 
 /** Poignée entre la bande et la colonne du temps : tirée, ou au clavier par les flèches, elle
- * élargit l'une et rétrécit l'autre ; un double-clic rend la largeur par défaut (null). */
-function Grip({ track, onTrack }: { track: number | null; onTrack: (rem: number | null) => void }) {
-  // la taille d'un rem, la largeur de la colonne du temps et la plus grande : ce qui laisse
-  // TEXT_MIN rem au texte (largeurs lues dans l'en-tête de la Liste)
-  const measure = (grip: HTMLElement): [number, number, number] => {
-    const columns = grip.parentElement?.querySelector(".columns");
-    const [text = "0", time = "0"] = columns
-      ? getComputedStyle(columns).gridTemplateColumns.split(" ")
-      : [];
-    const size = Number.parseFloat(getComputedStyle(grip).fontSize);
-    const now = Number.parseFloat(time) / size;
-    return [size, now, Math.max(TRACK_MIN, now + Number.parseFloat(text) / size - TEXT_MIN)];
+ * élargit l'une et rétrécit l'autre ; un double-clic rend la place par défaut (null). Les bornes
+ * sont dans app/globals.css (.explorer). */
+function Grip({ grip, onGrip }: { grip: number | null; onGrip: (rem: number | null) => void }) {
+  // la poignée à l'abscisse `x` de la fenêtre, au demi-rem près
+  const moveTo = (element: HTMLElement, x: number) => {
+    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const right = element.parentElement?.getBoundingClientRect().right ?? 0;
+    onGrip(Math.round((2 * (right - x)) / rem) / 2);
   };
-  const clamp = (rem: number, max: number) =>
-    Math.min(max, Math.max(TRACK_MIN, Math.round(rem * 2) / 2));
   return (
     // biome-ignore lint/a11y/useSemanticElements: un séparateur déplaçable n'a pas d'élément natif
     <div
@@ -138,26 +130,20 @@ function Grip({ track, onTrack }: { track: number | null; onTrack: (rem: number 
       tabIndex={0}
       aria-orientation="vertical"
       aria-label="Width of the timeline"
-      aria-valuemin={TRACK_MIN}
-      aria-valuenow={track ?? 0}
-      aria-valuetext={track === null ? "Default width" : `${track} rem`}
+      aria-valuenow={grip ?? 0}
+      aria-valuetext={grip === null ? "Default width" : `${grip} rem`}
       title="Drag to resize the list and the timeline"
-      onPointerDown={(event) => {
-        const grip = event.currentTarget;
-        const start = event.clientX;
-        const [size, from, max] = measure(grip);
-        grip.setPointerCapture(event.pointerId);
-        grip.onpointermove = (move) => onTrack(clamp(from - (move.clientX - start) / size, max));
-        grip.onpointerup = () => {
-          grip.onpointermove = null;
-        };
+      onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
+      onPointerMove={(event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId))
+          moveTo(event.currentTarget, event.clientX);
       }}
       onKeyDown={(event) => {
-        const step = { ArrowLeft: 1, ArrowRight: -1 }[event.key];
-        const [, now, max] = measure(event.currentTarget);
-        if (step) onTrack(clamp(now + step, max));
+        const step = { ArrowLeft: -16, ArrowRight: 16 }[event.key];
+        const { left, width } = event.currentTarget.getBoundingClientRect();
+        if (step) moveTo(event.currentTarget, left + width / 2 + step);
       }}
-      onDoubleClick={() => onTrack(null)}
+      onDoubleClick={() => onGrip(null)}
     />
   );
 }

@@ -8,7 +8,7 @@
 // puis remonte les facettes.
 
 import { ChevronRightIcon } from "@radix-ui/react-icons";
-import { Button, Card, Checkbox, Flex, Spinner } from "@radix-ui/themes";
+import { Button, Checkbox, Flex, Heading, Spinner } from "@radix-ui/themes";
 import {
   type CSSProperties,
   memo,
@@ -27,11 +27,11 @@ import {
   sectionTree,
   toggleSection,
 } from "../lib/facets/selection.ts";
-import { type Query, queryUrl } from "../lib/query/query.ts";
+import { type Query, queryUrl, sameSearch } from "../lib/query/query.ts";
 import type { FacetSection, Volume } from "../lib/query/types.ts";
-import { volumeName } from "../lib/query/volume.ts";
+import { volumeName, volumeYear } from "../lib/query/volume.ts";
 import { plainText } from "../lib/text/segments.ts";
-import { QUERY_FORM, usePagePath } from "./SearchForm.tsx";
+import { go, QUERY_FORM } from "./SearchForm.tsx";
 
 interface FacetsProps {
   /** tous les volumes de l'index */
@@ -56,8 +56,7 @@ function sameFacets(a: FacetsProps, b: FacetsProps): boolean {
     a.volumes === b.volumes &&
     a.focus === b.focus &&
     a.ready === b.ready &&
-    a.query.text === b.query.text &&
-    a.query.zones?.join() === b.query.zones?.join() &&
+    sameSearch(a.query, b.query) &&
     a.sections.length === b.sections.length &&
     a.sections.every((s, i) => s.id === b.sections[i]?.id && s.entries === b.sections[i]?.entries)
   );
@@ -78,7 +77,6 @@ export const Facets = memo(function Facets({
 
   // appliquer : l'URL suit les cases, 100 ms après le dernier clic (des clics rapides donnent un
   // seul calcul) ; la Liste est estompée dès le clic, jusqu'à la nouvelle sélection
-  const pathname = usePagePath();
   const [computing, startTransition] = useTransition();
   const [waiting, setWaiting] = useState(false);
   const loading = waiting || computing;
@@ -89,7 +87,7 @@ export const Facets = memo(function Facets({
     setWaiting(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      const url = queryUrl(pathname, { ...query, subtree: [...next] });
+      const url = queryUrl({ ...query, subtree: [...next] });
       startTransition(() => {
         setWaiting(false);
         window.history.replaceState(null, "", url);
@@ -134,27 +132,26 @@ export const Facets = memo(function Facets({
         <span id={`tree-${s.id}`} className="tree-label" lang="fr" title={label}>
           {label}
         </span>
-        <span
-          className="tree-count"
-          style={gauge(s.entries)}
-          data-zero={s.entries === 0 || undefined}
-        >
+        <span className="tree-count" style={gauge(s.entries)}>
           {s.entries.toLocaleString("en")}
         </span>
       </>
     );
+    const zero = s.entries === 0 || undefined;
     return (
       <li key={s.id}>
         {kids.length > 0 ? (
           <details open={open.has(s.id)}>
             {/* nommé par son intitulé seul, sans la case ni le décompte */}
-            <summary className="row tree-line" aria-labelledby={`tree-${s.id}`}>
+            <summary className="row tree-line" data-zero={zero} aria-labelledby={`tree-${s.id}`}>
               {line}
             </summary>
             <ul className="tree">{kids.map(row)}</ul>
           </details>
         ) : (
-          <div className="row tree-line">{line}</div>
+          <div className="row tree-line" data-zero={zero}>
+            {line}
+          </div>
         )}
       </li>
     );
@@ -166,34 +163,28 @@ export const Facets = memo(function Facets({
         {volumes.map((v) => {
           const focused = v.id === focus;
           return (
-            <div key={v.id} className="volume-card" data-focus={focused || undefined}>
-              <Card asChild variant="classic" className="volume-thumb">
-                <button
-                  type="button"
-                  aria-current={focused || undefined}
-                  aria-label={volumeName(v)}
-                  title={focused ? undefined : "Open this volume"}
-                  // un autre volume : la même recherche, dans tout ce volume
-                  onClick={() => {
-                    if (focused) return;
-                    const { text, zones } = query;
-                    window.history.pushState(
-                      null,
-                      "",
-                      queryUrl(pathname, { volume: v.id, text, zones }),
-                    );
-                  }}
-                >
-                  <span className="volume-year">{v.temporalStart.slice(0, 4)}</span>
-                </button>
-              </Card>
-            </div>
+            <button
+              key={v.id}
+              type="button"
+              className="volume-card"
+              aria-current={focused || undefined}
+              aria-label={volumeName(v)}
+              title={focused ? undefined : "Open this volume"}
+              // un autre volume : la même recherche, dans tout ce volume
+              onClick={() => {
+                if (!focused) go({ volume: v.id, text: query.text, zones: query.zones });
+              }}
+            >
+              {volumeYear(v)}
+            </button>
           );
         })}
       </div>
       <section className="sections" aria-labelledby="sections-title">
         <div className="sections-head">
-          <h2 id="sections-title">Sections</h2>
+          <Heading as="h2" size="3" id="sections-title">
+            Sections
+          </Heading>
           {checked.size > 0 && (
             <Button
               size="1"

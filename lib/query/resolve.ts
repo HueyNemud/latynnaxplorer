@@ -1,8 +1,8 @@
-// Résolution d'une requête sur un volume chargé (docs/SCENARIOS.md) : la sélection et son
-// contexte. Fonctions pures.
+// Résolution d'une requête sur un volume chargé (docs/SCENARIOS.md) : la sélection, et le contexte
+// de ce qu'une vue en montre. Fonctions pures.
 
 import { fold } from "./fold.ts";
-import type { Query } from "./query.ts";
+import type { Query, Search } from "./query.ts";
 import type { SubgraphNode } from "./types.ts";
 import { ancestors, type LoadedVolume } from "./volume.ts";
 
@@ -17,10 +17,7 @@ export class NodeNotFoundError extends Error {
 
 /** Le texte plié du nœud de rang `i`, dans les zones demandées, contient-il le texte cherché,
  * plié (phrase entière, à la lettre) ? Sans texte, tout nœud convient. */
-export function matcher(
-  volume: LoadedVolume,
-  { text, zones }: Pick<Query, "text" | "zones">,
-): (i: number) => boolean {
+export function matcher(volume: LoadedVolume, { text, zones }: Search): (i: number) => boolean {
   if (text === undefined) return () => true;
   const needle = fold(text);
   if (zones === undefined) return (i) => volume.folded[i]?.includes(needle) ?? false;
@@ -45,17 +42,15 @@ export function selection(volume: LoadedVolume, query: Query): SubgraphNode[] {
 }
 
 /**
- * Contexte d'une sélection : les rubriques ancêtres de ses nœuds qui n'en font pas partie,
- * chacune une fois, dans l'ordre de lecture. Montrées comme la sélection, mais à part : le
- * contexte l'entoure sans en faire partie (docs/DESIGN.md, « Principes d'affichage »).
+ * Des nœuds du volume (une part de la sélection) et leur contexte (les rubriques ancêtres qui n'en
+ * sont pas, chacune une fois), dans l'ordre de lecture.
  */
-export function context(volume: LoadedVolume, selected: readonly SubgraphNode[]): SubgraphNode[] {
-  const ids = new Set(selected.map((n) => n.id));
-  const result = new Set<SubgraphNode>();
-  for (const n of selected) {
+export function withContext(volume: LoadedVolume, nodes: readonly SubgraphNode[]): SubgraphNode[] {
+  const result = new Set(nodes);
+  for (const n of nodes) {
     for (const a of ancestors(volume, n)) {
-      if (result.has(a)) break; // ses ancêtres y sont déjà
-      if (!ids.has(a.id)) result.add(a);
+      if (result.has(a)) break; // ses ancêtres y sont, ou y viennent avec lui
+      result.add(a);
     }
   }
   return [...result].sort((a, b) => a.documentReadingOrder - b.documentReadingOrder);

@@ -3,6 +3,7 @@
 // (commit 2548ce1) ; à recopier quand soduco change de version de format.
 
 import { Ajv2020, type ValidateFunction } from "ajv/dist/2020.js";
+import type { SpanLabel } from "../lib/query/types.ts";
 import documentSchema from "./schemas/document.schema.json" with { type: "json" };
 import structureSchema from "./schemas/structure.schema.json" with { type: "json" };
 import volumeSchema from "./schemas/volume.schema.json" with { type: "json" };
@@ -40,7 +41,7 @@ interface SoducoStructure {
     lines: LineRef[];
     spans: {
       id: string;
-      label: "SUBJ" | "DESC" | "ADDR";
+      label: SpanLabel;
       start: number;
       end: number;
       normalized: string;
