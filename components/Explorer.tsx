@@ -2,8 +2,8 @@
 
 // Page d'exploration (docs/DESIGN.md) : les facettes, puis la barre et la vue. L'index des volumes
 // est lu à l'arrivée, les fichiers dont la vue a besoin téléchargés quand on les demande
-// (useDownloads), puis la requête de l'URL résolue sur le volume au focus (explore). Facettes et recherche changent
-// l'URL par l'API History, sans recharger la page ; Next garde useSearchParams à jour.
+// (useDownloads), puis la requête de l'URL résolue sur le volume au focus (explore).
+// Facettes et recherche changent l'URL par l'API History, sans recharger la page ; Next garde useSearchParams à jour.
 
 import { Flex, Spinner, Text } from "@radix-ui/themes";
 import { useSearchParams } from "next/navigation";
@@ -106,7 +106,6 @@ function Volumes({ index }: { index: VolumeIndex }) {
         : undefined,
     [volumes, loaded, index, linkFiles],
   );
-  // l'échelle du temps : les dates de tous les volumes de l'index, connues d'emblée
   // l'échelle du temps et les années sans annuaire : les dates de tous les volumes de l'index,
   // connues d'emblée
   const { x, empty } = useMemo(() => {
@@ -168,7 +167,7 @@ function Volumes({ index }: { index: VolumeIndex }) {
         focus={focused.id}
         ready={shown.volume === volume}
       />
-      {/* la barre, commune à toutes les vues : la recherche centrée sur la zone des vues, au bord
+      {/* la barre, commune à toutes les vues : la recherche alignée sur la bande, au bord
           droit le décompte de la sélection, l'export et les réglages de l'application */}
       <div className="bar">
         <SearchForm query={shown.query} />

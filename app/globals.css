@@ -262,8 +262,7 @@ details[open] > summary .chevron {
 
 /* Verre sombre sur toute la largeur. Ses colonnes : celle des facettes, la recherche au-dessus
    de la bande, puis le reste (décompte, export, réglages), qui garde au moins sa place, quitte à
-   rétrécir la recherche (fenêtre étroite : la colonne des facettes d’abord) ; le décompte garde la sienne pour six chiffres : il change sans rien
-   déplacer. */
+   rétrécir la recherche (fenêtre étroite : la colonne des facettes d'abord). */
 .bar {
   grid-area: 1 / 1 / 2 / 3;
   z-index: 20;
@@ -384,8 +383,7 @@ details[open] > summary .chevron {
 /* ── Vue Liste (components/NodeList.tsx, docs/composants/noeud-liste.md) ── */
 
 /* La bande : le texte sur le papier, qui flotte sur l'encre, de toute la largeur (--strip,
-   .explorer) ; la colonne du temps à
-   sa droite, dans la marge. En-tête (axe des années) et lignes, rubriques comprises : mêmes
+   .explorer) ; la colonne du temps à sa droite, dans la marge. En-tête (axe des années) et lignes, rubriques comprises : mêmes
    colonnes texte | piste, séparées par la marge intérieure de la bande et l'écart ; la bande
    (pseudo-élément) court sur toute la hauteur de la Liste. Chaque ligne a le fond du papier sous
    le texte seul : il cache ce qui défile sous un intitulé fixé ; dans la marge, l'encre, sous les
@@ -406,9 +404,6 @@ details[open] > summary .chevron {
   inset: 0 auto 0 0;
   width: var(--strip);
   background: var(--paper);
-  box-shadow:
-    0 2px 6px rgb(10 15 40 / 0.18),
-    0 30px 70px -10px rgb(10 15 40 / 0.45);
 }
 
 .columns,
@@ -651,8 +646,7 @@ details[open] > summary .chevron {
 }
 
 /* la colonne du volume au focus, d'une ligne à l'autre, jusqu'à son année dans l'en-tête */
-.list .line > .track::before,
-.list .columns > .track::before {
+.list .track::before {
   content: "";
   position: absolute;
   left: var(--focus-x);
@@ -675,12 +669,6 @@ details[open] > summary .chevron {
   bottom: calc(-0.3rem - var(--line-pad-y));
 }
 
-.tick,
-.mark,
-.link {
-  position: absolute;
-}
-
 /* années de l'axe, nettes sur l'encre ; une sur deux si la colonne du temps est étroite */
 .columns > .track {
   container-type: inline-size;
@@ -693,6 +681,7 @@ details[open] > summary .chevron {
 }
 
 .tick {
+  position: absolute;
   transform: translateX(-50%);
   font-family: var(--serif);
   font-size: var(--font-size-3);
@@ -706,6 +695,7 @@ details[open] > summary .chevron {
    relie au bord de la bande. */
 .mark,
 .link {
+  position: absolute;
   z-index: 1;
   top: 0.5lh;
   height: 0.5rem;
@@ -842,13 +832,12 @@ details[open] > summary .chevron {
 }
 
 .volume-card[data-focus] {
-  --flag: var(--yellow-9);
   transform: none;
 }
 
-/* le volume ouvert sans rien de coché : sorti de la pile, mais sa languette grise */
-.volume-card[data-empty] {
-  --flag: var(--gray-6);
+/* languette jaune : le volume ouvert, s'il a quelque chose de coché */
+.volume-card[data-focus]:not([data-empty]) {
+  --flag: var(--yellow-9);
 }
 
 .volume-thumb {
