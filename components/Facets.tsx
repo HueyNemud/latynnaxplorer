@@ -76,7 +76,7 @@ export const Facets = memo(function Facets({
   const [open] = useState(() => pathTo(tree, checked));
 
   // appliquer : l'URL suit les cases, 100 ms après le dernier clic (des clics rapides donnent un
-  // seul calcul) ; la Liste est estompée dès le clic, jusqu'à la nouvelle sélection
+  // seul calcul) ; la Liste passe sous un verre dès le clic, jusqu'à la nouvelle sélection
   const [computing, startTransition] = useTransition();
   const [waiting, setWaiting] = useState(false);
   const loading = waiting || computing;
@@ -158,7 +158,7 @@ export const Facets = memo(function Facets({
   };
 
   return (
-    <section className="facets" aria-label="Selection" aria-busy={loading}>
+    <section className="facets" aria-label="Selection" aria-busy={loading || !ready}>
       <div className="volume-cards">
         {volumes.map((v) => {
           const focused = v.id === focus;

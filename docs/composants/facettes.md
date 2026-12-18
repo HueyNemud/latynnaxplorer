@@ -94,8 +94,9 @@ Les rubriques du volume ouvert. Une rubrique qui a des sous-rubriques est un
 - **Rien de coché** ne filtre rien : tout le volume est sélectionné.
 - **Application** : chaque case s'applique aussitôt ; l'URL est remplacée
   (sans nouvelle entrée d'historique) 100 ms après le dernier clic, pour
-  que des clics rapides ne donnent qu'un calcul ; la vue est estompée dès
-  le clic, jusqu'à la nouvelle sélection.
+  que des clics rapides ne donnent qu'un calcul ; la bande passe
+  sous un verre dépoli dès le clic, jusqu'à la nouvelle sélection ; de même
+  pendant le chargement d'un autre volume.
 - **Formulaire** : les cases appartiennent au formulaire de la recherche
   (attribut `form`), avec le volume (champ caché).
 - Un nœud désigné qui n'est pas une rubrique ne coche rien.

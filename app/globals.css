@@ -27,6 +27,8 @@
   --yellow-11: oklch(0.66 0.12 94);
   /* le fond des composants de Radix et des lignes est le papier ; la page, l'encre (body) */
   --color-background: var(--paper);
+  /* verre dépoli : la barre, la bande qui se charge */
+  --glass: blur(18px) saturate(1.5);
   /* ombre de ce qui est posé sur l'encre */
   --lift: 0 2px 4px var(--black-a4), 0 16px 36px -12px var(--black-a8);
 
@@ -269,7 +271,7 @@ details[open] > summary .chevron {
   align-items: center;
   padding-right: var(--space-5);
   background: color-mix(in oklab, var(--encre) 72%, transparent);
-  backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: var(--glass);
   box-shadow: var(--lift);
 }
 
@@ -890,7 +892,20 @@ details[open] > summary .chevron {
   }
 }
 
-/* pendant qu'une nouvelle sélection se charge, la liste est estompée (la barre reste nette) */
-.explorer:has(> .facets[aria-busy="true"]) > .view {
-  opacity: 0.5;
+/* pendant qu'une sélection se charge, la bande est sous un verre dépoli, comme celui de la barre,
+   au papier ; la barre, les facettes et la colonne du temps restent nettes */
+.explorer:has(> .facets[aria-busy="true"])::after {
+  content: "";
+  grid-area: 2 / 1 / 3 / 3;
+  width: var(--strip);
+  margin-left: var(--view-x);
+  background: color-mix(in oklab, var(--paper) 55%, transparent);
+  backdrop-filter: var(--glass);
+  animation: glass 0.15s;
+}
+
+@keyframes glass {
+  from {
+    opacity: 0;
+  }
 }
