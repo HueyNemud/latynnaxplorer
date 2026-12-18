@@ -177,25 +177,23 @@ function Volumes({ index }: { index: VolumeIndex }) {
           <Settings outOfScope={outOfScope} onOutOfScope={setOutOfScope} />
         </div>
       </div>
-      <div className="view">
-        <div className="view-scroll" onScroll={(event) => markReading(event.currentTarget)}>
-          {selection.length === 0 ? (
-            <NoMatch>
-              {shown.query.subtree?.length === 0 ? "No sections checked" : "No match"}
-            </NoMatch>
-          ) : (
-            <NodeList
-              selection={selection}
-              volume={shown.volume}
-              search={shown.query}
-              x={x}
-              empty={empty}
-              lineages={all}
-              track={track}
-              onTrack={setTrack}
-            />
-          )}
-        </div>
+      <div className="view" onScroll={(event) => markReading(event.currentTarget)}>
+        {selection.length === 0 ? (
+          <NoMatch>
+            {shown.query.subtree?.length === 0 ? "No sections checked" : "No match"}
+          </NoMatch>
+        ) : (
+          <NodeList
+            selection={selection}
+            volume={shown.volume}
+            search={shown.query}
+            x={x}
+            empty={empty}
+            lineages={all}
+            track={track}
+            onTrack={setTrack}
+          />
+        )}
       </div>
     </div>
   );

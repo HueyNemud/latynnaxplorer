@@ -66,25 +66,14 @@ export function toggleSection(
   return next;
 }
 
+/** Les rubriques de premier niveau : cochées, elles couvrent tout le volume. */
+export function topSections(tree: SectionTree): Set<string> {
+  return new Set(tree.children.get(null)?.map((s) => s.id));
+}
+
 /** Tout le volume est sélectionné : toutes ses rubriques de premier niveau sont cochées. */
-function isVolumeFull(tree: SectionTree, checked: ReadonlySet<string>): boolean {
-  return (tree.children.get(null) ?? []).every((s) => checked.has(s.id));
-}
-
-/** État de la case ronde : volume entier, en partie (une partie de ses rubriques), ou rien. */
-export function volumeState(
-  tree: SectionTree,
-  checked: ReadonlySet<string>,
-): boolean | "indeterminate" {
-  if (isVolumeFull(tree, checked)) return true;
-  return checked.size > 0 && "indeterminate";
-}
-
-/** La case ronde : tout le volume (ses rubriques de premier niveau) s'il ne l'est pas entier,
- * sinon plus rien. */
-export function toggleVolume(tree: SectionTree, checked: ReadonlySet<string>): Set<string> {
-  if (isVolumeFull(tree, checked)) return new Set();
-  return new Set((tree.children.get(null) ?? []).map((s) => s.id));
+export function isVolumeFull(tree: SectionTree, checked: ReadonlySet<string>): boolean {
+  return [...topSections(tree)].every((id) => checked.has(id));
 }
 
 /** Rubriques au-dessus des rubriques cochées : à déplier à l'arrivée pour les montrer ; cochées

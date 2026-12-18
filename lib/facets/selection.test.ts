@@ -5,12 +5,12 @@ import type { FacetSection } from "../query/types.ts";
 import {
   checkedOf,
   coveredBy,
+  isVolumeFull,
   keepOnly,
   pathTo,
   sectionTree,
   toggleSection,
-  toggleVolume,
-  volumeState,
+  topSections,
 } from "./selection.ts";
 
 const section = (id: string, parentId: string | null): FacetSection => ({
@@ -83,20 +83,15 @@ describe("toggleSection", () => {
   });
 });
 
-describe("case ronde", () => {
-  it("coche les rubriques de premier niveau, que le volume soit en partie coché ou non", () => {
-    expect(toggleVolume(tree, set())).toEqual(set("A", "B"));
-    expect(toggleVolume(tree, set("A2a"))).toEqual(set("A", "B"));
+describe("volume entier", () => {
+  it("donne les rubriques de premier niveau", () => {
+    expect(topSections(tree)).toEqual(set("A", "B"));
   });
 
-  it("décoche tout quand le volume est entier", () => {
-    expect(toggleVolume(tree, set("A", "B"))).toEqual(set());
-  });
-
-  it("état : entier, en partie ou rien", () => {
-    expect(volumeState(tree, set("A", "B"))).toBe(true);
-    expect(volumeState(tree, set("A2a"))).toBe("indeterminate");
-    expect(volumeState(tree, set())).toBe(false);
+  it("entier seulement si toutes ses rubriques de premier niveau sont cochées", () => {
+    expect(isVolumeFull(tree, set("A", "B"))).toBe(true);
+    expect(isVolumeFull(tree, set("A", "A2a"))).toBe(false);
+    expect(isVolumeFull(tree, set())).toBe(false);
   });
 });
 

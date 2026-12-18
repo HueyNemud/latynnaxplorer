@@ -3,7 +3,6 @@
 // fiche : components/ListNode.tsx).
 
 import type { ScaleTime } from "d3-scale";
-import type { CSSProperties } from "react";
 import { type Links, lineage } from "../lib/query/lineage.ts";
 import type { SubgraphNode } from "../lib/query/types.ts";
 import type { LoadedVolume } from "../lib/query/volume.ts";
@@ -67,10 +66,10 @@ export function Track({
   empty: Time["empty"];
   pointed?: string;
 }) {
-  // le rail court du bord de la bande jusqu'à la première entrée (CSS)
-  const style = { "--from": `${steps[0]?.at ?? 0}%` } as CSSProperties;
   return (
-    <span className="track" aria-hidden="true" style={style}>
+    <span className="track" aria-hidden="true">
+      {/* le rail, du bord de la bande à la première entrée */}
+      {steps[0] && <span className="rail" style={{ right: `${100 - steps[0].at}%` }} />}
       {steps
         .slice(1)
         .flatMap((s, i) =>

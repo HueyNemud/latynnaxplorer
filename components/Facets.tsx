@@ -23,12 +23,12 @@ import {
 import {
   checkedOf,
   coveredBy,
+  isVolumeFull,
   keepOnly,
   pathTo,
   sectionTree,
   toggleSection,
-  toggleVolume,
-  volumeState,
+  topSections,
 } from "../lib/facets/selection.ts";
 import { type Query, queryUrl } from "../lib/query/query.ts";
 import type { FacetSection, Volume } from "../lib/query/types.ts";
@@ -79,7 +79,7 @@ export const Facets = memo(function Facets({
   const [chosen, setChosen] = useState(() =>
     query.subtree ? checkedOf(tree, query.subtree) : undefined,
   );
-  const checked = useMemo(() => chosen ?? toggleVolume(tree, new Set()), [chosen, tree]);
+  const checked = useMemo(() => chosen ?? topSections(tree), [chosen, tree]);
   // à l'arrivée, le chemin des rubriques cochées est déplié
   const [open] = useState(() => pathTo(tree, chosen ?? new Set()));
 
@@ -93,7 +93,7 @@ export const Facets = memo(function Facets({
   useEffect(() => () => clearTimeout(timer.current), []);
   // undefined, ou toutes les rubriques de premier niveau : tout le volume (l'URL sans rubriques)
   const select = (next: Set<string> | undefined) => {
-    const all = next === undefined || volumeState(tree, next) === true;
+    const all = next === undefined || isVolumeFull(tree, next);
     setChosen(all ? undefined : next);
     setWaiting(true);
     clearTimeout(timer.current);
@@ -177,7 +177,7 @@ export const Facets = memo(function Facets({
     <section className="facets" aria-label="Selection" aria-busy={loading}>
       <div className="volume-cards">
         {volumes.map((v) => {
-          const name = volumeName(v);
+          const toggle = v.id === focus && !chosen ? "Uncheck" : "Check";
           return (
             <div
               key={v.id}
@@ -189,8 +189,8 @@ export const Facets = memo(function Facets({
                 <button
                   type="button"
                   aria-current={v.id === focus || undefined}
-                  aria-label={`${v.id === focus && !chosen ? "Uncheck" : "Check"} all of ${name}`}
-                  title={`${v.id === focus && !chosen ? "Uncheck" : "Check"} all sections`}
+                  aria-label={`${toggle} all of ${volumeName(v)}`}
+                  title={`${toggle} all sections`}
                   // le volume ouvert : tout coché, ou plus rien s'il l'était ; un autre : la même
                   // recherche, tout ce volume
                   onClick={() => {

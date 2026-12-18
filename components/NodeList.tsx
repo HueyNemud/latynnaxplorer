@@ -98,7 +98,8 @@ export function NodeList({
 
   // la colonne du volume au focus marquée (CSS)
   const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => stackHeadings(ref.current));
+  // biome-ignore lint/correctness/useExhaustiveDependencies: les intitulés ne changent qu'avec les nœuds montrés
+  useLayoutEffect(() => stackHeadings(ref.current), [shown]);
   const style = {
     "--focus-x": `${position(x, volume.meta.temporalStart)}%`,
   } as CSSProperties;
