@@ -36,20 +36,25 @@
   --line-pad-y: 0.125rem;
   --icon: 15px;
 
-  /* Liste : hauteur de la ligne d'une rubrique (pas de la pile des intitulés fixés) ; guide :
-     épaisseur (en pixels entiers, sinon les traits sont inégaux), écart avec les lignes, boule */
-  --heading-height: 1.75rem;
-  --guide-width: 2px;
-  --guide-gap: 0.25rem;
-  --ball: 6px;
+  /* Liste : hauteur de la ligne d'une rubrique (pas de la pile des intitulés fixés) ; la bande
+     (texte sur le papier) et sa marge intérieure ; l'écart entre la bande et la colonne du temps,
+     et la largeur de celle-ci */
+  --heading-height: 2.4rem;
+  --strip: 44rem;
+  --strip-pad: 2.75rem;
+  --gutter: 2rem;
+  --track: 15rem;
 }
 
 /* ── Base ── */
 
-/* police, taille, interligne et couleur : ceux du thème ; la page à l'encre, d'un grain léger
-   de papier (bruit SVG) */
+/* police, taille, interligne et couleur : ceux du thème ; la page (dans le thème, où sont nos
+   jetons) à l'encre, d'un grain léger de papier (bruit SVG) */
 body {
   margin: 0;
+}
+
+main {
   background:
     url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
     var(--encre);
@@ -70,11 +75,6 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 0;
-}
-
-.view > * {
-  padding-left: var(--space-3);
-  padding-right: var(--space-5);
 }
 
 /* listes : rien de la typographie par défaut (le site n'a pas de listes à puces) */
@@ -247,12 +247,6 @@ details[open] > summary .chevron {
   transform: rotate(90deg);
 }
 
-/* Surface en relief (nœud ouvert de la Liste) */
-.node[open] > * {
-  background: var(--gray-2);
-  box-shadow: var(--shadow-4);
-}
-
 /* ── Barre (components/Explorer.tsx) ── */
 
 /* Verre sombre sur toute la largeur. Ses colonnes : celle des facettes, puis la recherche centrée
@@ -369,22 +363,38 @@ details[open] > summary .chevron {
 
 /* ── Vue Liste (components/NodeList.tsx, docs/composants/noeud-liste.md) ── */
 
-/* En-tête (décompte de la sélection, axe des années) et lignes, rubriques comprises : mêmes
-   colonnes texte | piste (colonne du temps). La piste prend 3 rem par année (--years), et ce
-   qui dépasse 40 rem de texte sur un grand écran, au plus 60 % de la Liste (unités de
-   conteneur : la même largeur quel que soit le retrait de la rubrique), au bord droit, pour que
-   l'axe tombe sur les barres ; le texte prend le reste. */
+/* La bande : le texte sur le papier, qui flotte sur l'encre, à 44 rem ; la colonne du temps à
+   sa droite, dans la marge. En-tête (axe des années) et lignes, rubriques comprises : mêmes
+   colonnes texte | piste, séparées par la marge intérieure de la bande et l'écart ; la bande
+   (pseudo-élément) court sur toute la hauteur de la Liste. Chaque ligne a le fond du papier sous
+   le texte seul : il cache ce qui défile sous un intitulé fixé ; dans la marge, l'encre, sous les
+   intitulés et l'en-tête seulement. */
 .list {
-  container-type: inline-size;
+  --line-bg: var(--color-background);
+  position: relative;
+  isolation: isolate;
+  width: calc(var(--strip) + var(--gutter) + var(--track));
+  min-height: 100%;
+  margin: 0 auto;
+}
+
+.list::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: var(--strip);
+  background: var(--paper);
+  box-shadow:
+    0 2px 6px rgb(10 15 40 / 0.18),
+    0 30px 70px -10px rgb(10 15 40 / 0.45);
 }
 
 .columns,
 .line {
   display: grid;
-  grid-template-columns:
-    minmax(0, 1fr)
-    min(60cqi, max(100cqi - 40rem, calc(var(--years) * 3rem + 2 * var(--space-3))));
-  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr) var(--track);
+  column-gap: calc(var(--strip-pad) + var(--gutter));
 }
 
 /* l'en-tête reste en haut, les intitulés fixés s'empilent dessous */
@@ -395,47 +405,18 @@ details[open] > summary .chevron {
   box-sizing: border-box;
   height: var(--heading-height);
   align-items: center;
-  padding: 0 var(--line-pad);
-  background: var(--color-background);
+  background: linear-gradient(to right, var(--paper) var(--strip), var(--encre) 0);
 }
 
-/* Rubrique, contexte compris, à plat : marquée par son guide (à --guide-x), qui part de sa
-   ligne et finit par une boule. Hors de l'écran, le navigateur ne le calcule ni ne le dessine
-   (hauteur estimée tant qu'il n'a jamais été montré, puis retenue). */
+/* Rubrique, contexte compris, à plat ; hors de l'écran, le navigateur ne la calcule ni ne la
+   dessine (hauteur estimée tant qu'elle n'a jamais été montrée, puis retenue). */
 .section {
-  --guide-x: 0rem;
-  position: relative;
-  padding: 0 0 var(--space-1) calc(var(--guide-width) + var(--guide-gap));
   content-visibility: auto;
   contain-intrinsic-size: auto 20rem;
 }
 
-.section::before,
-.section::after {
-  content: "";
-  position: absolute;
-  background: var(--gray-11);
-}
-
-.section::before {
-  left: var(--guide-x);
-  top: var(--heading-height);
-  bottom: var(--ball);
-  width: var(--guide-width);
-}
-
-.section::after {
-  left: calc(var(--guide-x) + (var(--guide-width) - var(--ball)) / 2);
-  bottom: 0;
-  width: var(--ball);
-  height: var(--ball);
-  border-radius: 50%;
-}
-
-/* Sous-rubrique : son guide tombe sous le chevron de la rubrique parente */
-.section .section {
-  --guide-x: var(--line-pad);
-  padding-left: calc(var(--line-pad) + var(--guide-gap) + var(--guide-width));
+.list > .section {
+  margin-bottom: var(--space-5);
 }
 
 /* Nœud : le même pour tous. Le <details> ne forme pas de boîte : sa ligne peut ainsi être fixée
@@ -445,74 +426,102 @@ details[open] > summary .chevron {
   display: contents;
 }
 
-/* lignes jointives (une marge entre elles gênait la sélection du texte) ; fond de la page, qui
-   cache ce qui défile sous un intitulé fixé */
-.line {
+/* lignes jointives (une marge entre elles gênait la sélection du texte), le texte à la marge
+   intérieure de la bande, le chevron dans cette marge ; le texte d'une entrée en retrait
+   suspendu ; le papier sous le texte, l'encre sous l'intitulé fixé dans la marge */
+.list .line {
   width: 100%;
-  background: var(--color-background);
+  padding: var(--line-pad-y) 0 var(--line-pad-y) var(--strip-pad);
+  border-radius: 0;
+  background: linear-gradient(to right, var(--line-bg) var(--strip), transparent 0);
 }
 
-/* une lignée dépliée : le texte seul, sans piste */
-.lineage .line {
+.list .row:hover {
+  background: linear-gradient(to right, var(--gray-3) var(--strip), rgb(255 255 255 / 0.08) 0);
+}
+
+.list .chevron {
+  left: calc(var(--strip-pad) - var(--icon) - var(--space-2));
+  opacity: 0;
+}
+
+.list .row:hover .chevron,
+.list .node[open] > summary .chevron {
+  opacity: 0.7;
+}
+
+.text-entry {
+  display: block;
+  padding-left: 1.25em;
+  text-indent: -1.25em;
+}
+
+/* une lignée dépliée : le texte seul, sans piste, dans la fiche */
+.list .lineage .line {
   grid-template-columns: minmax(0, 1fr);
+  padding-left: var(--space-4);
+  background: none;
 }
 
-/* marge sous la fiche seulement : au-dessus, elle décalait la ligne cliquée */
+/* marge sous la fiche seulement : au-dessus, elle décalait la ligne cliquée ; dans la bande */
 .detail {
+  width: var(--strip);
+  box-sizing: border-box;
   margin-bottom: var(--space-2);
-  padding: var(--space-4) var(--space-4) var(--space-1) var(--space-5);
+  padding: var(--space-4) var(--strip-pad) var(--space-1);
 }
 
-/* Ouvert : ligne et fiche forment une carte en relief ; chaque morceau coupe son ombre du côté
-   où il touche l'autre. */
-.node[open] > .line {
-  border-radius: var(--radius-4) var(--radius-4) 0 0;
-  clip-path: inset(-1rem -1rem 0 -1rem);
+/* Ouvert : ligne et fiche, d'un même fond dans la bande */
+.list .node[open] > .line {
+  --line-bg: var(--gray-2);
 }
 
-.node[open] > .detail {
-  border-radius: 0 0 var(--radius-4) var(--radius-4);
-  clip-path: inset(0 -1rem -1rem -1rem);
+.list .node[open] > .detail {
+  background: var(--gray-2);
 }
 
 /* Intitulé fixé (ligne d'une rubrique, premier nœud de son contenu) : en haut tant que la
-   rubrique est visible, sous l'en-tête et ceux de ses parentes ; sa fiche n'est pas fixée. Il
-   porte le coude du guide, pour que le coude le suive une fois fixé ; un cache masque le guide qui
-   monte encore derrière lui. */
+   rubrique est visible, sous l'en-tête et ceux de ses parentes ; sa fiche n'est pas fixée.
+   Centré, en capitales espacées, un trait court dessous (plus long et plus noir pour une
+   rubrique du premier niveau) ; l'encre dans la marge cache ce qui y défile dessous. */
 .section > .node:first-child > .line {
   position: sticky;
   top: calc((var(--depth) + 1) * var(--heading-height));
   z-index: calc(10 - var(--depth));
   height: var(--heading-height);
+  align-items: start;
+  padding-top: 0.3rem;
+  background: linear-gradient(to right, var(--line-bg) var(--strip), var(--encre) 0);
 }
 
-.section > .node:first-child > .line::before,
-.section > .node:first-child > .line::after {
+.section > .node:first-child > .line .text {
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
+.section > .node:first-child > .line .text::after {
   content: "";
-  position: absolute;
-  left: calc(-1 * (var(--guide-gap) + var(--guide-width)));
+  display: block;
+  width: 2.5rem;
+  height: 1px;
+  margin: 0.3rem auto 0;
+  background: var(--gray-8);
 }
 
-.section > .node:first-child > .line::before {
-  top: 0;
-  bottom: 0;
-  width: var(--guide-width);
-  background: var(--color-background);
+.list > .section > .node:first-child > .line .text {
+  letter-spacing: 0.09em;
 }
 
-.section > .node:first-child > .line::after {
-  box-sizing: border-box;
-  top: calc(50% - var(--guide-width) / 2);
-  bottom: 0;
-  width: calc(var(--guide-width) + var(--guide-gap) + var(--line-pad) - 0.2rem);
-  border: solid var(--gray-11);
-  border-width: var(--guide-width) 0 0 var(--guide-width);
-  border-top-left-radius: var(--radius-2);
+.list > .section > .node:first-child > .line .text::after {
+  width: 5rem;
+  height: 1.5px;
+  background: var(--gray-12);
 }
 
 /* Texte : seul il distingue les types. */
 .text {
   min-width: 0;
+  font-size: var(--font-size-4);
 }
 
 .text-out_of_scope {
