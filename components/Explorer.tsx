@@ -163,12 +163,12 @@ function Volumes({ index }: { index: VolumeIndex }) {
         focus={focused.id}
         ready={shown.volume === volume}
       />
-      <div className={spanColors ? "view" : "view no-span-colors"}>
-        {/* la recherche, puis au bord droit l'export et les réglages de l'application */}
-        <Flex align="center" gap="3" pt="4" pb="2">
-          <Flex align="center" gap="2" flexGrow="1" wrap="wrap">
-            <SearchForm query={shown.query} />
-          </Flex>
+      {/* la barre, commune à toutes les vues : la recherche centrée sur la zone des vues, au bord
+          droit le décompte de la sélection, l'export et les réglages de l'application */}
+      <div className="bar">
+        <SearchForm query={shown.query} />
+        <div className="bar-end">
+          <Text className="count">{selection.length.toLocaleString("en")} selected</Text>
           <ExportButton selection={selection} volume={shown.volume} />
           <Settings
             outOfScope={outOfScope}
@@ -176,7 +176,9 @@ function Volumes({ index }: { index: VolumeIndex }) {
             spanColors={spanColors}
             onSpanColors={setSpanColors}
           />
-        </Flex>
+        </div>
+      </div>
+      <div className={spanColors ? "view" : "view no-span-colors"}>
         <div className="view-scroll">
           {selection.length === 0 ? (
             <NoMatch />

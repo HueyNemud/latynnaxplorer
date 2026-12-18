@@ -23,6 +23,12 @@
   --yellow-9: oklch(0.9 0.13 97);
   --yellow-10: oklch(0.86 0.13 97);
   --yellow-11: oklch(0.66 0.12 94);
+  /* le fond des composants de Radix et des lignes est le papier ; la page, l'encre (body) */
+  --color-background: var(--paper);
+
+  /* mise en page : hauteur de la barre, largeur de la colonne des facettes */
+  --bar-h: 3.75rem;
+  --facets: 30rem;
 
   /* lignes (Liste, arbre des facettes) : marges intérieures horizontale et verticale ; icônes
      (@radix-ui/react-icons, dessinées sur 15 × 15 : à cette taille, elles restent nettes) */
@@ -40,17 +46,30 @@
 
 /* ── Base ── */
 
-/* police, taille, interligne, couleur et fond : ceux du thème */
+/* police, taille, interligne et couleur : ceux du thème ; la page à l'encre, d'un grain léger
+   de papier (bruit SVG) */
 body {
   margin: 0;
+  background:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    var(--encre);
 }
 
-/* Vue (à côté des facettes, ou seule) : la hauteur et la largeur de la fenêtre, en étages
-   (Explorer : la barre, puis la vue) ; le contenu de chacun collé aux panneaux */
+/* Page (components/Explorer.tsx) : la hauteur de la fenêtre ; la barre en haut, sur toute la
+   largeur ; sous elle, les facettes à gauche et la zone des vues, où la vue passe sous la barre
+   (en verre, on la voit défiler dessous) */
+.explorer {
+  display: grid;
+  grid-template-columns: var(--facets) minmax(0, 1fr);
+  grid-template-rows: var(--bar-h) minmax(0, 1fr);
+  height: 100vh;
+}
+
 .view {
+  grid-area: 1 / 2 / 3 / 3;
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  min-height: 0;
 }
 
 .view > * {
@@ -221,21 +240,55 @@ details[open] > summary .chevron {
   box-shadow: var(--shadow-4);
 }
 
-/* ── Barre (components/Explorer.tsx, mise en page par Flex de Radix) ── */
+/* ── Barre (components/Explorer.tsx) ── */
 
-/* sous la barre, la liste défile seule : ses intitulés fixés restent juste sous la barre */
+/* Verre sombre sur toute la largeur. Ses colonnes : celle des facettes, puis la recherche centrée
+   sur la zone des vues entre deux colonnes égales ; celle de droite (décompte, export, réglages)
+   garde au moins sa place, et le décompte la sienne pour six chiffres : il change sans rien
+   déplacer. */
+.bar {
+  grid-area: 1 / 1 / 2 / 3;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: var(--facets) minmax(0, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+  padding: 0 var(--space-5);
+  background: color-mix(in oklab, var(--encre) 72%, transparent);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.06),
+    0 10px 30px -10px rgb(0 0 0 / 0.5);
+}
+
+.search-form {
+  grid-column: 3;
+  width: 44rem;
+}
+
+.bar-end {
+  grid-column: 4;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* décompte de la sélection, au jaune qui la désigne ; chiffres de même largeur et place gardée
+   pour six chiffres : il change sur place */
+.count {
+  min-width: 15ch;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--yellow-9);
+}
+
+/* la liste défile seule, sous la barre ; ses intitulés fixés restent juste sous elle (Chromium et
+   Firefox comptent leur `top` depuis le bas de cette marge) */
 .view-scroll {
   flex: 1;
   overflow-y: auto;
-  padding-bottom: var(--space-4);
-}
-
-/* recherche (components/SearchForm.tsx) : les boutons des zones, puis le champ soudé à son
-   bouton Search, à une largeur raisonnable ; faute de place, le champ passe sous les zones (il
-   garde une largeur minimale) ; Export et les réglages restent au bord droit */
-.search-form {
-  flex: 1 1 0;
-  max-width: 46rem;
+  padding: var(--bar-h) 0 var(--space-4);
 }
 
 /* le champ et le bouton Search soudés */
@@ -516,26 +569,17 @@ details[open] > summary .chevron {
 
 /* ── Facettes de structure (components/Facets.tsx, docs/composants/facettes.md) ── */
 
-/* Colonnes de Miller : Volumes | Contents | vue. Les panneaux sont des colonnes de la grille (leur
-   conteneur sans boîte) ; chacun tient la hauteur de la fenêtre et défile à part, comme la liste de
-   la vue, qui reste centrée dans la place qu'ils laissent. */
-.explorer {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: start;
-}
-
+/* Volumes puis Sections, sous la barre, chacun défile à part */
 .facets {
-  display: contents;
+  grid-area: 2 / 1;
+  display: flex;
+  min-height: 0;
 }
 
 /* Panneau (components/Panel.tsx) : son contenu (Volumes 9,5 rem, Contents 22 rem), puis à
    droite la bande qui le replie ; replié, il ne reste que la bande */
 .panel {
-  position: sticky;
-  top: 0;
   display: flex;
-  height: 100vh;
 }
 
 .panel-body {

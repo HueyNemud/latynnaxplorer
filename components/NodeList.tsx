@@ -87,10 +87,9 @@ export function NodeList({
   } as CSSProperties;
   return (
     <div className="list" style={style}>
-      {/* en-tête : le décompte de la sélection (les lignes de l'export, pas le contexte), puis
-          l'axe des années */}
+      {/* en-tête : l'axe des années, au-dessus de la colonne du temps */}
       <div className="columns">
-        <span>{selection.length.toLocaleString("en")} selected</span>
+        <span />
         <TimeAxis x={x} />
       </div>
       {children.get(null)?.map((n) => render(n, []))}

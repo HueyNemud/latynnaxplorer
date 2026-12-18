@@ -44,7 +44,7 @@ export function Settings({
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger>
-        <IconButton size="3" variant="surface" title="Settings" aria-label="Settings">
+        <IconButton size="3" variant="surface" color="gray" title="Settings" aria-label="Settings">
           <GearIcon aria-hidden="true" />
         </IconButton>
       </DropdownMenu.Trigger>

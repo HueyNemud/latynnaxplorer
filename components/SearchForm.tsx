@@ -29,7 +29,7 @@ export function SearchForm({ query }: { query: Query }) {
   const go = (query: Query) => window.history.pushState(null, "", queryUrl(pathname, query));
   return (
     <search className="search-form">
-      <Flex asChild align="center" gap="3" wrap="wrap">
+      <Flex asChild align="center" gap="3">
         <form
           id={QUERY_FORM}
           method="get"
@@ -81,7 +81,7 @@ export function SearchForm({ query }: { query: Query }) {
                 )}
               </TextField.Root>
             </Box>
-            <Button type="submit" size="3" variant="surface" className="search-submit">
+            <Button type="submit" size="3" variant="surface" color="gray" className="search-submit">
               <MagnifyingGlassIcon aria-hidden="true" />
               Search
             </Button>

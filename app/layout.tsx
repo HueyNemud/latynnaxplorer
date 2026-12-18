@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body>
-        <Theme accentColor="iris" grayColor="mauve">
+        <Theme accentColor="iris" grayColor="mauve" hasBackground={false}>
           <main>{children}</main>
         </Theme>
       </body>
