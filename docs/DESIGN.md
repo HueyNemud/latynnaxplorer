@@ -170,8 +170,8 @@ papier. La bande est l'objet central, tout le reste s'organise autour.
   La **poignée** déplace la seule frontière entre les deux (glisser,
   flèches, double-clic pour revenir au défaut) ; la largeur est mémorisée
   dans le navigateur.
-- **Fenêtre de moins de 1 400 px** : facettes resserrées (24 rem), boutons
-  des zones réduits à leur voyant. Sous 1 100 px, rien n'est prévu
+- **Fenêtre de moins de 1 430 px** : facettes resserrées (24 rem), boutons
+  des zones réduits à leur voyant, Export à ses icônes. Sous 1 100 px, rien n'est prévu
   (`docs/IDEES.md`).
 
 ## Barre de la sélection et réglages

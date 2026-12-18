@@ -930,9 +930,10 @@ details[open] > summary .chevron {
     2px no-repeat;
 }
 
-/* ── Écrans étroits (moins de 1400 px) : facettes et Sections resserrées, boutons des zones
-   réduits à leur voyant (le nom reste dans l'info-bulle et pour les lecteurs d'écran) ── */
-@media (max-width: 1400px) {
+/* ── Écrans étroits (sous 1430 px, la barre ne tient plus au-dessus de la bande et de la
+   frise) : facettes et Sections resserrées, boutons des zones réduits à leur voyant, Export à ses
+   icônes (le nom reste dans l'info-bulle et pour les lecteurs d'écran) ── */
+@media (max-width: 1430px) {
   .radix-themes {
     --facets: 24rem;
   }
@@ -944,6 +945,11 @@ details[open] > summary .chevron {
   .search-form .zone {
     gap: 0;
     padding: 0 var(--space-3);
+    font-size: 0;
+  }
+
+  .bar .export {
+    gap: var(--space-1);
     font-size: 0;
   }
 }
