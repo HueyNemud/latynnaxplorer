@@ -173,7 +173,7 @@ function Volumes({ index }: { index: VolumeIndex }) {
         </div>
       </div>
       <div className="view">
-        <div className="view-scroll">
+        <div className="view-scroll" onScroll={(event) => markReading(event.currentTarget)}>
           {selection.length === 0 ? (
             <NoMatch />
           ) : (
@@ -190,6 +190,31 @@ function Volumes({ index }: { index: VolumeIndex }) {
       </div>
     </div>
   );
+}
+
+/** La rubrique en cours de lecture, celle du texte au tiers de la vue, marquée dans Sections
+ * (data-here) ; une fois par image au plus. Écrite dans le DOM, sans état : Sections ne se
+ * redessine pas à chaque défilement. */
+let reading = 0;
+function markReading(scroller: HTMLElement) {
+  cancelAnimationFrame(reading);
+  reading = requestAnimationFrame(() => {
+    const list = scroller.querySelector(".list")?.getBoundingClientRect();
+    const view = scroller.getBoundingClientRect();
+    if (!list) return;
+    const at = document.elementFromPoint(list.left + 40, view.top + view.height / 3);
+    const id = at?.closest(".section")?.getAttribute("aria-labelledby")?.replace("text-", "");
+    for (const e of document.querySelectorAll("[data-here]")) e.removeAttribute("data-here");
+    // dans une rubrique repliée de Sections : la plus haute rubrique repliée qui la contient
+    let row = id ? document.getElementById(`tree-${id}`)?.parentElement : undefined;
+    for (
+      let up = row?.parentElement?.closest("details");
+      up;
+      up = up.parentElement?.closest("details")
+    )
+      if (!up.open) row = up.querySelector("summary");
+    row?.setAttribute("data-here", "");
+  });
 }
 
 /** Vue vide : les critères ne trouvent rien (sans critère, tout est sélectionné). */

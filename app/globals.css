@@ -798,6 +798,12 @@ details[open] > summary .chevron {
   opacity: 0.4;
 }
 
+/* la rubrique en cours de lecture, ou la rubrique repliée qui la contient
+   (components/Explorer.tsx) */
+.tree-line[data-here] {
+  background: var(--gray-a4);
+}
+
 /* décompte, sa jauge dessous : sa part du plus grand (--w, components/Facets.tsx), à l'or de la
    sélection */
 .tree-count {
