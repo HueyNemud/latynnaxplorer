@@ -82,12 +82,14 @@ Ce qui a été fait, en bref, le plus récent en haut ; le détail est dans
   seule couleur de sélection, empans par la typographie.
 - Facettes : volumes en signets, Contents devenu Sections (jauges,
   rubrique en cours de lecture), plus de panneau repliable ; Clear
-  seulement quand une rubrique est cochée. Essayé puis retiré : volume
-  ouvert = tout coché, rien de coché = sélection vide.
+  seulement quand une rubrique est cochée.
 - Liste : intitulés entiers, centrés et empilés par mesure ; colonne du
-  temps dans la marge, au tiers, avec une poignée ; numéros de page dans la
+  temps dans la marge, au tiers, avec une poignée contre la bande
+  (double-clic : à mi-largeur, puis au défaut) ; numéros de page dans la
   marge ; un clic dans le vide d'une fiche la replie ; lignées en cases
-  d'une année.
+  d'une année ; années républicaines écrites An XII et An XIII ; bande
+  sous un verre dépoli pendant un chargement.
+- Code et styles audités et factorisés.
 - Sous 1 100 px : reporté (`docs/IDEES.md`).
 - Vérifié par captures comparées dans Chromium. 128 tests.
 

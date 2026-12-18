@@ -124,6 +124,8 @@ de revenir.
 
 ## Liste et temps (`docs/DESIGN.md`, « Liste et temps »)
 
+- 1803 et 1804 s'écrivent An XII et An XIII à l'écran (`yearLabel`,
+  `lib/query/volume.ts`) ; l'export garde les données telles quelles.
 - Pas de vue Frise à part : la Liste porte une colonne du temps, à la
   place de celle des pages (un numéro dans la marge de la bande à chaque
   changement de page, et la fiche). Écartées : une
