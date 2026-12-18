@@ -9,7 +9,7 @@
    jetons qui servent plusieurs fois, définis sur le thème, où les variables de Radix existent. */
 .radix-themes {
   /* Alegreya (next/font, app/layout.tsx) : sans-serif pour l'interface, serif pour le texte
-     imprimé (vue, fiche, vignettes des volumes) */
+     imprimé (vue, fiche, cartes des volumes) */
   --default-font-family: var(--font-sans), system-ui, sans-serif;
   --serif: var(--font-serif), Georgia, serif;
 
@@ -786,7 +786,7 @@ details[open] > summary .chevron {
 }
 
 /* Cartes des volumes, comme des signets glissés dans un livre : une page de titre (l'année, un
-   double filet) en attendant les vignettes, une languette au bord droit, grise, jaune pour le
+   double filet) en attendant les images, une languette au bord droit, grise, jaune pour le
    volume interrogé s'il y a quelque chose de coché ; sa carte sort de la pile, les autres
    s'avancent un peu au survol */
 .volume-cards {
