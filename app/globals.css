@@ -8,10 +8,21 @@
 /* Couleurs, espacements, rayons, ombres, tailles : ceux du thème Radix. Ici, seulement nos
    jetons qui servent plusieurs fois, définis sur le thème, où les variables de Radix existent. */
 .radix-themes {
-  /* Fira Sans (next/font, app/layout.tsx), pour ses vraies petites capitales */
-  --default-font-family:
-    var(--font-fira), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    sans-serif;
+  /* Alegreya (next/font, app/layout.tsx) : sans-serif pour l'interface, serif pour le texte
+     imprimé (vue, fiche, vignettes des volumes) */
+  --default-font-family: var(--font-sans), system-ui, sans-serif;
+  --serif: var(--font-serif), Georgia, serif;
+
+  /* Couleurs : la page à l'encre ; un seul papier (bande, cartes, Sections) ; le vélin de la
+     colonne du temps survolée. Le jaune dit « sélectionné », et lui seul : le complémentaire
+     exact de l'encre (teinte 97 contre 277, en OKLCH), assez peu saturé pour ne pas crier. Il
+     remplace le jaune de Radix : color="yellow" et var(--yellow-*) le prennent partout. */
+  --encre: #262a4d;
+  --paper: #fcfaf4;
+  --velin: #e4cf9c;
+  --yellow-9: oklch(0.9 0.13 97);
+  --yellow-10: oklch(0.86 0.13 97);
+  --yellow-11: oklch(0.66 0.12 94);
 
   /* lignes (Liste, arbre des facettes) : marges intérieures horizontale et verticale ; icônes
      (@radix-ui/react-icons, dessinées sur 15 × 15 : à cette taille, elles restent nettes) */
@@ -83,7 +94,12 @@ summary::-webkit-details-marker {
 
 /* ── Texte imprimé (components/PrintedText.tsx) ── */
 
-/* retours à la ligne de soduco gardés (groupes à accolade) */
+/* retours à la ligne de soduco gardés (groupes à accolade) ; la serif du texte imprimé */
+.printed,
+.text {
+  font-family: var(--serif);
+}
+
 .printed {
   white-space: pre-line;
 }
@@ -118,7 +134,7 @@ summary::-webkit-details-marker {
   background: none;
 }
 
-/* Correspondance du texte cherché : fond jaune vif de surligneur, opaque, qui recouvre celui des
+/* Correspondance du texte cherché : fond jaune de surligneur, opaque, qui recouvre celui des
    empans et se lit pareil sur tous (aucun empan n'est jaune) ; texte foncé, même hors champ (le
    gris n'y atteint pas 4,5:1) */
 .printed mark {
