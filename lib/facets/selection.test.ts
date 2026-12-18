@@ -2,16 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { FacetSection } from "../query/types.ts";
-import {
-  checkedOf,
-  coveredBy,
-  isVolumeFull,
-  keepOnly,
-  pathTo,
-  sectionTree,
-  toggleSection,
-  topSections,
-} from "./selection.ts";
+import { checkedOf, coveredBy, keepOnly, pathTo, sectionTree, toggleSection } from "./selection.ts";
 
 const section = (id: string, parentId: string | null): FacetSection => ({
   id,
@@ -80,18 +71,6 @@ describe("toggleSection", () => {
     const checked = set("B");
     toggleSection(tree, checked, "A");
     expect(checked).toEqual(set("B"));
-  });
-});
-
-describe("volume entier", () => {
-  it("donne les rubriques de premier niveau", () => {
-    expect(topSections(tree)).toEqual(set("A", "B"));
-  });
-
-  it("entier seulement si toutes ses rubriques de premier niveau sont cochées", () => {
-    expect(isVolumeFull(tree, set("A", "B"))).toBe(true);
-    expect(isVolumeFull(tree, set("A", "A2a"))).toBe(false);
-    expect(isVolumeFull(tree, set())).toBe(false);
   });
 });
 

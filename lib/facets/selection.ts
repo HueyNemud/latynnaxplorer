@@ -66,16 +66,6 @@ export function toggleSection(
   return next;
 }
 
-/** Les rubriques de premier niveau : cochées, elles couvrent tout le volume. */
-export function topSections(tree: SectionTree): Set<string> {
-  return new Set(tree.children.get(null)?.map((s) => s.id));
-}
-
-/** Tout le volume est sélectionné : toutes ses rubriques de premier niveau sont cochées. */
-export function isVolumeFull(tree: SectionTree, checked: ReadonlySet<string>): boolean {
-  return [...topSections(tree)].every((id) => checked.has(id));
-}
-
 /** Rubriques au-dessus des rubriques cochées : à déplier à l'arrivée pour les montrer ; cochées
  * en partie (une rubrique en dessous d'elles est cochée). */
 export function pathTo(tree: SectionTree, checked: ReadonlySet<string>): Set<string> {

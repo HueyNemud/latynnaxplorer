@@ -14,8 +14,7 @@ export interface Query {
   volume?: string;
   /**
    * Scénario 1 : uuid des nœuds dont on veut tout le sous-arbre, eux compris ; plusieurs : l'union
-   * de leurs sous-arbres (facettes de structure). Sans doublon, dans l'ordre de l'URL ; absent :
-   * tout le volume ; vide : aucun nœud (`subtree=none`, toutes les rubriques décochées).
+   * de leurs sous-arbres (facettes de structure). Jamais vide, sans doublon, dans l'ordre de l'URL.
    */
   subtree?: readonly string[];
   /** Scénario 2 : texte que le nœud doit contenir, sans tenir compte des accents ni de la casse. */
@@ -32,9 +31,6 @@ export class QueryError extends Error {
   override name = "QueryError";
 }
 
-// `subtree=none` : aucun nœud
-const NONE = "none";
-
 // Forme 8-4-4-4-12 seulement : les uuid de soduco ne sont pas tous d'une version RFC 4122.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -43,14 +39,11 @@ export function parseQuery(params: URLSearchParams): Query {
   const query: Query = {};
   const volume = single(params, "volume");
   if (volume) query.volume = volume;
-  // répétable : chaque valeur est un sous-arbre de plus (union) ; « none » seul : aucun
+  // répétable : chaque valeur est un sous-arbre de plus (union)
   const subtrees = params.getAll("subtree");
-  if (subtrees.length === 1 && subtrees[0] === NONE) query.subtree = [];
-  else if (subtrees.length > 0) {
-    for (const subtree of subtrees)
-      if (!UUID.test(subtree)) throw new QueryError(`« subtree » n'est pas un uuid : ${subtree}`);
-    query.subtree = [...new Set(subtrees.map((s) => s.toLowerCase()))];
-  }
+  for (const subtree of subtrees)
+    if (!UUID.test(subtree)) throw new QueryError(`« subtree » n'est pas un uuid : ${subtree}`);
+  if (subtrees.length > 0) query.subtree = [...new Set(subtrees.map((s) => s.toLowerCase()))];
   // Blancs réduits à une espace ; vide, le texte ne filtre rien (un formulaire envoie « text= »).
   const text = single(params, "text")?.trim().replace(/\s+/g, " ");
   if (text) query.text = text;
@@ -76,7 +69,6 @@ export function serializeQuery(query: Query): URLSearchParams {
   const params = new URLSearchParams();
   if (query.volume !== undefined) params.set("volume", query.volume);
   for (const subtree of query.subtree ?? []) params.append("subtree", subtree);
-  if (query.subtree?.length === 0) params.append("subtree", NONE);
   if (query.text !== undefined) params.set("text", query.text);
   for (const zone of query.zones ?? []) params.append("in", zone);
   return params;

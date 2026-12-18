@@ -194,15 +194,9 @@ summary::-webkit-details-marker {
 /* Texte secondaire : petit et atténué (clés de la fiche, décomptes de Sections) ; chiffres
    alignés en colonne */
 .node-detail dt,
-.tree-count,
-.sections-checked {
+.tree-count {
   font-size: var(--font-size-2);
   color: var(--gray-11);
-}
-
-.tree-count,
-.sections-checked {
-  font-variant-numeric: tabular-nums;
 }
 
 /* Une ligne, bornée à sa colonne, « … » si le texte est trop long (entier ailleurs : fiche,
@@ -812,12 +806,8 @@ details[open] > summary .chevron {
 }
 
 .volume-card[data-focus] {
-  transform: none;
-}
-
-/* languette jaune : le volume ouvert, s'il a quelque chose de coché */
-.volume-card[data-focus]:not([data-empty]) {
   --flag: var(--yellow-9);
+  transform: none;
 }
 
 .volume-thumb {
@@ -871,17 +861,10 @@ details[open] > summary .chevron {
     0 16px 36px -14px rgb(10 15 40 / 0.5);
 }
 
-/* « Sections  k/N checked », sur une ligne */
-.sections-head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
+.sections h2 {
+  margin: 0;
   padding: var(--space-3) var(--space-4) var(--space-2);
   border-bottom: 1px solid var(--gray-a4);
-}
-
-.sections-head h2 {
-  margin: 0;
   font-size: var(--font-size-3);
   font-weight: 700;
 }
@@ -925,6 +908,7 @@ details[open] > summary .chevron {
 /* décompte, sa jauge dessous : sa part du plus grand (--w, components/Facets.tsx), à l'or de la
    sélection */
 .tree-count {
+  font-variant-numeric: tabular-nums;
   min-width: 2.75rem;
   padding-bottom: 2px;
   text-align: right;

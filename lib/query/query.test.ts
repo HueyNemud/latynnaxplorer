@@ -21,12 +21,6 @@ describe("parseQuery", () => {
     ).toEqual({ subtree: [ID2, ID] });
   });
 
-  it("lit aucun sous-arbre (subtree=none), et l'écrit de même", () => {
-    expect(parseQuery(new URLSearchParams("subtree=none"))).toEqual({ subtree: [] });
-    expect(serializeQuery({ subtree: [] }).toString()).toBe("subtree=none");
-    expect(() => parseQuery(new URLSearchParams(`subtree=none&subtree=${ID}`))).toThrow(QueryError);
-  });
-
   it("ignore les paramètres inconnus", () => {
     expect(parseQuery(new URLSearchParams(`view=list&subtree=${ID}`))).toEqual({ subtree: [ID] });
   });

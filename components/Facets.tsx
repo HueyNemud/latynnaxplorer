@@ -3,10 +3,9 @@
 // Facettes de structure (docs/composants/facettes.md) : les cartes des volumes, puis Sections ; règles des
 // cases dans lib/facets/selection.ts. Les cases cochées sont l'état de ce composant, lu une fois
 // depuis l'URL, que l'URL suit ; elles appartiennent au formulaire de la recherche (attribut
-// `form`). Tout le volume (l'URL sans rubriques) : toutes ses rubriques cochées. Le volume au
-// focus est celui de la requête ; cliquer sa carte coche tout, ou décoche tout si tout l'était ;
-// cliquer une autre carte ouvre ce volume, tout coché : la page (components/Explorer.tsx) le
-// charge, puis remonte les facettes.
+// `form`). Aucune case cochée ne filtre rien : tout le volume. Le volume au focus est celui de la
+// requête ; cliquer sa carte décoche ses rubriques, cliquer une autre ouvre ce volume : la page
+// (components/Explorer.tsx) le charge, puis remonte les facettes.
 
 import { ChevronRightIcon } from "@radix-ui/react-icons";
 import { Card, Checkbox, Flex, Spinner } from "@radix-ui/themes";
@@ -23,12 +22,10 @@ import {
 import {
   checkedOf,
   coveredBy,
-  isVolumeFull,
   keepOnly,
   pathTo,
   sectionTree,
   toggleSection,
-  topSections,
 } from "../lib/facets/selection.ts";
 import { type Query, queryUrl } from "../lib/query/query.ts";
 import type { FacetSection, Volume } from "../lib/query/types.ts";
@@ -74,14 +71,10 @@ export const Facets = memo(function Facets({
   ready,
 }: FacetsProps) {
   const tree = useMemo(() => sectionTree(sections), [sections]);
-  // les rubriques cochées, lues une fois depuis l'URL ; undefined : tout le volume, ses rubriques
-  // de premier niveau cochées (connues une fois le volume chargé)
-  const [chosen, setChosen] = useState(() =>
-    query.subtree ? checkedOf(tree, query.subtree) : undefined,
-  );
-  const checked = useMemo(() => chosen ?? topSections(tree), [chosen, tree]);
+  // les rubriques cochées, lues une fois depuis l'URL
+  const [checked, setChecked] = useState(() => checkedOf(tree, query.subtree ?? []));
   // à l'arrivée, le chemin des rubriques cochées est déplié
-  const [open] = useState(() => pathTo(tree, chosen ?? new Set()));
+  const [open] = useState(() => pathTo(tree, checked));
 
   // appliquer : l'URL suit les cases, 100 ms après le dernier clic (des clics rapides donnent un
   // seul calcul) ; la Liste est estompée dès le clic, jusqu'à la nouvelle sélection
@@ -91,14 +84,12 @@ export const Facets = memo(function Facets({
   const loading = waiting || computing;
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  // undefined, ou toutes les rubriques de premier niveau : tout le volume (l'URL sans rubriques)
-  const select = (next: Set<string> | undefined) => {
-    const all = next === undefined || isVolumeFull(tree, next);
-    setChosen(all ? undefined : next);
+  const select = (next: Set<string>) => {
+    setChecked(next);
     setWaiting(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      const url = queryUrl(pathname, { ...query, subtree: all ? undefined : [...next] });
+      const url = queryUrl(pathname, { ...query, subtree: [...next] });
       startTransition(() => {
         setWaiting(false);
         window.history.replaceState(null, "", url);
@@ -113,10 +104,6 @@ export const Facets = memo(function Facets({
 
   // rubriques cochées en partie : une rubrique en dessous d'elles est cochée
   const partial = useMemo(() => pathTo(tree, checked), [tree, checked]);
-  // rubriques cochées : les cochées et celles qu'elles couvrent
-  const size = (id: string): number =>
-    1 + (tree.children.get(id) ?? []).reduce((n, c) => n + size(c.id), 0);
-  const covered = [...checked].reduce((n, id) => n + size(id), 0);
 
   const row = (s: FacetSection): ReactNode => {
     const kids = tree.children.get(s.id) ?? [];
@@ -177,24 +164,23 @@ export const Facets = memo(function Facets({
     <section className="facets" aria-label="Selection" aria-busy={loading}>
       <div className="volume-cards">
         {volumes.map((v) => {
-          const toggle = v.id === focus && !chosen ? "Uncheck" : "Check";
+          const focused = v.id === focus;
+          const title = focused ? "Clear checked sections" : "Open this volume";
           return (
-            <div
-              key={v.id}
-              className="volume-card"
-              data-focus={v.id === focus || undefined}
-              data-empty={(v.id === focus && checked.size === 0) || undefined}
-            >
+            <div key={v.id} className="volume-card" data-focus={focused || undefined}>
               <Card asChild variant="classic" className="volume-thumb">
                 <button
                   type="button"
-                  aria-current={v.id === focus || undefined}
-                  aria-label={`${toggle} all of ${volumeName(v)}`}
-                  title={`${toggle} all sections`}
-                  // le volume ouvert : tout coché, ou plus rien s'il l'était ; un autre : la même
-                  // recherche, tout ce volume
+                  aria-current={focused || undefined}
+                  aria-label={`${volumeName(v)}: ${title}`}
+                  title={title}
+                  // le volume ouvert : plus rien de coché ; un autre : la même recherche, dans
+                  // tout ce volume
                   onClick={() => {
-                    if (v.id === focus) return select(chosen ? undefined : new Set());
+                    if (focused) {
+                      if (checked.size > 0) select(new Set());
+                      return;
+                    }
                     const { text, zones } = query;
                     window.history.pushState(
                       null,
@@ -211,13 +197,7 @@ export const Facets = memo(function Facets({
         })}
       </div>
       <section className="sections" aria-labelledby="sections-title">
-        {/* le titre, et les rubriques cochées sur toutes */}
-        <div className="sections-head">
-          <h2 id="sections-title">Sections</h2>
-          <span className="sections-checked">
-            {covered.toLocaleString("en")}/{sections.length.toLocaleString("en")} checked
-          </span>
-        </div>
+        <h2 id="sections-title">Sections</h2>
         {ready ? (
           <ul className="tree tree-root">{(tree.children.get(null) ?? []).map(row)}</ul>
         ) : (

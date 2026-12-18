@@ -179,9 +179,7 @@ function Volumes({ index }: { index: VolumeIndex }) {
       </div>
       <div className="view" onScroll={(event) => markReading(event.currentTarget)}>
         {selection.length === 0 ? (
-          <NoMatch>
-            {shown.query.subtree?.length === 0 ? "No sections checked" : "No match"}
-          </NoMatch>
+          <NoMatch />
         ) : (
           <NodeList
             selection={selection}
@@ -224,9 +222,8 @@ function markReading(scroller: HTMLElement) {
   });
 }
 
-/** Vue vide : les critères ne trouvent rien, ou aucune rubrique n'est cochée (sans critère,
- * tout est sélectionné). */
-function NoMatch({ children }: { children: ReactNode }) {
+/** Vue vide : les critères ne trouvent rien (sans critère, tout est sélectionné). */
+function NoMatch() {
   return (
     <Flex
       className="empty"
@@ -240,7 +237,7 @@ function NoMatch({ children }: { children: ReactNode }) {
         ∅
       </Text>
       <Text size="2" color="gray">
-        {children}
+        No match
       </Text>
     </Flex>
   );
