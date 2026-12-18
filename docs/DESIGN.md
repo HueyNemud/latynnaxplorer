@@ -146,11 +146,10 @@ papier. La bande est l'objet central, tout le reste s'organise autour.
   et Sections. Les listes denses sont toujours sur le papier.
 - **Une seule couleur dit « sélectionné »**, le jaune, complémentaire de
   l'encre : cases, languette du volume, décompte, texte cherché ; plus
-  foncé (or) pour les jauges. Il marque aussi, dans la colonne du temps, la
-  case de l'entrée survolée ou au focus dans une lignée dépliée. Les
-  actions (Search, Export) sont neutres.
-- **Le vélin** (`--velin`) marque la ligne survolée dans la
-  colonne du temps, et la poignée.
+  foncé (or) pour les jauges. Les actions (Search, Export) sont neutres.
+- **Le vélin** (`--velin`) marque, dans la colonne du temps, la ligne
+  survolée, la case de l'entrée survolée ou au focus dans une lignée
+  dépliée, et la poignée.
 - **Les empans** se distinguent par la typographie ; leurs couleurs (iris,
   jade, tomate) ne viennent qu'à la demande.
 - **Polices** : Alegreya pour le texte imprimé, Alegreya Sans pour
@@ -220,7 +219,7 @@ piste. Il n'y a pas de vue Frise à part.
 - **Une entrée liée déplie sa lignée**, pas sa fiche : une entrée par
   volume précédée de son année, elle comprise, chacune l'élément de la
   Liste (sans piste) qui déplie sa fiche. L'entrée survolée ou au focus y
-  est marquée par sa case, en jaune. Les entrées des autres volumes sont du
+  est marquée par sa case, en vélin. Les entrées des autres volumes sont du
   contexte : ni comptées ni exportées.
 - **Chargement** : la Liste paraît dès le volume au focus chargé ; les
   lignées, une fois tous les volumes et leurs liens arrivés.
