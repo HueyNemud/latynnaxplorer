@@ -119,6 +119,12 @@ summary::-webkit-details-marker {
   font-family: var(--serif);
 }
 
+/* texte d'un nœud de la Liste : seul il distingue les types */
+.text {
+  min-width: 0;
+  font-size: var(--font-size-4);
+}
+
 .printed {
   white-space: pre-line;
 }
@@ -440,7 +446,7 @@ details[open] > summary .chevron {
   background: linear-gradient(to right, var(--gray-3) var(--strip), rgb(255 255 255 / 0.08) 0);
 }
 
-.list .chevron {
+.list .row .chevron {
   left: calc(var(--strip-pad) - var(--icon) - var(--space-2));
   opacity: 0;
 }
@@ -516,12 +522,6 @@ details[open] > summary .chevron {
   width: 5rem;
   height: 1.5px;
   background: var(--gray-12);
-}
-
-/* Texte : seul il distingue les types. */
-.text {
-  min-width: 0;
-  font-size: var(--font-size-4);
 }
 
 .text-out_of_scope {
