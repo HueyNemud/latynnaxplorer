@@ -3,7 +3,7 @@
 // juste dessous (ListNode), avec sa piste dans la colonne du temps, sous l'axe des années.
 
 import type { ScaleTime } from "d3-scale";
-import { type CSSProperties, type ReactNode, useMemo } from "react";
+import { type CSSProperties, type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
 import { withContext } from "../lib/query/explore.ts";
 import type { SubgraphNode } from "../lib/query/types.ts";
 import type { LoadedVolume } from "../lib/query/volume.ts";
@@ -90,12 +90,14 @@ export function NodeList({
   // la colonne du temps : sa largeur, choisie par la poignée et gardée dans le navigateur ; la
   // colonne du volume au focus marquée (CSS)
   const [track, setTrack] = useSetting("latynnaxplorer:track", TRACK);
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => stackHeadings(ref.current));
   const style = {
     "--track": `${track}rem`,
     "--focus-x": `${position(x, volume.meta.temporalStart)}%`,
   } as CSSProperties;
   return (
-    <div className="list" style={style}>
+    <div ref={ref} className="list" style={style}>
       {/* en-tête : l'axe des années, au-dessus de la colonne du temps */}
       <div className="columns">
         <span />
@@ -141,4 +143,25 @@ function Grip({ track, onTrack }: { track: number; onTrack: (rem: number) => voi
       onDoubleClick={() => onTrack(TRACK)}
     />
   );
+}
+
+/** Les intitulés fixés, empilés sous l'en-tête : chacun sous le bas de celui de sa rubrique
+ * parente (--top de sa rubrique), son propre bas (--stuck) là où vient la fiche d'un intitulé
+ * ouvert. Mesurés, car un intitulé long revient à la ligne ; de nouveau à chaque changement de
+ * taille (fenêtre, poignée, rubrique dessinée en arrivant à l'écran). */
+function stackHeadings(list: HTMLElement | null) {
+  if (!list) return;
+  const headings = list.querySelectorAll<HTMLElement>(".section > .node:first-child > .line");
+  const header = list.querySelector<HTMLElement>(".columns")?.offsetHeight ?? 0;
+  const observer = new ResizeObserver(() => {
+    for (const line of headings) {
+      const section = line.closest<HTMLElement>(".section");
+      const parent = section?.parentElement?.closest<HTMLElement>(".section");
+      const top = parent ? Number.parseFloat(parent.style.getPropertyValue("--stuck")) : header;
+      section?.style.setProperty("--top", `${top}px`);
+      section?.style.setProperty("--stuck", `${top + line.offsetHeight}px`);
+    }
+  });
+  for (const line of headings) observer.observe(line);
+  return () => observer.disconnect();
 }

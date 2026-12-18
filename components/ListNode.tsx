@@ -89,7 +89,17 @@ export const ListNode = memo(
           </span>
           {time && <Track steps={steps} empty={time.empty} pointed={pointed} />}
         </summary>
-        <div className="detail">
+        {/* biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: au clavier, la ligne (<summary>) replie déjà l'entrée */}
+        <div
+          className="detail"
+          onClick={(event) => {
+            // un clic dans la fiche hors du texte et des entrées de la lignée (sur la frise, entre
+            // les champs) replie l'entrée, comme sur sa ligne ; pas en fin de sélection de texte
+            const target = event.target as Element;
+            if (target.matches(BLANK) && getSelection()?.isCollapsed !== false)
+              (event.currentTarget.parentElement as HTMLDetailsElement).open = false;
+          }}
+        >
           {unfolded &&
             (steps.length > 1 ? (
               <LineageList steps={steps} search={search} onPoint={setPointed} />
@@ -108,6 +118,9 @@ export const ListNode = memo(
     a.search.text === b.search.text &&
     a.search.zones?.join() === b.search.zones?.join(),
 );
+
+/** Les vides d'une fiche : là, un clic replie l'entrée (components/NodeDetail.tsx) */
+const BLANK = ".detail, .lineage, .detail-group, .rt-DataListItem";
 
 /** La lignée dépliée : une entrée par volume précédée de son année, chacune l'élément de la
  * Liste, sans piste ; `onPoint` : l'entrée survolée ou au focus (undefined : aucune). */

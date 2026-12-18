@@ -3,6 +3,7 @@
 // fiche : components/ListNode.tsx).
 
 import type { ScaleTime } from "d3-scale";
+import type { CSSProperties } from "react";
 import { type Links, lineage } from "../lib/query/lineage.ts";
 import type { SubgraphNode } from "../lib/query/types.ts";
 import type { LoadedVolume } from "../lib/query/volume.ts";
@@ -56,7 +57,7 @@ export function TimeAxis({ x }: { x: ScaleTime<number, number> }) {
 
 /** La piste d'une ligne : la lignée en barre continue, un trait par lien, en contour sur les
  * années sans annuaire (`empty`), et une pastille par entrée ; `pointed`, l'entrée survolée dans la
- * lignée dépliée, marquée. */
+ * lignée dépliée, marquée (au papier, sur la barre en vélin). */
 export function Track({
   steps,
   empty,
@@ -66,8 +67,10 @@ export function Track({
   empty: Time["empty"];
   pointed?: string;
 }) {
+  // le rail court du bord de la bande jusqu'à la première entrée (CSS)
+  const style = { "--from": `${steps[0]?.at ?? 0}%` } as CSSProperties;
   return (
-    <span className="track" aria-hidden="true">
+    <span className="track" aria-hidden="true" style={style}>
       {steps
         .slice(1)
         .flatMap((s, i) =>

@@ -209,7 +209,6 @@ summary::-webkit-details-marker {
 /* Une ligne, bornée à sa colonne, « … » si le texte est trop long (entier ailleurs : fiche,
    nœud seul) */
 .path li,
-.text-section .label,
 .text-out_of_scope .label,
 .tree-label {
   display: inline-block;
@@ -220,7 +219,7 @@ summary::-webkit-details-marker {
   vertical-align: top;
 }
 
-:is(.path, .text-section, .text-out_of_scope) .printed {
+:is(.path, .text-out_of_scope) .printed {
   white-space: nowrap;
 }
 
@@ -544,7 +543,7 @@ details[open] > summary .chevron {
    bande */
 .detail {
   box-sizing: border-box;
-  scroll-margin-top: calc((var(--depth, 0) + 2) * var(--heading-height));
+  scroll-margin-top: calc(var(--bar-h) + var(--stuck, 0px));
   margin-bottom: var(--space-2);
   padding: var(--space-4) calc(100% - var(--strip) + var(--strip-pad)) var(--space-1)
     var(--strip-pad);
@@ -574,16 +573,18 @@ details[open] > summary .chevron {
 }
 
 /* Intitulé fixé (ligne d'une rubrique, premier nœud de son contenu) : en haut tant que la
-   rubrique est visible, sous l'en-tête et ceux de ses parentes ; sa fiche n'est pas fixée.
+   rubrique est visible, sous l'en-tête et ceux de ses parentes (--top, mesuré :
+   components/NodeList.tsx, car un intitulé long revient à la ligne) ; sa fiche n'est pas fixée.
    Centré, en capitales espacées, un trait court dessous (plus long et plus noir pour une
    rubrique du premier niveau) ; l'encre dans la marge cache ce qui y défile dessous. */
 .section > .node:first-child > .line {
   position: sticky;
-  top: calc((var(--depth) + 1) * var(--heading-height));
+  top: var(--top, calc((var(--depth) + 1) * var(--heading-height)));
   z-index: calc(10 - var(--depth));
-  height: var(--heading-height);
+  min-height: var(--heading-height);
   align-items: start;
   padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
   background: linear-gradient(to right, var(--line-bg) var(--strip), var(--encre) 0);
 }
 
@@ -598,6 +599,7 @@ details[open] > summary .chevron {
 
 .section > .node:first-child > .line .text {
   text-align: center;
+  text-wrap: balance;
   letter-spacing: 0.05em;
 }
 
@@ -655,6 +657,7 @@ details[open] > summary .chevron {
 /* sous un intitulé, la colonne monte jusqu'au haut de sa ligne (malgré sa marge intérieure) */
 .list .section > .node:first-child > .line > .track::before {
   top: calc(-0.3rem - var(--line-pad-y));
+  bottom: calc(-0.3rem - var(--line-pad-y));
 }
 
 .tick,
@@ -663,12 +666,13 @@ details[open] > summary .chevron {
   position: absolute;
 }
 
-/* années de l'axe, claires sur l'encre, en chiffres elzéviriens */
+/* années de l'axe, nettes sur l'encre */
 .tick {
   transform: translateX(-50%);
   font-family: var(--serif);
-  font-variant-numeric: oldstyle-nums;
-  color: rgb(255 255 255 / 0.8);
+  font-size: var(--font-size-3);
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.92);
 }
 
 /* la lignée, une barre continue à hauteur de la première ligne du texte, au papier : un trait
@@ -697,16 +701,20 @@ details[open] > summary .chevron {
   transform: translateY(-50%);
 }
 
-.mark[data-pointed],
 .list :is(.row:hover, .node[open] > .row) :is(.mark, .link:not([data-empty])) {
   background: var(--velin);
 }
 
+.list .node[open] > .row .mark[data-pointed] {
+  background: var(--paper);
+}
+
+/* le rail, du bord de la bande à la première entrée (--from, components/Lineage.tsx) */
 .list .line:has(.mark) > .track::after {
   content: "";
   position: absolute;
   left: calc(-1 * (var(--gutter) + var(--space-3)));
-  right: 0;
+  right: calc(100% - var(--from));
   top: calc(0.5lh - 0.5px);
   height: 1px;
   background: rgb(255 255 255 / 0.13);
@@ -716,13 +724,11 @@ details[open] > summary .chevron {
   background: color-mix(in oklab, var(--velin) 70%, transparent);
 }
 
-/* tronçon d'un lien sur des années sans annuaire : des points légers, sur l'encre qui cache le
-   rail */
+/* tronçon d'un lien sur des années sans annuaire : des points légers */
 .link[data-empty] {
   --dot: rgb(252 250 244 / 0.45);
   background:
-    radial-gradient(circle, var(--dot) 0 1.1px, transparent 1.5px) 0 50% / 7px 100% repeat-x,
-    var(--encre);
+    radial-gradient(circle, var(--dot) 0 1.1px, transparent 1.5px) 0 50% / 7px 100% repeat-x;
 }
 
 .list :is(.row:hover, .node[open] > .row) .link[data-empty] {
