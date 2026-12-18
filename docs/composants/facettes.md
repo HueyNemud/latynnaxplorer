@@ -134,20 +134,6 @@ Les rubriques du volume ouvert. Une rubrique qui a des sous-rubriques est un
 | intitulés tels qu'imprimés | capitales forcées, intitulés corrigés |
 | le jaune pour ce qui est sélectionné, et rien d'autre | une couleur par composant |
 
-## Essais écartés
-
-- Panneaux repliables, carrousel de volumes ; arbre de tous les volumes à la
-  fois.
-- Rubrique cochée = ses seuls nœuds propres, ou « A sauf B ».
-- Case à cocher sur la carte d'un volume, boutons All ou Apply ; recliquer
-  la carte ouverte pour tout décocher (rien ne l'annonce).
-- Volume ouvert = toutes ses cases cochées, et aucune case = sélection
-  vide : contraire au standard des facettes, où rien de coché ne filtre
-  rien.
-- Sélection sur plusieurs volumes à la fois (un volume pas encore chargé
-  n'a pas de rubriques à cocher). Une entrée d'historique par case.
-- Sections en verre sombre (illisible) ou à liseré de couleur.
-
 ## Questions ouvertes
 
 - **Lecteur d'écran réel** : case dans un `summary` ; case couverte, qui

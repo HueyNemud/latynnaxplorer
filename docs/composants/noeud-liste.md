@@ -197,26 +197,6 @@ par `next/font` et servies avec le site.
 | éléments natifs (`<details>`) | script là où le navigateur suffit |
 | épaisseurs en pixels entiers | épaisseurs fractionnaires |
 
-## Essais écartés
-
-- Cartes de rubrique emboîtées ; guides de niveau (filet, coude, boule) et
-  retrait par niveau.
-- Bande teintée, bords ornés (grecque, torsade, Art nouveau), ombre portée
-  ou intérieure sur ses bords ; bande centrée sur la fenêtre (la poignée
-  déplaçait son bord gauche).
-- Filets de séparation, zébrage, bandeaux ; écart entre les lignes (gêne
-  la sélection du texte) ; relief au survol.
-- Lien « Open » sur chaque ligne et chemin cliquable : une seconde
-  navigation qui doublait les facettes.
-- Empans soulignés ; fonds colorés en permanence (« patchwork »), avec un
-  réglage pour les masquer ; table Subject / Description / Address.
-- Correspondances en gras (peu lisible, invisible sur les intitulés), en
-  texte iris (trop discret), sur un iris transparent (sa teinte change
-  avec l'empan : kaki sur le jaune).
-- Intitulés en petites capitales ; Didone (illisible au corps du texte),
-  Fira Sans, Noto Sans, Source Sans 3, IBM Plex Sans, EB Garamond.
-- Fiche en page à part ; fiche rendue d'avance pour chaque ligne.
-
 ## Questions ouvertes
 
 - **Lecteur d'écran réel** : certains épellent les mots courts en
