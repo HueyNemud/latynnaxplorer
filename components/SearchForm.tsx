@@ -99,15 +99,15 @@ export function SearchForm({ query }: { query: Query }) {
 const ZONE_BUTTONS = {
   subj: {
     label: "Subject",
-    color: "iris",
+    color: "teal",
     title: "Search in subjects: names of people and businesses",
   },
   desc: {
     label: "Description",
-    color: "jade",
+    color: "grass",
     title: "Search in descriptions: trades, titles, details",
   },
-  addr: { label: "Address", color: "tomato", title: "Search in addresses" },
+  addr: { label: "Address", color: "plum", title: "Search in addresses" },
   other: {
     label: "Other",
     color: "gray",
