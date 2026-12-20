@@ -12,3 +12,6 @@ next-env.d.ts
 
 # Volumes exportés pour le site en développement (scripts/export-volume.ts), tirés de data/
 public/volumes/
+
+# Croquis et images de travail, gardés hors du dépôt
+docs/sketches/
