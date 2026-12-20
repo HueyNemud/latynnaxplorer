@@ -40,7 +40,7 @@ dépendances, choix discutables).
 | 24, volume au focus | #42 | sélection limitée au volume au focus, `volume` dans l'URL, seul ce volume téléchargé ; case ronde sur la vignette au focus |
 | 25, Frise | #44 | liens `splink` exportés, lignées ; la Liste porte une colonne du temps (axe `d3-scale`, lignée en barre) à la place des pages ; une entrée liée déplie sa lignée ; vue collée aux panneaux et étirée à droite ; Export au bord droit |
 | 26, habillage | #45 | page à l'encre, bande de papier, Alegreya, barre en verre ; volumes en signets, Sections ; colonne du temps en marge avec poignée ; une seule couleur de sélection |
-| 27, sections et vues | à venir | Sections et la bande en une fenêtre, volume ouvert en onglet ; pile en carrousel et décennies ; onglets des vues ; barre en thème sombre, loupe et zones dans le champ ; papier et or |
+| 27, sections et vues | #46 | Sections et la bande en une fenêtre, volume ouvert en onglet ; pile en carrousel et décennies ; onglets des vues ; barre en thème sombre, loupe et zones dans le champ ; papier et or |
 
 ## Prochain : sprint 28, collection (`feat/collection`)
 
