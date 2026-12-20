@@ -1,4 +1,4 @@
-// Onglets des vues (docs/DESIGN.md), au bord droit de la page : la vue active au jaune ; Page et
+// Onglets des vues (docs/DESIGN.md), au bord droit de la page : la vue active au vermillon ; Page et
 // Map, pas encore faites, désactivées.
 
 import { FileIcon, ListBulletIcon, SewingPinIcon } from "@radix-ui/react-icons";

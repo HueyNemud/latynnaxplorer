@@ -112,7 +112,7 @@ export const Facets = memo(function Facets({
         {kids.length > 0 && <ChevronRightIcon className="chevron" aria-hidden="true" />}
         <Checkbox
           size="1"
-          color="yellow"
+          color="red"
           // couverte : cochée en pâle, sans nom (pas envoyée) ; un clic ne garde qu'elle
           variant={cover ? "soft" : "surface"}
           form={QUERY_FORM}

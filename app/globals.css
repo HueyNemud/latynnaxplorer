@@ -1,9 +1,8 @@
 /* Feuille de style unique, par-dessus celle de Radix Themes (app/layout.tsx) : seulement ce que
    Radix n'a pas. Ordre : jetons, base, texte imprimé, styles partagés (ce qui se répète d'un
    composant à l'autre, écrit une fois), puis chaque composant : barre, message, vue Liste et sa
-   colonne du temps, fiche, facettes, onglets des vues. Fiches de composant : docs/composants/. Sur l'encre, les
-   clairs et les ombres sont les blancs et les noirs transparents de Radix (--white-a*,
-   --black-a*). */
+   colonne du temps, fiche, facettes, onglets des vues. Fiches de composant : docs/composants/. Sur le
+   lin, les ombres et les fonds légers sont les noirs transparents de Radix (--black-a*). */
 
 /* ── Jetons ── */
 
@@ -15,17 +14,18 @@
   --default-font-family: var(--font-sans), system-ui, sans-serif;
   --serif: var(--font-serif), Georgia, serif;
 
-  /* Couleurs : la page à l'encre ; un seul papier (bande, signets, Sections) ; le vélin de la
-     colonne du temps survolée. Le jaune dit « sélectionné », et lui seul : un or clair, proche du
-     complémentaire de l'encre. Il remplace le jaune de Radix : color="yellow" et var(--yellow-*)
-     le prennent partout. */
-  --encre: #262a4d;
-  --paper: #f6f6f4;
-  --velin: #e4cf9c;
-  --yellow-9: oklch(0.89 0.13 90);
-  --yellow-10: oklch(0.85 0.13 90);
-  --yellow-11: oklch(0.64 0.12 88);
-  /* le fond des composants de Radix et des lignes est le papier ; la page, l'encre (body) */
+  /* Couleurs : la page au lin ; un seul papier (bande, signets, Sections, barre) ; les lignées
+     d'un brun-gris. Le vermillon dit « sélectionné », et lui seul ; pâli, il marque aussi la
+     ligne survolée, la rubrique cochée et le texte cherché. Il remplace le rouge de Radix :
+     color="red" et var(--red-*) le prennent partout. */
+  --lin: #e9e2d3;
+  --paper: #fffdf8;
+  --lineage: #a29579;
+  --red-9: #c8402a;
+  --red-10: #b63a26;
+  --red-11: #aa3624;
+  --red-pale: #fcece6;
+  /* le fond des composants de Radix et des lignes est le papier ; la page, le lin (body) */
   --color-background: var(--paper);
 
   /* mise en page : hauteur de la barre ; largeurs de la colonne des facettes (décennies, pile,
@@ -50,7 +50,7 @@
 /* ── Base ── */
 
 /* police, taille, interligne et couleur : ceux du thème ; la page (dans le thème, où sont nos
-   jetons) à l'encre, d'un grain léger de papier (bruit SVG) */
+   jetons) au lin, d'un grain léger de papier (bruit SVG) */
 body {
   margin: 0;
 }
@@ -59,7 +59,7 @@ main {
   min-height: 100vh;
   background:
     url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
-    var(--encre);
+    var(--lin);
 }
 
 /* Page (components/Explorer.tsx) : la hauteur de la fenêtre ; la barre en haut, sur toute la
@@ -156,18 +156,18 @@ summary::-webkit-details-marker {
 }
 
 .span-subj {
-  --hue: var(--iris-a4);
+  --hue: var(--teal-a4);
   font-variant: small-caps;
   font-weight: 600;
 }
 
 .span-desc {
-  --hue: var(--jade-a4);
+  --hue: var(--grass-a4);
   font-style: italic;
 }
 
 .span-addr {
-  --hue: var(--tomato-a4);
+  --hue: var(--plum-a4);
   color: var(--gray-11);
 }
 
@@ -179,11 +179,11 @@ summary::-webkit-details-marker {
   background: var(--hue);
 }
 
-/* Correspondance du texte cherché : fond jaune de surligneur, opaque, qui recouvre celui des
-   empans ; texte foncé, même hors champ (le gris n'y atteint pas 4,5:1) */
+/* Correspondance du texte cherché : le vermillon pâli, opaque, qui recouvre le fond des
+   empans ; texte foncé, même hors champ */
 .printed mark {
   color: var(--gray-12);
-  background: var(--yellow-9);
+  background: var(--red-pale);
   border-radius: 0.2em;
 }
 
@@ -244,7 +244,7 @@ details[open] > summary .chevron {
 
 /* ── Barre (components/Explorer.tsx) ── */
 
-/* L'encre sur toute la largeur, dans le thème sombre de Radix (champ, cases, boutons). Ses
+/* Le papier sur toute la largeur, une ombre légère dessous. Ses
    colonnes : celle des facettes, la recherche centrée au-dessus de la bande, puis le reste
    (décompte, export, réglages), qui garde au moins sa place, quitte à rétrécir la recherche. */
 .bar {
@@ -257,10 +257,10 @@ details[open] > summary .chevron {
     );
   align-items: center;
   padding-right: var(--space-5);
-  background: var(--encre);
+  background: var(--paper);
   box-shadow:
-    0 2px 4px var(--black-a4),
-    0 16px 36px -12px var(--black-a8);
+    0 1px 0 var(--black-a3),
+    0 8px 24px -12px var(--black-a5);
 }
 
 .search-form {
@@ -291,22 +291,22 @@ details[open] > summary .chevron {
   gap: var(--space-3);
 }
 
-/* décompte de la sélection, au jaune qui la désigne ; chiffres de même largeur et place gardée
+/* décompte de la sélection, au vermillon qui la désigne ; chiffres de même largeur et place gardée
    pour six chiffres : il change sur place */
 .count {
   min-width: 15ch;
   text-align: right;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--yellow-9);
+  color: var(--red-9);
 }
 
 /* ── Message (components/Message.tsx) ── */
 
-/* seul sur la page, à l'encre ; dans la vue, sur le papier, à la place de la bande */
+/* seul sur la page, au lin ; dans la vue, sur le papier, à la place de la bande */
 .message {
   min-height: 60vh;
-  color: #fff;
+  color: var(--gray-12);
 }
 
 .view > .message {
@@ -319,7 +319,7 @@ details[open] > summary .chevron {
 
 /* ── Vue Liste (components/NodeList.tsx, docs/composants/noeud-liste.md) ── */
 
-/* La bande : le texte sur le papier, qui flotte sur l'encre ; la colonne du temps à sa droite,
+/* La bande : le texte sur le papier, qui flotte sur le lin ; la colonne du temps à sa droite,
    dans la marge. En-tête (axe des années) et lignes, rubriques comprises : mêmes colonnes
    texte | piste, séparées par la marge intérieure de la bande et l'écart. */
 .list {
@@ -352,7 +352,7 @@ details[open] > summary .chevron {
   background: linear-gradient(
     to right,
     transparent var(--focus-x),
-    var(--white-a2) 0 calc(var(--focus-x) + var(--year)),
+    var(--black-a2) 0 calc(var(--focus-x) + var(--year)),
     transparent 0
   );
   pointer-events: none;
@@ -373,11 +373,11 @@ details[open] > summary .chevron {
   box-sizing: border-box;
   height: 1.6rem;
   align-items: center;
-  background: linear-gradient(to right, var(--paper) var(--strip), var(--encre) 0);
+  background: linear-gradient(to right, var(--paper) var(--strip), var(--lin) 0);
 }
 
 /* Poignée (components/NodeList.tsx) : contre le bord droit de la bande, sur toute la hauteur de la
-   Liste ; sa languette striée reste au milieu de la vue ; au survol ou au focus, en vélin, et un
+   Liste ; sa languette striée reste au milieu de la vue ; au survol ou au focus, en vermillon, et un
    filet marque la frontière qu'elle déplace */
 .grip {
   position: absolute;
@@ -409,16 +409,16 @@ details[open] > summary .chevron {
     radial-gradient(circle, var(--grip-dot) 0 1px, transparent 1.4px) 50% 0 / 6px 5px repeat-y,
     var(--grip);
   box-shadow: 0 1px 3px var(--black-a6);
-  --grip: var(--white-a6);
-  --grip-dot: var(--encre);
+  --grip: var(--black-a6);
+  --grip-dot: var(--lin);
 }
 
 .grip:is(:hover, :focus-visible)::before {
-  background: color-mix(in oklab, var(--velin) 55%, transparent);
+  background: color-mix(in oklab, var(--red-9) 55%, transparent);
 }
 
 .grip:is(:hover, :focus-visible)::after {
-  --grip: var(--velin);
+  --grip: var(--red-9);
 }
 
 /* Rubrique, contexte compris, à plat ; hors de l'écran, le navigateur ne la calcule ni ne la
@@ -458,13 +458,13 @@ details[open] > summary .chevron {
   );
 }
 
-/* survolée : son fond, et sa lignée au vélin (.mark, .gap, .rail) */
+/* survolée : le vermillon pâli, et sa lignée au vermillon (.mark, .gap, .rail) */
 .list .row:hover {
-  --text-bg: var(--gray-3);
-  --margin-bg: var(--white-a2);
-  --bar: var(--velin);
-  --dot: var(--velin);
-  --rail: color-mix(in oklab, var(--velin) 70%, transparent);
+  --text-bg: var(--red-pale);
+  --margin-bg: var(--black-a2);
+  --bar: var(--red-9);
+  --dot: var(--red-9);
+  --rail: color-mix(in oklab, var(--red-9) 70%, transparent);
 }
 
 .list .row .chevron {
@@ -527,14 +527,14 @@ details[open] > summary .chevron {
 /* Ouvert : ligne et fiche, une même bande sur toute la largeur, comme la ligne survolée */
 .list .node[open] > :is(.line, .detail) {
   --text-bg: var(--gray-2);
-  --margin-bg: var(--white-a2);
+  --margin-bg: var(--black-a2);
 }
 
 /* Intitulé fixé (ligne d'une rubrique, premier nœud de son contenu) : en haut tant que la
    rubrique est visible, sous l'en-tête et ceux de ses parentes (--top, mesuré :
    components/NodeList.tsx, car un intitulé long revient à la ligne) ; sa fiche n'est pas fixée.
    Centré, en capitales espacées, un trait court dessous (plus long et plus noir pour une
-   rubrique du premier niveau) ; l'encre, sous sa marge, cache ce qui y défile. */
+   rubrique du premier niveau) ; le lin, sous sa marge, cache ce qui y défile. */
 .section > .node:first-child > .line {
   --line-pad-y: 0.3rem;
   position: sticky;
@@ -542,7 +542,7 @@ details[open] > summary .chevron {
   z-index: calc(10 - var(--depth));
   min-height: var(--heading-height);
   align-items: start;
-  background-color: var(--encre);
+  background-color: var(--lin);
 }
 
 .text-section {
@@ -584,7 +584,7 @@ details[open] > summary .chevron {
   margin: 0 var(--space-3);
 }
 
-/* années de l'axe, nettes sur l'encre, en sans-serif comme tout ce qui est hors de la bande ; colonne du temps étroite : « An XII » sur deux lignes, puis
+/* années de l'axe, nettes sur le lin, en sans-serif comme tout ce qui est hors de la bande ; colonne du temps étroite : « An XII » sur deux lignes, puis
    une année sur deux */
 .columns > .track {
   container-type: inline-size;
@@ -599,7 +599,7 @@ details[open] > summary .chevron {
   line-height: 1;
   text-align: center;
   white-space: nowrap;
-  color: var(--white-a11);
+  color: var(--black-a11);
 }
 
 @container (max-width: 18rem) {
@@ -615,8 +615,8 @@ details[open] > summary .chevron {
   }
 }
 
-/* la lignée, à hauteur de la première ligne du texte, au papier : une case par entrée, large
-   d'une année, un filet entre deux ; vélin pour la ligne survolée et pour la case de
+/* la lignée, à hauteur de la première ligne du texte, en brun-gris : une case par entrée, large
+   d'une année, un filet entre deux ; vermillon pour la ligne survolée et pour la case de
    l'entrée survolée ou au focus dans la lignée dépliée. Un rail fin la relie au bord de la
    bande. */
 .mark,
@@ -630,11 +630,11 @@ details[open] > summary .chevron {
   width: calc(var(--year) - 2px);
   margin-left: 1px;
   border-radius: 2px;
-  background: var(--bar, var(--paper));
+  background: var(--bar, var(--lineage));
 }
 
 .mark[data-pointed] {
-  background: var(--velin);
+  background: var(--red-9);
 }
 
 /* le rail, du bord de la bande à la première entrée */
@@ -643,13 +643,13 @@ details[open] > summary .chevron {
   left: calc(-1 * (var(--gutter) + var(--space-3)));
   top: calc(0.5lh - 0.5px);
   height: 1px;
-  background: var(--rail, var(--white-a3));
+  background: var(--rail, var(--black-a3));
 }
 
 /* années entre deux entrées : des points légers, en nombre entier */
 .gap {
   background:
-    radial-gradient(circle, var(--dot, var(--white-a7)) 0 1.1px, transparent 1.5px) 0 50% / 7px 100%
+    radial-gradient(circle, var(--dot, var(--black-a7)) 0 1.1px, transparent 1.5px) 0 50% / 7px 100%
     round;
 }
 
@@ -727,11 +727,11 @@ details[open] > summary .chevron {
   background: none;
   font-size: var(--font-size-2);
   font-variant-numeric: tabular-nums;
-  color: var(--white-a8);
+  color: var(--black-a9);
 }
 
 .decades button:is(:hover, [aria-current]) {
-  color: #fff;
+  color: var(--gray-12);
 }
 
 .decades button:not(:last-child)::after {
@@ -739,17 +739,17 @@ details[open] > summary .chevron {
   width: 1px;
   height: 1.1rem;
   margin: 3px 0;
-  background: var(--white-a4);
+  background: var(--black-a4);
 }
 
 .decades button[aria-current]::after {
   width: 4px;
   border-radius: 2px;
-  background: var(--white-a11);
+  background: var(--black-a11);
 }
 
 /* Pile des volumes : un carrousel, fondu en haut et en bas, des flèches pour la faire défiler ;
-   à son bord droit, sur toute la hauteur, le liseré jaune de Sections (--edge), que l'onglet du
+   à son bord droit, sur toute la hauteur, le liseré vermillon de Sections (--edge), que l'onglet du
    volume ouvert interrompt */
 .pile {
   --edge: 3px;
@@ -759,7 +759,7 @@ details[open] > summary .chevron {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  box-shadow: inset calc(-1 * var(--edge)) 0 0 var(--yellow-9);
+  box-shadow: inset calc(-1 * var(--edge)) 0 0 var(--red-9);
 }
 
 .pile-step {
@@ -768,11 +768,11 @@ details[open] > summary .chevron {
   height: 1.5rem;
   border: 0;
   background: none;
-  color: var(--white-a9);
+  color: var(--black-a9);
 }
 
 .pile-step:hover {
-  color: #fff;
+  color: var(--gray-12);
 }
 
 .volume-cards {
@@ -795,12 +795,10 @@ details[open] > summary .chevron {
   );
 }
 
-/* Signet : le papier, coins gauches arrondis, une languette (--flag) près du bord gauche, grise,
-   jaune pour le volume ouvert ; sa droite passe sous le liseré. Au survol, il s'avance vers la
-   gauche, sa droite ne bouge pas. */
+/* Signet : le papier, coins gauches arrondis, un filet et une ombre légère qui le détachent du
+   lin ; sa droite passe sous le liseré. Au survol, il s'avance vers la gauche, sa droite ne
+   bouge pas. */
 .volume-card {
-  --flag: var(--gray-6);
-  --flag-h: 1.7rem;
   position: relative;
   flex: none;
   height: 3.1rem;
@@ -813,9 +811,10 @@ details[open] > summary .chevron {
   line-height: 1;
   text-align: left;
   color: var(--gray-12);
-  background:
-    linear-gradient(var(--flag), var(--flag)) 0.6rem 50% / 3px var(--flag-h) no-repeat,
-    var(--paper);
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 1px var(--black-a4),
+    0 1px 2px var(--black-a3);
   transition: margin-left 0.15s;
 }
 
@@ -823,16 +822,15 @@ details[open] > summary .chevron {
   margin-left: -0.3rem;
 }
 
-/* Le volume ouvert : un onglet de Sections, au premier plan, qui déborde à gauche ; son contour
-   jaune rejoint le liseré par deux congés (coins arrondis de l'encre, le papier au-delà) */
+/* Le volume ouvert : un onglet de Sections, au premier plan, qui déborde à gauche, plein de
+   vermillon ; il rejoint le liseré par deux congés pleins (un quart de disque de lin découpé) */
 .volume-card[aria-current] {
-  --flag: var(--yellow-9);
-  --flag-h: 2.1rem;
   z-index: 1;
   height: 3.9rem;
   margin: 0 0 0 -0.6rem;
-  border: var(--edge) solid var(--yellow-9);
-  border-right: 0;
+  color: #fff;
+  background: var(--red-9);
+  box-shadow: none;
 }
 
 .volume-card[aria-current]::before,
@@ -840,26 +838,26 @@ details[open] > summary .chevron {
   content: "";
   position: absolute;
   right: 0;
-  box-sizing: border-box;
   width: var(--tab-r);
   height: var(--tab-r);
-  border: 0 solid var(--yellow-9);
-  border-right-width: var(--edge);
-  --fill: calc(var(--tab-r) / 2);
 }
 
 .volume-card[aria-current]::before {
   top: calc(-1 * var(--tab-r));
-  border-bottom-width: var(--edge);
-  border-bottom-right-radius: var(--tab-r);
-  box-shadow: var(--fill) var(--fill) 0 var(--fill) var(--paper);
+  background: radial-gradient(
+    circle at 0 0,
+    transparent var(--tab-r),
+    var(--red-9) calc(var(--tab-r) + 0.5px)
+  );
 }
 
 .volume-card[aria-current]::after {
   bottom: calc(-1 * var(--tab-r));
-  border-top-width: var(--edge);
-  border-top-right-radius: var(--tab-r);
-  box-shadow: var(--fill) calc(-1 * var(--fill)) 0 var(--fill) var(--paper);
+  background: radial-gradient(
+    circle at 0 100%,
+    transparent var(--tab-r),
+    var(--red-9) calc(var(--tab-r) + 0.5px)
+  );
 }
 
 /* rang du volume ouvert dans la pile */
@@ -869,7 +867,7 @@ details[open] > summary .chevron {
   font-size: var(--font-size-2);
   font-weight: 400;
   line-height: 1.2;
-  color: var(--gray-11);
+  opacity: 0.8;
 }
 
 /* Sections : le papier, l'en-tête, puis l'arbre qui défile dedans ; un filet la sépare de la
@@ -915,9 +913,9 @@ details[open] > summary .chevron {
   gap: var(--space-2);
 }
 
-/* cochée : le jaune de la sélection, pâli */
+/* cochée : le vermillon pâli */
 .tree-line:has([role="checkbox"][data-state="checked"]) {
-  background: color-mix(in oklab, var(--yellow-9) 30%, transparent);
+  background: var(--red-pale);
 }
 
 .tree-line[data-zero] {
@@ -931,20 +929,20 @@ details[open] > summary .chevron {
   background: var(--gray-a4);
 }
 
-/* décompte, sa jauge dessous : sa part du plus grand (--w, components/Facets.tsx), à l'or de la
-   sélection */
+/* décompte, sa jauge dessous : sa part du plus grand (--w, components/Facets.tsx), au vermillon
+   de la sélection, un peu foncé */
 .tree-count {
   font-variant-numeric: tabular-nums;
   min-width: 2.75rem;
   padding-bottom: 2px;
   text-align: right;
   background:
-    linear-gradient(to left, var(--yellow-11) var(--w, 0%), var(--gray-a3) 0) bottom right / 100%
-    2px no-repeat;
+    linear-gradient(to left, var(--red-11) var(--w, 0%), var(--gray-a3) 0) bottom right / 100% 2px
+    no-repeat;
 }
 
 /* ── Onglets des vues (components/ViewTabs.tsx) : au bord droit, icône et nom ; la vue active
-   au jaune ; les vues pas encore faites, désactivées ── */
+   au vermillon ; les autres sur le papier ; les vues pas encore faites, désactivées ── */
 .view-tabs {
   grid-area: 2 / 3;
   z-index: 1;
@@ -966,11 +964,14 @@ details[open] > summary .chevron {
   height: 4.25rem;
   margin-right: -0.75rem;
   padding-right: 0.75rem;
-  border: 1px solid var(--white-a4);
+  border: 0;
   border-radius: var(--radius-4);
   font-size: var(--font-size-2);
-  color: #fff;
-  background: var(--white-a2);
+  color: var(--gray-12);
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 1px var(--black-a4),
+    0 1px 2px var(--black-a3);
 }
 
 .view-tab svg {
@@ -979,17 +980,17 @@ details[open] > summary .chevron {
 }
 
 .view-tab:hover:not(:disabled) {
-  background: var(--white-a3);
+  background: var(--gray-2);
 }
 
 .view-tab[aria-current] {
-  color: var(--encre);
-  border-color: var(--yellow-9);
-  background: var(--yellow-9);
+  color: #fff;
+  background: var(--red-9);
+  box-shadow: none;
 }
 
 .view-tab:disabled {
-  color: var(--white-a7);
+  color: var(--black-a7);
 }
 
 /* ── Écrans étroits (sous 1430 px) : Export réduit à ses icônes (le nom reste dans l'info-bulle

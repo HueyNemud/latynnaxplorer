@@ -40,7 +40,7 @@ Relevé sur 1807 (22 158 nœuds) :
 ## Anatomie
 
 ```
-│            bande (papier)                │   ┊   colonne du temps (encre)
+│            bande (papier)                │   ┊   colonne du temps (lin)
 │                                          │   ┊  XII XIII 1805 1806 1807 1808
 │      MAIRIES DU CANTON DE PARIS.         │   ┊                      ▒      ← intitulé fixé
 │      ────                                │   ┊                      ▒
@@ -86,9 +86,9 @@ Relevé sur 1807 (22 158 nœuds) :
 
 | Libellé | Typographie | Couleur à la demande |
 |---|---|---|
-| SUBJ | petites capitales grasses | iris `--iris-a4` |
-| DESC | italique | jade `--jade-a4` |
-| ADDR | gris `--gray-11` | tomate `--tomato-a4` |
+| SUBJ | petites capitales grasses | sarcelle `--teal-a4` |
+| DESC | italique | vert `--grass-a4` |
+| ADDR | gris `--gray-11` | prune `--plum-a4` |
 
 La couleur d'un empan ne paraît que sur la ligne survolée, sur la ligne
 ouverte et sa fiche, ou dans toute la Liste quand le bouton de sa zone est
@@ -98,7 +98,7 @@ arrondis, texte non décalé).
 **Correspondances** du texte cherché (`lib/text/matches.ts`) : les mêmes
 que celles qui sélectionnent, texte plié et zones fouillées, ramenées aux
 positions du texte brut ; dans toute ligne, contexte compris. Chacune est
-un `<mark>` sur le jaune de la sélection (`--yellow-9`) : opaque, il recouvre le fond de l'empan et se lit pareil sur
+un `<mark>` sur le vermillon pâli (`--red-pale`) : opaque, il recouvre le fond de l'empan et se lit pareil sur
 tous ; texte `--gray-12`, même hors champ.
 
 **Chevron** : dans la marge de toute ligne survolée ou ouverte (tout nœud
@@ -118,8 +118,8 @@ place (`docs/DESIGN.md`, « Liste et temps »).
 
 | État | Rendu |
 |---|---|
-| Survol | la ligne prend le fond `--gray-3`, sa marge s'éclaircit, ses cases passent au vélin |
-| Ouvert | ligne et fiche forment une seule bande, fond `--gray-2`, jusque dans la colonne du temps ; les cases restent au papier, celle de l'entrée survolée ou au focus dans la lignée passe au vélin |
+| Survol | la ligne prend le vermillon pâli, sa marge fonce un peu, ses cases passent au vermillon |
+| Ouvert | ligne et fiche forment une seule bande, fond `--gray-2`, jusque dans la colonne du temps ; les cases restent en brun-gris, celle de l'entrée survolée ou au focus dans la lignée passe au vermillon |
 
 Un clic dans le vide d'une fiche ouverte (entre les champs, dans la colonne
 du temps) la replie, sauf en fin de sélection de texte.
@@ -135,7 +135,7 @@ au survol ou au dépliage. Pas de transition.
   en deux morceaux jointifs, la ligne et la fiche, de même fond.
 - **Un fond en deux parts** : un dégradé net, sous le texte (`--text-bg`)
   et dans la marge (`--margin-bg`) ; chaque état ne change que ces deux
-  couleurs. Un intitulé fixé a en plus l'encre sous sa marge : rien ne
+  couleurs. Un intitulé fixé a en plus le lin sous sa marge : rien ne
   transparaît de ce qui défile dessous.
 - **Volume au focus** : une seule bande claire (`.list::after`) sur toute
   la hauteur de la Liste, par-dessus la colonne du temps.
@@ -156,7 +156,7 @@ au survol ou au dépliage. Pas de transition.
 
 ## Jetons
 
-Ceux du thème Radix (accent iris, gris mauve) ; `app/globals.css` ne
+Ceux du thème Radix (accent iris, gris sable) ; `app/globals.css` ne
 définit que ce que Radix n'a pas. Texte et texte atténué ≥ 4,5:1
 sur le papier, sur `--gray-2` et sur les fonds des empans.
 
