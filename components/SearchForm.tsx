@@ -1,8 +1,8 @@
 "use client";
 
-// Formulaire de la requête (docs/SCENARIOS.md) : le volume interrogé, les boutons des zones, le
-// champ soudé à son bouton Search, et les cases des facettes, rattachées par l'attribut `form`
-// (components/Facets.tsx).
+// Formulaire de la requête (docs/SCENARIOS.md) : le volume interrogé, le bouton Search (une loupe)
+// soudé au début du champ, les boutons des zones dans le champ, et les cases des facettes,
+// rattachées par l'attribut `form` (components/Facets.tsx).
 
 import { Cross2Icon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { Box, Button, Flex, IconButton, TextField } from "@radix-ui/themes";
@@ -37,10 +37,20 @@ export function SearchForm({ query }: { query: Query }) {
           }}
         >
           {query.volume !== undefined && <input type="hidden" name="volume" value={query.volume} />}
-          {/* clé : des boutons neufs à chaque requête, comme le champ */}
-          <ZoneToggles key={zones?.join()} zones={zones} live={text !== undefined} />
-          <Flex flexGrow="1" flexBasis="16rem" minWidth="16rem">
-            <Box flexGrow="1" minWidth="0">
+          {/* la loupe envoie la recherche, soudée au début du champ */}
+          <Flex flexGrow="1">
+            <IconButton
+              type="submit"
+              size="3"
+              variant="surface"
+              color="gray"
+              className="search-submit"
+              title="Search"
+              aria-label="Search"
+            >
+              <MagnifyingGlassIcon aria-hidden="true" />
+            </IconButton>
+            <Box flexGrow="1">
               {/* clé : un champ neuf à chaque texte, même quand une navigation garde la page */}
               <TextField.Root
                 key={text}
@@ -50,7 +60,7 @@ export function SearchForm({ query }: { query: Query }) {
                 type="search"
                 name="text"
                 defaultValue={text}
-                placeholder="Search"
+                placeholder="Search in selected sections…"
                 autoComplete="off"
                 spellCheck={false}
               >
@@ -71,12 +81,12 @@ export function SearchForm({ query }: { query: Query }) {
                     </IconButton>
                   </TextField.Slot>
                 )}
+                <TextField.Slot side="right">
+                  {/* clé : des boutons neufs à chaque requête, comme le champ */}
+                  <ZoneToggles key={zones?.join()} zones={zones} live={text !== undefined} />
+                </TextField.Slot>
               </TextField.Root>
             </Box>
-            <Button type="submit" size="3" variant="surface" color="gray" className="search-submit">
-              <MagnifyingGlassIcon aria-hidden="true" />
-              Search
-            </Button>
           </Flex>
         </form>
       </Flex>
@@ -84,18 +94,30 @@ export function SearchForm({ query }: { query: Query }) {
   );
 }
 
-/** Bouton de chaque zone : libellé et infobulle ; son voyant a la teinte de ses empans dans la
- * Liste (.zone-* et .span-* dans app/globals.css). */
+/** Bouton de chaque zone : libellé, infobulle, et la couleur de ses empans dans la Liste (.span-*
+ * dans app/globals.css). */
 const ZONE_BUTTONS = {
-  subj: { label: "Subject", title: "Search in subjects: names of people and businesses" },
-  desc: { label: "Description", title: "Search in descriptions: trades, titles, details" },
-  addr: { label: "Address", title: "Search in addresses" },
-  other: { label: "Other", title: "Search in the rest: section headings, page headers" },
+  subj: {
+    label: "Subject",
+    color: "iris",
+    title: "Search in subjects: names of people and businesses",
+  },
+  desc: {
+    label: "Description",
+    color: "jade",
+    title: "Search in descriptions: trades, titles, details",
+  },
+  addr: { label: "Address", color: "tomato", title: "Search in addresses" },
+  other: {
+    label: "Other",
+    color: "gray",
+    title: "Search in the rest: section headings, page headers",
+  },
 } as const satisfies Record<Zone, object>;
 
-/** Boutons des zones où chercher, enfoncés pour celles de la requête (toutes sans zone) ; le
- * formulaire envoie les zones enfoncées avec le texte. `live` : un texte est cherché, un clic
- * relance aussitôt la recherche ; sinon il n'envoie rien. */
+/** Boutons des zones où chercher, dans le champ : enfoncés (fond teinté) pour celles de la requête
+ * (toutes sans zone), relâchés sans fond ; le formulaire envoie les zones enfoncées avec le texte.
+ * `live` : un texte est cherché, un clic relance aussitôt la recherche ; sinon il n'envoie rien. */
 function ZoneToggles({
   zones = ZONES,
   live,
@@ -112,10 +134,10 @@ function ZoneToggles({
           <Button
             key={z}
             type="button"
-            size="3"
-            variant="outline"
-            color="gray"
-            className={`zone zone-${z}`}
+            size="1"
+            variant={on ? "soft" : "outline"}
+            color={ZONE_BUTTONS[z].color}
+            className={`zone-${z}`}
             aria-pressed={on}
             title={ZONE_BUTTONS[z].title}
             onClick={(event) => {

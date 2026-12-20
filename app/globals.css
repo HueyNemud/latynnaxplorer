@@ -1,7 +1,7 @@
 /* Feuille de style unique, par-dessus celle de Radix Themes (app/layout.tsx) : seulement ce que
    Radix n'a pas. Ordre : jetons, base, texte imprimé, styles partagés (ce qui se répète d'un
    composant à l'autre, écrit une fois), puis chaque composant : barre, message, vue Liste et sa
-   colonne du temps, fiche, facettes. Fiches de composant : docs/composants/. Sur l'encre, les
+   colonne du temps, fiche, facettes, onglets des vues. Fiches de composant : docs/composants/. Sur l'encre, les
    clairs et les ombres sont les blancs et les noirs transparents de Radix (--white-a*,
    --black-a*). */
 
@@ -10,31 +10,29 @@
 /* Couleurs, espacements, rayons, ombres, tailles : ceux du thème Radix. Ici, seulement nos
    jetons qui servent plusieurs fois, définis sur le thème, où les variables de Radix existent. */
 .radix-themes {
-  /* Alegreya (next/font, app/layout.tsx) : sans-serif pour l'interface, serif pour le texte
-     imprimé (vue, fiche, cartes des volumes) */
+  /* Alegreya (next/font, app/layout.tsx) : serif pour le texte imprimé (la bande : vue et fiche),
+     sans-serif pour tout le reste */
   --default-font-family: var(--font-sans), system-ui, sans-serif;
   --serif: var(--font-serif), Georgia, serif;
 
-  /* Couleurs : la page à l'encre ; un seul papier (bande, cartes, Sections) ; le vélin de la
-     colonne du temps survolée. Le jaune dit « sélectionné », et lui seul : le complémentaire
-     exact de l'encre (teinte 97 contre 277, en OKLCH), assez peu saturé pour ne pas crier. Il
-     remplace le jaune de Radix : color="yellow" et var(--yellow-*) le prennent partout. */
+  /* Couleurs : la page à l'encre ; un seul papier (bande, signets, Sections) ; le vélin de la
+     colonne du temps survolée. Le jaune dit « sélectionné », et lui seul : un or clair, proche du
+     complémentaire de l'encre. Il remplace le jaune de Radix : color="yellow" et var(--yellow-*)
+     le prennent partout. */
   --encre: #262a4d;
-  --paper: #fcfaf4;
+  --paper: #f6f6f4;
   --velin: #e4cf9c;
-  --yellow-9: oklch(0.9 0.13 97);
-  --yellow-10: oklch(0.86 0.13 97);
-  --yellow-11: oklch(0.66 0.12 94);
+  --yellow-9: oklch(0.89 0.13 90);
+  --yellow-10: oklch(0.85 0.13 90);
+  --yellow-11: oklch(0.64 0.12 88);
   /* le fond des composants de Radix et des lignes est le papier ; la page, l'encre (body) */
   --color-background: var(--paper);
-  /* verre dépoli : la barre, la bande qui se charge */
-  --glass: blur(18px) saturate(1.5);
-  /* ombre de ce qui est posé sur l'encre */
-  --lift: 0 2px 4px var(--black-a4), 0 16px 36px -12px var(--black-a8);
 
-  /* mise en page : hauteur de la barre, largeur de la colonne des facettes */
+  /* mise en page : hauteur de la barre ; largeurs de la colonne des facettes (décennies, pile,
+     Sections) et de celle des onglets des vues */
   --bar-h: 3.75rem;
-  --facets: 27rem;
+  --facets: 29.5rem;
+  --views: 5.25rem;
 
   /* lignes (Liste, arbre des facettes) : marges intérieures horizontale et verticale ; icônes
      (@radix-ui/react-icons, dessinées sur 15 × 15 : à cette taille, elles restent nettes) */
@@ -65,14 +63,11 @@ main {
 }
 
 /* Page (components/Explorer.tsx) : la hauteur de la fenêtre ; la barre en haut, sur toute la
-   largeur ; sous elle, les facettes à gauche, par-dessus la vue, qui prend toute la page et passe
-   sous la barre (en verre, on la voit défiler dessous) */
+   largeur ; sous elle, les facettes à gauche, la vue, puis les onglets des vues au bord droit */
 .explorer {
-  /* la bande (vue Liste) : du bord des facettes, un peu à l'écart (--view-x), jusqu'à l'écart et
-     la colonne du temps (--track), à distance du bord de la fenêtre ; la recherche est alignée
-     dessus */
-  --view-x: calc(var(--facets) + var(--space-6));
-  --room: calc(100vw - var(--view-x) - var(--space-8));
+  /* la bande (vue Liste) : du bord des facettes jusqu'à l'écart et la colonne du temps (--track),
+     avant les onglets des vues ; la recherche est centrée dessus */
+  --room: calc(100vw - var(--facets) - var(--views) - var(--space-4));
   /* jusqu'au bord de la bande, où est la poignée (--grip-set, components/Explorer.tsx) ; par
      défaut, la colonne du temps et son écart : un tiers de la place. Au moins 10 rem ; au plus, ce
      qui laisse 28 rem au texte de la bande */
@@ -88,17 +83,17 @@ main {
   );
   --strip: calc(var(--room) - var(--gutter) - var(--track));
   display: grid;
-  grid-template-columns: var(--facets) minmax(0, 1fr);
+  grid-template-columns: var(--facets) minmax(0, 1fr) var(--views);
   grid-template-rows: var(--bar-h) minmax(0, 1fr);
   height: 100vh;
+  overflow-x: clip;
 }
 
-/* la vue défile seule, sous la barre ; ses intitulés fixés restent juste sous elle (Chromium et
-   Firefox comptent leur `top` depuis le bas de cette marge) */
+/* la vue défile seule, sous la barre, collée aux facettes : Sections et la bande forment une
+   fenêtre ; ses intitulés fixés restent en haut */
 .view {
-  grid-area: 1 / 1 / 3 / 3;
+  grid-area: 2 / 1 / 3 / 3;
   overflow-y: auto;
-  padding: var(--bar-h) 0 var(--space-6);
 }
 
 /* listes : rien de la typographie par défaut (le site n'a pas de listes à puces) */
@@ -107,6 +102,11 @@ ol {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* les boutons, la police de la page (ceux de Radix ont déjà la leur) */
+button {
+  font-family: inherit;
 }
 
 /* tout <summary> est une ligne dessinée par le site, sans le triangle du navigateur */
@@ -244,27 +244,42 @@ details[open] > summary .chevron {
 
 /* ── Barre (components/Explorer.tsx) ── */
 
-/* Verre sombre sur toute la largeur. Ses colonnes : celle des facettes, la recherche au-dessus
-   de la bande, puis le reste (décompte, export, réglages), qui garde au moins sa place, quitte à
-   rétrécir la recherche (fenêtre étroite : la colonne des facettes d'abord). */
+/* L'encre sur toute la largeur, dans le thème sombre de Radix (champ, cases, boutons). Ses
+   colonnes : celle des facettes, la recherche centrée au-dessus de la bande, puis le reste
+   (décompte, export, réglages), qui garde au moins sa place, quitte à rétrécir la recherche. */
 .bar {
-  grid-area: 1 / 1 / 2 / 3;
+  grid-area: 1 / 1 / 2 / 4;
   z-index: 20;
   display: grid;
-  grid-template-columns: minmax(0, var(--view-x)) minmax(min-content, var(--strip)) minmax(
+  grid-template-columns: minmax(0, var(--facets)) minmax(min-content, var(--strip)) minmax(
       max-content,
       1fr
     );
   align-items: center;
   padding-right: var(--space-5);
-  background: color-mix(in oklab, var(--encre) 72%, transparent);
-  backdrop-filter: var(--glass);
-  box-shadow: var(--lift);
+  background: var(--encre);
+  box-shadow:
+    0 2px 4px var(--black-a4),
+    0 16px 36px -12px var(--black-a8);
 }
 
 .search-form {
   grid-column: 2;
+  justify-self: center;
+  width: min(100%, 46rem);
   min-width: 0;
+}
+
+/* la loupe et le champ soudés : coins droits là où ils se touchent, un seul filet entre eux */
+.search-submit {
+  margin-right: -1px;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.search-input {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
 }
 
 .bar-end {
@@ -286,75 +301,6 @@ details[open] > summary .chevron {
   color: var(--yellow-9);
 }
 
-/* Boutons de la barre : un seul style, du texte clair dans un contour fin */
-.bar button {
-  color: #fff;
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--white-a4);
-}
-
-.bar button:hover {
-  background: var(--white-a2);
-}
-
-.bar button:disabled {
-  opacity: 0.4;
-}
-
-/* Boutons des zones (components/SearchForm.tsx) : estompés relâchés, creusés enfoncés ; un voyant
-   de la teinte des empans de la zone, plus soutenue, allumé seulement enfoncé (au papier pour Other,
-   sans empans) */
-.search-form .zone {
-  gap: var(--space-2);
-  padding: 0 var(--space-2);
-}
-
-.search-form .zone[aria-pressed="false"] {
-  color: var(--white-a8);
-}
-
-.search-form .zone[aria-pressed="true"] {
-  background: var(--black-a5);
-  box-shadow: inset 0 1px 3px var(--black-a7);
-}
-
-.zone::before {
-  content: "";
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--white-a4);
-}
-
-.zone[aria-pressed="true"]::before {
-  background: var(--hue, var(--paper));
-}
-
-.zone-subj {
-  --hue: var(--iris-8);
-}
-
-.zone-desc {
-  --hue: var(--jade-7);
-}
-
-.zone-addr {
-  --hue: var(--tomato-8);
-}
-
-/* le champ et le bouton Search soudés ; le champ, sur le papier jusqu'à son bord */
-.search-form .search-input {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-  background: var(--paper);
-  box-shadow: none;
-}
-
-.search-form .search-submit {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-}
-
 /* ── Message (components/Message.tsx) ── */
 
 /* seul sur la page, à l'encre ; dans la vue, sur le papier, à la place de la bande */
@@ -365,7 +311,7 @@ details[open] > summary .chevron {
 
 .view > .message {
   width: var(--strip);
-  margin-left: var(--view-x);
+  margin-left: var(--facets);
   border-radius: var(--radius-4);
   color: var(--gray-11);
   background: var(--paper);
@@ -381,7 +327,7 @@ details[open] > summary .chevron {
   isolation: isolate;
   width: calc(var(--strip) + var(--gutter) + var(--track));
   min-height: 100%;
-  margin-left: var(--view-x);
+  margin-left: var(--facets);
 }
 
 /* sur toute la hauteur de la Liste : la bande, dessous ; la case du volume au focus, par-dessus la
@@ -425,7 +371,7 @@ details[open] > summary .chevron {
   top: 0;
   z-index: 11;
   box-sizing: border-box;
-  height: var(--heading-height);
+  height: 1.6rem;
   align-items: center;
   background: linear-gradient(to right, var(--paper) var(--strip), var(--encre) 0);
 }
@@ -572,7 +518,7 @@ details[open] > summary .chevron {
 /* marge sous la fiche seulement : la ligne cliquée ne bouge pas ; le texte dans la bande */
 .detail {
   box-sizing: border-box;
-  scroll-margin-top: calc(var(--bar-h) + var(--stuck, 0px));
+  scroll-margin-top: var(--stuck, 0px);
   margin-bottom: var(--space-2);
   padding: var(--space-4) calc(100% - var(--strip) + var(--strip-pad)) var(--space-1)
     var(--strip-pad);
@@ -638,7 +584,7 @@ details[open] > summary .chevron {
   margin: 0 var(--space-3);
 }
 
-/* années de l'axe, nettes sur l'encre ; colonne du temps étroite : « An XII » sur deux lignes, puis
+/* années de l'axe, nettes sur l'encre, en sans-serif comme tout ce qui est hors de la bande ; colonne du temps étroite : « An XII » sur deux lignes, puis
    une année sur deux */
 .columns > .track {
   container-type: inline-size;
@@ -648,8 +594,7 @@ details[open] > summary .chevron {
   position: absolute;
   bottom: 0.4rem;
   transform: translateX(-50%);
-  font-family: var(--serif);
-  font-size: var(--font-size-3);
+  font-size: 1.0625rem;
   font-weight: 500;
   line-height: 1;
   text-align: center;
@@ -754,74 +699,188 @@ details[open] > summary .chevron {
 
 /* ── Facettes de structure (components/Facets.tsx, docs/composants/facettes.md) ── */
 
-/* Les cartes des volumes, collées au bord gauche de la page, puis Sections ; sous la barre,
-   chacun défile à part */
+/* Les décennies, la pile des volumes, puis Sections, collée à la bande ; sous la barre, chacun
+   défile à part */
 .facets {
   grid-area: 2 / 1;
   z-index: 1;
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-5);
   min-height: 0;
-  padding: var(--space-5) var(--space-5) var(--space-5) 0;
 }
 
-/* Cartes des volumes, comme des signets glissés dans un livre : une page de titre (l'année, un
-   double filet) et une languette au bord droit, grise, jaune pour le volume ouvert, dont la carte
-   sort de la pile ; les autres s'avancent un peu au survol */
+/* Décennies : un rail, son curseur (plus épais) sous la décennie du haut de la pile */
+.decades {
+  flex: none;
+  width: 3.75rem;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.decades button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--font-size-2);
+  font-variant-numeric: tabular-nums;
+  color: var(--white-a8);
+}
+
+.decades button:is(:hover, [aria-current]) {
+  color: #fff;
+}
+
+.decades button:not(:last-child)::after {
+  content: "";
+  width: 1px;
+  height: 1.1rem;
+  margin: 3px 0;
+  background: var(--white-a4);
+}
+
+.decades button[aria-current]::after {
+  width: 4px;
+  border-radius: 2px;
+  background: var(--white-a11);
+}
+
+/* Pile des volumes : un carrousel, fondu en haut et en bas, des flèches pour la faire défiler ;
+   à son bord droit, sur toute la hauteur, le liseré jaune de Sections (--edge), que l'onglet du
+   volume ouvert interrompt */
+.pile {
+  --edge: 3px;
+  --tab-r: 10px;
+  flex: none;
+  width: 8.25rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-shadow: inset calc(-1 * var(--edge)) 0 0 var(--yellow-9);
+}
+
+.pile-step {
+  display: grid;
+  place-items: center;
+  height: 1.5rem;
+  border: 0;
+  background: none;
+  color: var(--white-a9);
+}
+
+.pile-step:hover {
+  color: #fff;
+}
+
 .volume-cards {
+  position: relative;
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  width: 7.5rem;
-  flex: none;
+  padding: 3rem 0 3rem 1rem;
   overflow-y: auto;
   scrollbar-width: none;
+  /* fondu long, adouci d'un palier */
+  mask-image: linear-gradient(
+    transparent,
+    rgb(0 0 0 / 0.4) 1.75rem,
+    #000 3.5rem,
+    #000 calc(100% - 3.5rem),
+    rgb(0 0 0 / 0.4) calc(100% - 1.75rem),
+    transparent
+  );
 }
 
+/* Signet : le papier, coins gauches arrondis, une languette (--flag) près du bord gauche, grise,
+   jaune pour le volume ouvert ; sa droite passe sous le liseré. Au survol, il s'avance vers la
+   gauche, sa droite ne bouge pas. */
 .volume-card {
   --flag: var(--gray-6);
+  --flag-h: 1.7rem;
+  position: relative;
   flex: none;
-  height: 4.6rem;
-  padding: var(--space-2) 1rem var(--space-2) 0;
+  height: 3.1rem;
+  margin-right: var(--edge);
+  padding: 0 0 0 1.4rem;
   border: 0;
-  border-radius: 0 var(--radius-4) var(--radius-4) 0;
-  font: 1.2rem / 1.4 var(--serif);
-  text-align: right;
+  border-radius: var(--tab-r) 0 0 var(--tab-r);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1;
+  text-align: left;
   color: var(--gray-12);
-  background: linear-gradient(90deg, var(--paper) calc(100% - 0.55rem), var(--flag) 0);
-  transform: translateX(-1.9rem);
-  transition: transform 0.2s;
+  background:
+    linear-gradient(var(--flag), var(--flag)) 0.6rem 50% / 3px var(--flag-h) no-repeat,
+    var(--paper);
+  transition: margin-left 0.15s;
 }
 
-.volume-card:hover {
-  transform: translateX(-1.4rem);
+.volume-card:hover:not([aria-current]) {
+  margin-left: -0.3rem;
 }
 
+/* Le volume ouvert : un onglet de Sections, au premier plan, qui déborde à gauche ; son contour
+   jaune rejoint le liseré par deux congés (coins arrondis de l'encre, le papier au-delà) */
 .volume-card[aria-current] {
   --flag: var(--yellow-9);
-  transform: none;
-  box-shadow: var(--lift);
+  --flag-h: 2.1rem;
+  z-index: 1;
+  height: 3.9rem;
+  margin: 0 0 0 -0.6rem;
+  border: var(--edge) solid var(--yellow-9);
+  border-right: 0;
 }
 
-.volume-card::after {
+.volume-card[aria-current]::before,
+.volume-card[aria-current]::after {
   content: "";
-  display: block;
-  width: 2.2rem;
-  margin: var(--space-1) 0 0 auto;
-  border-top: 3px double var(--gray-8);
+  position: absolute;
+  right: 0;
+  box-sizing: border-box;
+  width: var(--tab-r);
+  height: var(--tab-r);
+  border: 0 solid var(--yellow-9);
+  border-right-width: var(--edge);
+  --fill: calc(var(--tab-r) / 2);
 }
 
-/* Sections : le papier, aux coins arrondis ; l'en-tête, puis l'arbre qui défile dedans */
+.volume-card[aria-current]::before {
+  top: calc(-1 * var(--tab-r));
+  border-bottom-width: var(--edge);
+  border-bottom-right-radius: var(--tab-r);
+  box-shadow: var(--fill) var(--fill) 0 var(--fill) var(--paper);
+}
+
+.volume-card[aria-current]::after {
+  bottom: calc(-1 * var(--tab-r));
+  border-top-width: var(--edge);
+  border-top-right-radius: var(--tab-r);
+  box-shadow: var(--fill) calc(-1 * var(--fill)) 0 var(--fill) var(--paper);
+}
+
+/* rang du volume ouvert dans la pile */
+.volume-number {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--font-size-2);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--gray-11);
+}
+
+/* Sections : le papier, l'en-tête, puis l'arbre qui défile dedans ; un filet la sépare de la
+   bande */
 .sections {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  width: 18rem;
-  max-height: 100%;
   overflow: hidden;
-  border-radius: var(--radius-5);
   background: var(--paper);
-  box-shadow: var(--lift);
+  border-right: 1px solid var(--gray-a5);
 }
 
 /* le titre, et Clear au bout si une rubrique est cochée */
@@ -856,6 +915,11 @@ details[open] > summary .chevron {
   gap: var(--space-2);
 }
 
+/* cochée : le jaune de la sélection, pâli */
+.tree-line:has([role="checkbox"][data-state="checked"]) {
+  background: color-mix(in oklab, var(--yellow-9) 30%, transparent);
+}
+
 .tree-line[data-zero] {
   opacity: 0.4;
 }
@@ -879,39 +943,73 @@ details[open] > summary .chevron {
     2px no-repeat;
 }
 
-/* ── Écrans étroits (sous 1430 px, la barre ne tient plus au-dessus de la bande et de la
-   frise) : facettes et Sections resserrées, boutons des zones réduits à leur voyant, Export à ses
-   icônes (le nom reste dans l'info-bulle et pour les lecteurs d'écran) ── */
+/* ── Onglets des vues (components/ViewTabs.tsx) : au bord droit, icône et nom ; la vue active
+   au jaune ; les vues pas encore faites, désactivées ── */
+.view-tabs {
+  grid-area: 2 / 3;
+  z-index: 1;
+  align-self: center;
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: calc(-1 * var(--bar-h));
+}
+
+.view-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 4.75rem;
+  height: 4.25rem;
+  margin-right: -0.75rem;
+  padding-right: 0.75rem;
+  border: 1px solid var(--white-a4);
+  border-radius: var(--radius-4);
+  font-size: var(--font-size-2);
+  color: #fff;
+  background: var(--white-a2);
+}
+
+.view-tab svg {
+  width: 20px;
+  height: 20px;
+}
+
+.view-tab:hover:not(:disabled) {
+  background: var(--white-a3);
+}
+
+.view-tab[aria-current] {
+  color: var(--encre);
+  border-color: var(--yellow-9);
+  background: var(--yellow-9);
+}
+
+.view-tab:disabled {
+  color: var(--white-a7);
+}
+
+/* ── Écrans étroits (sous 1430 px) : Export réduit à ses icônes (le nom reste dans l'info-bulle
+   et pour les lecteurs d'écran) ── */
 @media (max-width: 1430px) {
-  .radix-themes {
-    --facets: 24rem;
-  }
-
-  .sections {
-    width: 16.5rem;
-  }
-
-  .search-form .zone {
-    gap: 0;
-    padding: 0 var(--space-3);
-    font-size: 0;
-  }
-
   .bar .export {
     gap: var(--space-1);
     font-size: 0;
   }
 }
 
-/* pendant qu'une sélection se charge, la bande est sous un verre dépoli, comme celui de la barre,
-   au papier ; la barre, les facettes et la colonne du temps restent nettes */
+/* pendant qu'une sélection se charge, la bande est sous un verre dépoli, au papier ; la barre,
+   les facettes et la colonne du temps restent nettes */
 .explorer:has(> .facets[aria-busy="true"])::after {
   content: "";
   grid-area: 2 / 1 / 3 / 3;
   width: var(--strip);
-  margin-left: var(--view-x);
+  margin-left: var(--facets);
   background: color-mix(in oklab, var(--paper) 55%, transparent);
-  backdrop-filter: var(--glass);
+  backdrop-filter: blur(18px) saturate(1.5);
   animation: glass 0.15s;
 }
 

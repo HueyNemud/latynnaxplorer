@@ -30,6 +30,8 @@ Ce qui a été fait, en bref, le plus récent en haut ; le détail est dans
   vue ; le placer hors du texte coupé. Pas d'élément interactif dans un
   `<summary>` (Biome le croit statique : exception justifiée pour y
   suivre le survol).
+- **Boutons** : un `<button>` à nous ne prend pas la police de la page
+  (`font-family: inherit` dans la base) ; ceux de Radix ont la leur.
 - **CSS** : `calc()` refuse un `0` sans unité dans une somme ; épaisseurs en
   pixels entiers (1,5 px s'affiche tantôt sur 1, tantôt sur 2) ; Firefox
   fond la marge haute d'un premier enfant dans celle de son parent, et
@@ -74,6 +76,19 @@ Ce qui a été fait, en bref, le plus récent en haut ; le détail est dans
 - **Refactor CSS** : capturer chaque état (survol, ouvert, fixé, vide…) du
   build d'avant, puis comparer au pixel près après ; deux passages sur le
   même build disent d'abord si la comparaison est fiable.
+
+## 2026-12-21 — Sections et vues (sprint 27)
+
+- Maquettes dans le site, à partir de croquis et de propositions de
+  Gemini : Sections et la bande collées en une fenêtre sous la barre, le
+  volume ouvert en onglet ; pile de signets en carrousel et décennies,
+  pensées pour 120 à 130 volumes ; onglets des vues au bord droit.
+- Barre dans le thème sombre de Radix : la loupe soudée au début du champ,
+  les zones en boutons dans le champ ; plus de verre.
+- Papier presque neutre, or clair pour la sélection, sans-serif hors de la
+  bande.
+- CSS de la recherche réduit à presque rien ; feuille de style fondue et
+  simplifiée, vérifiée au pixel sur huit états dans Chromium.
 
 ## 2026-12-18 — Habillage (sprint 26)
 

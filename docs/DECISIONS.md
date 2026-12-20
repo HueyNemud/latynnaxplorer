@@ -96,11 +96,18 @@ de revenir.
   importée entière, et ses icônes (`@radix-ui/react-icons`) ;
   `app/globals.css` ne garde que ce que Radix n'a pas. Écartés sur maquette : Primer React, shadcn/ui (Tailwind obligatoire).
 - Habillage (`docs/DESIGN.md`, « Habillage ») : page à l'encre, un seul
-  papier ; une seule couleur, le jaune, dit « sélectionné » ; la bande de
-  la Liste est l'objet central, la colonne du temps une marge (un tiers par
-  défaut, poignée).
-- Superfamille Alegreya (serif pour le texte imprimé, sans-serif pour
-  l'interface), servie par `next/font`.
+  papier, presque neutre ; une seule couleur, un or clair, dit
+  « sélectionné » ; Sections et la bande forment une fenêtre sous la barre,
+  dont le volume ouvert est l'onglet ; la bande de la Liste est l'objet
+  central, la colonne du temps une marge (un tiers par défaut, poignée).
+- Superfamille Alegreya (serif pour le texte imprimé de la bande,
+  sans-serif pour tout le reste), servie par `next/font`.
+- Barre dans le thème sombre de Radix (`<Theme appearance="dark">`) plutôt
+  que des styles propres ; l'état d'un bouton dit par sa variante (zone
+  enfoncée : `soft` ; relâchée : `outline`). La loupe est le bouton Search,
+  soudée au début du champ ; les zones sont dans le champ.
+- Onglets des vues dès maintenant, au bord droit ; Page et Map désactivés
+  jusqu'à leur sprint.
 - Une seule navigation : seules les facettes et la recherche changent la
   sélection. Pas de `nuqs`.
 - Script assumé : sans lui, rien ne s'affiche.
@@ -145,12 +152,14 @@ de revenir.
 
 ## Facettes (`docs/composants/facettes.md`)
 
-- Cartes des volumes et Sections toujours ouvertes, sans panneau
-  repliable.
+- Pile des volumes et Sections toujours ouvertes, sans panneau
+  repliable (repli de Sections essayé, abandonné pour la fenêtre).
+- Pile pensée pour 120 à 130 volumes : signets bas, carrousel, décennies ;
+  décennies et flèches seulement quand elles servent.
 - Une rubrique cochée prend tout son sous-arbre ; « A sauf B » ne
   s'exprime pas en union de sous-arbres.
 - Chaque case s'applique aussitôt ; l'URL suit les cases sans les
   synchroniser.
-- Cliquer la carte d'un volume l'ouvre, sans rien cocher ; un bouton
+- Cliquer le signet d'un volume l'ouvre, sans rien cocher ; un bouton
   Clear décoche tout. Pas de bouton All : tout cocher revient à ne rien
   cocher.

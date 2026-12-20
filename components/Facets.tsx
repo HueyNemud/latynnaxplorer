@@ -1,10 +1,10 @@
 "use client";
 
-// Facettes de structure (docs/composants/facettes.md) : les cartes des volumes, puis Sections ; règles des
-// cases dans lib/facets/selection.ts. Les cases cochées sont l'état de ce composant, lu une fois
+// Facettes de structure (docs/composants/facettes.md) : la pile des volumes (components/VolumePile.tsx),
+// puis Sections ; règles des cases dans lib/facets/selection.ts. Les cases cochées sont l'état de ce composant, lu une fois
 // depuis l'URL, que l'URL suit ; elles appartiennent au formulaire de la recherche (attribut
 // `form`). Aucune case cochée ne filtre rien : tout le volume. Le volume au focus est celui de la
-// requête ; cliquer une autre carte ouvre ce volume : la page (components/Explorer.tsx) le charge,
+// requête ; cliquer un autre signet ouvre ce volume : la page (components/Explorer.tsx) le charge,
 // puis remonte les facettes.
 
 import { ChevronRightIcon } from "@radix-ui/react-icons";
@@ -29,9 +29,9 @@ import {
 } from "../lib/facets/selection.ts";
 import { type Query, queryUrl, sameSearch } from "../lib/query/query.ts";
 import type { FacetSection, Volume } from "../lib/query/types.ts";
-import { volumeName, volumeYear, yearLabel } from "../lib/query/volume.ts";
 import { plainText } from "../lib/text/segments.ts";
 import { go, QUERY_FORM } from "./SearchForm.tsx";
+import { VolumePile } from "./VolumePile.tsx";
 
 interface FacetsProps {
   /** tous les volumes de l'index */
@@ -159,27 +159,12 @@ export const Facets = memo(function Facets({
 
   return (
     <section className="facets" aria-label="Selection" aria-busy={loading || !ready}>
-      <div className="volume-cards">
-        {volumes.map((v) => {
-          const focused = v.id === focus;
-          return (
-            <button
-              key={v.id}
-              type="button"
-              className="volume-card"
-              aria-current={focused || undefined}
-              aria-label={volumeName(v)}
-              title={focused ? undefined : "Open this volume"}
-              // un autre volume : la même recherche, dans tout ce volume
-              onClick={() => {
-                if (!focused) go({ volume: v.id, text: query.text, zones: query.zones });
-              }}
-            >
-              {yearLabel(volumeYear(v))}
-            </button>
-          );
-        })}
-      </div>
+      {/* un autre volume : la même recherche, dans tout ce volume */}
+      <VolumePile
+        volumes={volumes}
+        focus={focus}
+        open={(v) => go({ volume: v.id, text: query.text, zones: query.zones })}
+      />
       <section className="sections" aria-labelledby="sections-title">
         <div className="sections-head">
           <Heading as="h2" size="3" id="sections-title">
