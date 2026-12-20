@@ -1,7 +1,7 @@
 # Composant : facettes de structure (volumes et rubriques)
 
-Les cartes des volumes et Sections, à gauche de la vue
-(`components/Facets.tsx`), qui déclinent « Facettes » et « Sélection et
+Les décennies, la pile des volumes (`components/VolumePile.tsx`) et
+Sections, à gauche de la vue (`components/Facets.tsx`), qui déclinent « Facettes » et « Sélection et
 focus » de `docs/DESIGN.md`. Règles des cases en fonctions pures :
 `lib/facets/selection.ts`. Contrôles de Radix Themes.
 
@@ -11,8 +11,8 @@ Relevé sur 1807 :
 
 | Constat | Conséquence |
 |---|---|
-| Quatre volumes aujourd'hui, des dizaines à terme | cartes en colonne étroite, qui défile |
-| Aucune image de volume (IIIF plus tard) | page de titre typographique : l'année, un double filet |
+| Quatre volumes aujourd'hui, 120 à 130 à terme | signets bas, en colonne étroite qui défile ; décennies pour s'y rendre |
+| Aucune image de volume (IIIF plus tard) | l'année seule sur le signet |
 | 603 rubriques, 43 au premier niveau, jusqu'à 149 sous une même rubrique, 7 niveaux | arbre replié par défaut, retrait simple |
 | Intitulés : 24 caractères en médiane, 197 au plus ; casse imprimée variable | une ligne, coupée par « … », entier en infobulle ; casse imprimée gardée |
 | Décomptes de 0 à 13 311 entrées | chiffres tabulaires, séparateur de milliers, alignés à droite ; 0 affiché, ligne estompée |
@@ -21,32 +21,40 @@ Relevé sur 1807 :
 ## Anatomie
 
 ```
-┌──────┐     ╭─────────────────────────────────╮
-│An XII░     │ Sections                  Clear │
-└──────┘     ├─────────────────────────────────┤
-┌──────────┐ │ › ☐ LISTES PARTICULIÈRES 13,311 │
-│     1807 ▌ │                          ══════ │
-└──────────┘ │   ☑ LISTE DE NON-COMM…    3,277 │
-┌──────┐     │ ⌄ ☑ ADMINISTRATION GÉN…     234 │
-│ 1808 ░     │     ▣ Conseiller d'état…      1 │
-└──────┘     ╰─────────────────────────────────╯
+       ⌃
+1800  ╭────────╮ ┃ Sections                  Clear
+ ┃    │▌An XII  ╲┃─────────────────────────────────
+1810  │ Vol.1/4  ┃ › ☐ LISTES PARTICULIÈRES 13,311
+ │    ╰────────╯ ┃                          ══════
+1820   ╭──────── ┃   ☑ LISTE DE NON-COMM…    3,277
+       │▏An XIII ┃ ⌄ ☑ ADMINISTRATION GÉN…     234
+       ╰──────── ┃     ▣ Conseiller d'état…      1
+       ⌄
 ```
 
-▌ languette du volume ouvert ; ☑ case cochée ; ▣ case couverte ; ══ jauge.
-Les cartes et l'arbre défilent chacun à part ; l'en-tête de Sections reste.
+▌ languette jaune du volume ouvert, ▏ grise des autres ; ┃ liseré jaune
+de Sections ; ☑ case cochée ; ▣ case couverte ; ══ jauge. La pile et
+l'arbre défilent chacun à part ; l'en-tête de Sections reste.
 
-## Carte de volume
+## Pile des volumes
 
-Un signet collé au bord gauche de la page, dans l'ordre des dates.
+Un signet par volume, dans l'ordre des dates ; leur droite passe sous le
+liseré jaune de Sections.
 
-- **Volume ouvert** (au focus : `volume` dans l'URL, sinon le premier) : sa
-  carte sort de la pile, languette jaune. Son nom (`volumeName`)
-  est le titre de l'onglet.
-- **Clic sur une autre carte** : ouvre ce volume, sans rubrique cochée,
-  donc entier (nouvelle entrée d'historique) ; recherche et zones gardées. Il est téléchargé s'il
-  ne l'est pas : Sections attend (Spinner).
-- **Clic sur la carte du volume ouvert** : sans effet.
-- **Survol** : la carte avance un peu.
+- **Volume ouvert** (au focus : `volume` dans l'URL, sinon le premier) :
+  son signet sort de la pile et devient l'onglet de Sections, au contour
+  jaune, avec son rang (« Vol. 1 / 4 »). Son nom (`volumeName`) est le
+  titre de l'onglet du navigateur.
+- **Clic sur un autre signet** : ouvre ce volume, sans rubrique cochée,
+  donc entier (nouvelle entrée d'historique) ; recherche et zones gardées.
+  Il est téléchargé s'il ne l'est pas : Sections attend (Spinner).
+- **Clic sur le signet du volume ouvert** : sans effet.
+- **Survol** : le signet s'avance vers la gauche.
+- **Carrousel** : la pile s'estompe en haut et en bas ; deux flèches la
+  font défiler d'un écran, seulement quand elle déborde.
+- **Décennies** : à gauche, un rail ; un clic fait défiler la pile jusqu'à
+  la décennie, dont le curseur suit le haut de la pile. Montrées à partir
+  de deux décennies.
 
 ## Sections
 
@@ -82,7 +90,7 @@ Les rubriques du volume ouvert. Une rubrique qui a des sous-rubriques est un
 |---|---|
 | Repos | Checkbox de Radix (taille 1), intitulé `--gray-12` |
 | Survol | fond `--gray-2` sur la ligne |
-| Cochée | Checkbox cochée, jaune |
+| Cochée | Checkbox cochée et ligne sur fond jaune pâle |
 | Couverte | Checkbox cochée en pâle (`soft`), cliquable |
 | Cochée en partie | tiret (`indeterminate`, « mixed » pour les lecteurs d'écran) |
 | En cours de lecture | fond `--gray-a4` |
@@ -115,15 +123,16 @@ Les rubriques du volume ouvert. Une rubrique qui a des sous-rubriques est un
 
 ## Accessibilité
 
-- Une `<section>` « Selection » contient les cartes et la `<section>`
-  Sections, nommée par son titre.
-- **Carte** : bouton nommé par son volume, `aria-current` pour celui qui est
-  ouvert.
+- Une `<section>` « Selection » contient les décennies (`<nav>`
+  « Decades »), la pile et la `<section>` Sections, nommée par son titre.
+- **Signet** : bouton nommé par son volume, `aria-current` pour celui qui
+  est ouvert ; flèches nommées (« Previous volumes », « Next volumes »),
+  cachées aussi pour les lecteurs d'écran quand la pile tient.
 - **Arbre** : listes emboîtées et `<details>` natifs ; chaque case nommée
   par l'intitulé, chaque `summary` par l'intitulé seul
   (`aria-labelledby`).
-- La sélection ne repose pas sur la couleur seule : coche dessinée, carte
-  sortie de la pile.
+- La sélection ne repose pas sur la couleur seule : coche dessinée, signet
+  sorti de la pile.
 
 ## À faire / à éviter
 

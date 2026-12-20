@@ -37,7 +37,7 @@ anglais (« Section », « Subject »…).
 | fiche | `detail` | un nœud montré en détail |
 | vue | — | la sélection disposée selon un domaine : Liste, Page, Carte |
 | focus | `focus` | ce que l'on regarde, sans changer la sélection |
-| facettes | `Facets` | les cartes des volumes et Sections, qui composent la sélection |
+| facettes | `Facets` | la pile des volumes et Sections, qui composent la sélection |
 | case | `checked` | la case à cocher d'une rubrique : cochée, couverte ou cochée en partie |
 | bande | `--strip` | le papier qui porte le texte de la Liste, à gauche de la colonne du temps |
 
@@ -96,7 +96,7 @@ indépendantes : **sélectionner** (des critères) et **afficher** (une vue).
 
 | Où | Sélection | Focus |
 |---|---|---|
-| Cartes des volumes | la carte sortie de la pile : le volume de la sélection ; sa languette est jaune | (le volume au focus) |
+| Pile des volumes | le signet en onglet de Sections : le volume de la sélection ; son contour est jaune | (le volume au focus) |
 | Sections | les cases des rubriques ; Clear les décoche toutes | la rubrique en cours de lecture dans la vue |
 | Vue Liste | ce qu'elle montre | le nœud déplié en sa fiche |
 | Vues côte à côte (plus tard) | la même pour toutes | partagé : le nœud au focus dans l'une l'est dans l'autre |
@@ -126,7 +126,7 @@ disparaît de la Liste : on ne pourrait pas l'y recocher). Les facettes
 servent à composer la sélection, la vue à la regarder. Premier domaine
 couvert : la Structure, volumes et rubriques (`docs/composants/facettes.md`).
 
-- À gauche : les cartes des volumes, Sections, puis la vue.
+- À gauche : les décennies, la pile des volumes, Sections, puis la vue.
 - Seules les facettes et la recherche changent la sélection : la Liste n'a
   aucun lien qui le fasse.
 - Un critère absent ne filtre rien (standard des facettes) : sans rubrique
@@ -142,56 +142,61 @@ Du caractère sans décoration : une page d'encre, sur laquelle est posé du
 papier. La bande est l'objet central, tout le reste s'organise autour.
 
 - **Deux fonds** : l'encre (`--encre`, un indigo très foncé, d'un grain
-  léger) pour la page ; un seul papier (`--paper`) pour la bande, les cartes
-  et Sections. Les listes denses sont toujours sur le papier.
-- **Une seule couleur dit « sélectionné »**, le jaune, complémentaire de
-  l'encre : cases, languette du volume, décompte, texte cherché ; plus
-  foncé (or) pour les jauges. Les actions (Search, Export) sont neutres.
+  léger) pour la page ; un seul papier (`--paper`, presque neutre) pour la
+  bande, les signets et Sections. Les listes denses sont toujours sur le
+  papier.
+- **Une fenêtre** : Sections et la bande, collées, de la barre au bas de
+  l'écran ; le volume ouvert en est l'onglet, et le liseré jaune de son
+  bord gauche.
+- **Une seule couleur dit « sélectionné »**, un or clair : cases, onglet
+  du volume ouvert, vue active, décompte, texte cherché ; plus foncé pour
+  les jauges. Les actions (Search, Export) sont neutres.
 - **Le vélin** (`--velin`) marque, dans la colonne du temps, la ligne
   survolée, la case de l'entrée survolée ou au focus dans une lignée
   dépliée, et la poignée.
 - **Les empans** se distinguent par la typographie ; leurs couleurs (iris,
   jade, tomate) ne viennent qu'à la demande.
-- **Polices** : Alegreya pour le texte imprimé, Alegreya Sans pour
-  l'interface.
+- **Polices** : Alegreya pour le texte imprimé (la bande), Alegreya Sans
+  pour tout le reste.
 
 ```
-┌───────────────────────────────────────────────────────────────────────┐
-│ barre (verre)         │ zones, champ, Search │  décompte, Export, ⚙    │
-├──────┬────────────────┼──────────────────────┼─────────────────────────┤
-│An XII│ Sections       │ bande                ┊ colonne du temps        │
-│ 1807▌│ arbre          │ (papier)             ┊ (dans la marge, encre)  │
-│ 1808 │                │                      ┊                         │
-└──────┴────────────────┴──────────────────────┴─────────────────────────┘
-  facettes (27 rem)       2/3 de ce qui reste  poignée  1/3
+┌───────────────────────────────────────────────────────────────────────────┐
+│ barre (encre)              │ ⌕ champ   zones │       décompte, Export, ⚙  │
+├────┬──────┬───────────────┬─────────────────┬──────────────────────┬──────┤
+│1800│An XII╲ Sections      │ bande           ┊ colonne du temps     │ List │
+│1810│ 1807 ▕ arbre         │ (papier)        ┊ (dans la marge,      │ Page │
+│    │ 1808 ▕               │                 ┊  encre)              │ Map  │
+└────┴──────┴───────────────┴─────────────────┴──────────────────────┴──────┘
+  facettes (29,5 rem)         2/3 de ce qui reste  poignée  1/3          vues
 ```
 
-- **La bande** part du bord des facettes ; la recherche est alignée dessus.
+- **La bande** part du bord de Sections ; la recherche est centrée dessus.
 - **La colonne du temps est une marge** : un tiers de la place par défaut.
   La **poignée** déplace la seule frontière entre les deux (glisser,
   flèches ; un double-clic partage la place en deux, le suivant revient au
   défaut) ; la largeur est mémorisée dans le navigateur.
-- **Fenêtre de moins de 1 430 px** : facettes resserrées (24 rem), boutons
-  des zones réduits à leur voyant, Export à ses icônes. Sous 1 100 px, rien n'est prévu
-  (`docs/IDEES.md`).
+- **Les onglets des vues**, au bord droit : la vue active au jaune ; Page
+  et Map, désactivés jusqu'à leur sprint.
+- **Fenêtre de moins de 1 430 px** : Export réduit à ses icônes. Sous
+  1 100 px, rien n'est prévu (`docs/IDEES.md`).
 
 ## Barre de la sélection et réglages
 
-Au-dessus des vues, sur toute la largeur, une barre en verre sombre ; les
-vues défilent dessous. Elle porte ce qui change ou emporte la sélection,
+Au-dessus des vues, sur toute la largeur, une barre à l'encre, dans le
+thème sombre de Radix. Elle porte ce qui change ou emporte la sélection,
 commun à toutes les vues, puis les réglages de l'application. Elle portera
 aussi les critères posés depuis une vue (secteur, période), pour les
 retirer de partout.
 
-- **Un seul style de bouton** : texte clair, même taille, contour fin ; seul
-  le champ est sur le papier.
-- **Un bouton par zone** (Subject, Description, Address, Other) : enfoncé,
-  la zone est fouillée et son voyant s'allume, à la teinte de ses empans
-  (blanc pour Other). Quand un texte est cherché, un clic relance la
-  recherche ; sans texte, il ne lance rien. Survolé ou au focus, il montre
-  les empans de sa zone dans toute la Liste.
-- **Le champ**, soudé à son bouton Search ; Entrée ou Search lance la
-  recherche, en gardant les rubriques cochées.
+- **Composants de Radix**, sans style propre : champ, boutons, menus.
+- **Le champ**, la loupe (le bouton Search) soudée à son début ; Entrée ou
+  la loupe lance la recherche, en gardant les rubriques cochées.
+- **Un bouton par zone** (Subject, Description, Address, Other), dans le
+  champ, à droite, à la couleur des empans de sa zone (gris pour Other) :
+  enfoncé, fond teinté, la zone est fouillée ; relâché, un contour. Quand
+  un texte est cherché, un clic relance la recherche ; sans texte, il ne
+  lance rien. Survolé ou au focus, il montre les empans de sa zone dans
+  toute la Liste.
 - **Le décompte** de la sélection (les lignes de l'export, sans le
   contexte), dont la place est gardée : il change sans rien déplacer.
 - **Export** ouvre le menu des formats (pour l'instant « Export to CSV ») ;
@@ -270,6 +275,6 @@ part.
 - **Composants** : ceux de Radix Themes, sur son thème (accent iris, gris
   mauve), et ses icônes (`@radix-ui/react-icons`) ; nos styles seulement
   pour ce que Radix n'a pas (bande, colonne du temps, arbre de Sections,
-  cartes), avec ses jetons.
+  pile des volumes, onglets des vues), avec ses jetons.
 - **La source à un clic** : depuis tout nœud, dans toute vue, la page
   d'origine est accessible.

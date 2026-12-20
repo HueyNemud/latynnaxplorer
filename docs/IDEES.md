@@ -39,7 +39,7 @@ d'ici.
 
 ## Facettes sur écran étroit
 
-- Sous 1 100 px, facettes (24 rem), bande et colonne du temps se serrent
+- Sous 1 100 px, facettes (29,5 rem), bande et colonne du temps se serrent
   trop : les facettes devraient se replier, et sur un téléphone passer
   par-dessus la vue (tiroir) ; la colonne du temps, se masquer.
 - Atteindre une rubrique dans la Liste depuis Sections : en attente, jugé
