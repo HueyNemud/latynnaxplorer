@@ -32,18 +32,18 @@ Relevé sur 1807 :
        ⌄
 ```
 
-▌ languette jaune du volume ouvert, ▏ grise des autres ; ┃ liseré jaune
-de Sections ; ☑ case cochée ; ▣ case couverte ; ══ jauge. La pile et
+▌ volume ouvert, plein de vermillon ; ┃ liseré vermillon de Sections ; ☑ case cochée ; ▣ case couverte ; ══ jauge. La pile et
 l'arbre défilent chacun à part ; l'en-tête de Sections reste.
 
 ## Pile des volumes
 
 Un signet par volume, dans l'ordre des dates ; leur droite passe sous le
-liseré jaune de Sections.
+liseré vermillon de Sections. Chacun est sur le papier, détaché du lin par
+un filet et une ombre légère.
 
 - **Volume ouvert** (au focus : `volume` dans l'URL, sinon le premier) :
-  son signet sort de la pile et devient l'onglet de Sections, au contour
-  jaune, avec son rang (« Vol. 1 / 4 »). Son nom (`volumeName`) est le
+  son signet sort de la pile et devient l'onglet de Sections, plein de
+  vermillon, avec son rang (« Vol. 1 / 4 »). Son nom (`volumeName`) est le
   titre de l'onglet du navigateur.
 - **Clic sur un autre signet** : ouvre ce volume, sans rubrique cochée,
   donc entier (nouvelle entrée d'historique) ; recherche et zones gardées.
@@ -90,7 +90,7 @@ Les rubriques du volume ouvert. Une rubrique qui a des sous-rubriques est un
 |---|---|
 | Repos | Checkbox de Radix (taille 1), intitulé `--gray-12` |
 | Survol | fond `--gray-2` sur la ligne |
-| Cochée | Checkbox cochée et ligne sur fond jaune pâle |
+| Cochée | Checkbox cochée (vermillon) et ligne sur le vermillon pâli |
 | Couverte | Checkbox cochée en pâle (`soft`), cliquable |
 | Cochée en partie | tiret (`indeterminate`, « mixed » pour les lecteurs d'écran) |
 | En cours de lecture | fond `--gray-a4` |
@@ -142,7 +142,7 @@ Les rubriques du volume ouvert. Une rubrique qui a des sous-rubriques est un
 | composants de Radix, case couverte en pâle, tiret pour une partie | contrôles dessinés à la main |
 | montrer toutes les rubriques, même à 0 | masquer les rubriques sans résultat |
 | intitulés tels qu'imprimés | capitales forcées, intitulés corrigés |
-| le jaune pour ce qui est sélectionné, et rien d'autre | une couleur par composant |
+| le vermillon pour ce qui est sélectionné, et rien d'autre | une couleur par composant |
 
 ## Questions ouvertes
 

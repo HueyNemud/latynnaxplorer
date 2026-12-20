@@ -96,13 +96,13 @@ indépendantes : **sélectionner** (des critères) et **afficher** (une vue).
 
 | Où | Sélection | Focus |
 |---|---|---|
-| Pile des volumes | le signet en onglet de Sections : le volume de la sélection ; son contour est jaune | (le volume au focus) |
+| Pile des volumes | le signet en onglet de Sections : le volume de la sélection, plein de vermillon | (le volume au focus) |
 | Sections | les cases des rubriques ; Clear les décoche toutes | la rubrique en cours de lecture dans la vue |
 | Vue Liste | ce qu'elle montre | le nœud déplié en sa fiche |
 | Vues côte à côte (plus tard) | la même pour toutes | partagé : le nœud au focus dans l'une l'est dans l'autre |
 
 La sélection se marque par des cases à cocher et une seule couleur, le
-jaune ; le focus par un état sorti ou ouvert ; le focus clavier (`:focus-visible`) garde le contour habituel.
+vermillon ; le focus par un état sorti ou ouvert ; le focus clavier (`:focus-visible`) garde le contour habituel.
 
 ## Fonctionnalités
 
@@ -138,34 +138,36 @@ couvert : la Structure, volumes et rubriques (`docs/composants/facettes.md`).
 
 ## Habillage
 
-Du caractère sans décoration : une page d'encre, sur laquelle est posé du
-papier. La bande est l'objet central, tout le reste s'organise autour.
+Du caractère sans décoration, dans l'esprit d'un registre : une page de
+lin, sur laquelle est posé du papier. La bande est l'objet central, tout le
+reste s'organise autour.
 
-- **Deux fonds** : l'encre (`--encre`, un indigo très foncé, d'un grain
-  léger) pour la page ; un seul papier (`--paper`, presque neutre) pour la
-  bande, les signets et Sections. Les listes denses sont toujours sur le
-  papier.
+- **Deux fonds** : le lin (`--lin`, beige, d'un grain léger) pour la page ;
+  un seul papier (`--paper`, crème) pour la bande, Sections, la barre, les
+  signets et les onglets des vues, ces deux derniers détachés du lin par un
+  filet et une ombre légère. Les listes denses sont toujours sur le papier.
 - **Une fenêtre** : Sections et la bande, collées, de la barre au bas de
-  l'écran ; le volume ouvert en est l'onglet, et le liseré jaune de son
-  bord gauche.
-- **Une seule couleur dit « sélectionné »**, un or clair : cases, onglet
-  du volume ouvert, vue active, décompte, texte cherché ; plus foncé pour
-  les jauges. Les actions (Search, Export) sont neutres.
-- **Le vélin** (`--velin`) marque, dans la colonne du temps, la ligne
-  survolée, la case de l'entrée survolée ou au focus dans une lignée
-  dépliée, et la poignée.
-- **Les empans** se distinguent par la typographie ; leurs couleurs (iris,
-  jade, tomate) ne viennent qu'à la demande.
+  l'écran ; le volume ouvert en est l'onglet, et le liseré vermillon de
+  son bord gauche.
+- **Une seule couleur dit « sélectionné »**, le vermillon (`--red-9`) :
+  cases, onglet du volume ouvert, vue active, décompte ; un peu plus foncé
+  pour les jauges. Pâli (`--red-pale`), il marque la ligne survolée, la
+  rubrique cochée et le texte cherché ; plein, dans la colonne du temps,
+  la lignée survolée, la case de l'entrée survolée ou au focus dans une
+  lignée dépliée, et la poignée. Les actions (Search, Export) sont neutres.
+- **Les lignées** sont d'un brun-gris (`--lineage`) sur le lin.
+- **Les empans** se distinguent par la typographie ; leurs couleurs
+  (sarcelle, vert, prune) ne viennent qu'à la demande.
 - **Polices** : Alegreya pour le texte imprimé (la bande), Alegreya Sans
   pour tout le reste.
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────┐
-│ barre (encre)              │ ⌕ champ   zones │       décompte, Export, ⚙  │
+│ barre (papier)             │ ⌕ champ   zones │       décompte, Export, ⚙  │
 ├────┬──────┬───────────────┬─────────────────┬──────────────────────┬──────┤
 │1800│An XII╲ Sections      │ bande           ┊ colonne du temps     │ List │
 │1810│ 1807 ▕ arbre         │ (papier)        ┊ (dans la marge,      │ Page │
-│    │ 1808 ▕               │                 ┊  encre)              │ Map  │
+│    │ 1808 ▕               │                 ┊  lin)                │ Map  │
 └────┴──────┴───────────────┴─────────────────┴──────────────────────┴──────┘
   facettes (29,5 rem)         2/3 de ce qui reste  poignée  1/3          vues
 ```
@@ -175,15 +177,15 @@ papier. La bande est l'objet central, tout le reste s'organise autour.
   La **poignée** déplace la seule frontière entre les deux (glisser,
   flèches ; un double-clic partage la place en deux, le suivant revient au
   défaut) ; la largeur est mémorisée dans le navigateur.
-- **Les onglets des vues**, au bord droit : la vue active au jaune ; Page
+- **Les onglets des vues**, au bord droit : la vue active au vermillon ; Page
   et Map, désactivés jusqu'à leur sprint.
 - **Fenêtre de moins de 1 430 px** : Export réduit à ses icônes. Sous
   1 100 px, rien n'est prévu (`docs/IDEES.md`).
 
 ## Barre de la sélection et réglages
 
-Au-dessus des vues, sur toute la largeur, une barre à l'encre, dans le
-thème sombre de Radix. Elle porte ce qui change ou emporte la sélection,
+Au-dessus des vues, sur toute la largeur, une barre de papier, une ombre
+légère dessous. Elle porte ce qui change ou emporte la sélection,
 commun à toutes les vues, puis les réglages de l'application. Elle portera
 aussi les critères posés depuis une vue (secteur, période), pour les
 retirer de partout.
@@ -225,7 +227,7 @@ piste. Il n'y a pas de vue Frise à part.
 - **Une entrée liée déplie sa lignée**, pas sa fiche : une entrée par
   volume précédée de son année, elle comprise, chacune l'élément de la
   Liste (sans piste) qui déplie sa fiche. L'entrée survolée ou au focus y
-  est marquée par sa case, en vélin. Les entrées des autres volumes sont du
+  est marquée par sa case, en vermillon. Les entrées des autres volumes sont du
   contexte : ni comptées ni exportées.
 - **Chargement** : la Liste paraît dès le volume au focus chargé ; les
   lignées, une fois tous les volumes et leurs liens arrivés.
@@ -254,7 +256,7 @@ détaillée (sa fiche). Le contenu (texte, empans) est porté par toutes.
 
 | Vue | Compacte | Fiche | Disponible |
 |---|---|---|---|
-| Liste | une ligne de texte imprimé, empans par la typographie, correspondances en jaune, sa lignée en cases sur sa piste ; une rubrique est marquée par son intitulé centré, fixé en haut | dépliée sous la ligne ; pour une entrée liée, sa lignée d'abord | maintenant |
+| Liste | une ligne de texte imprimé, empans par la typographie, correspondances en vermillon pâli, sa lignée en cases sur sa piste ; une rubrique est marquée par son intitulé centré, fixé en haut | dépliée sous la ligne ; pour une entrée liée, sa lignée d'abord | maintenant |
 | Page | la boîte du nœud sur sa page (vignette) | la page, boîte surlignée | ancres présentes, images à venir (IIIF) |
 | Carte | un point | le point dans son quartier | après le géocodage |
 
@@ -273,7 +275,7 @@ part.
 - **Vues** : une à la fois pour commencer, le focus pensé dès le départ
   comme partagé ; à terme, deux côte à côte (Liste + Page, Liste + Carte…).
 - **Composants** : ceux de Radix Themes, sur son thème (accent iris, gris
-  mauve), et ses icônes (`@radix-ui/react-icons`) ; nos styles seulement
+  sable), et ses icônes (`@radix-ui/react-icons`) ; nos styles seulement
   pour ce que Radix n'a pas (bande, colonne du temps, arbre de Sections,
   pile des volumes, onglets des vues), avec ses jetons.
 - **La source à un clic** : depuis tout nœud, dans toute vue, la page

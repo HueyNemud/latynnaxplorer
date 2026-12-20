@@ -63,7 +63,7 @@ d'ici.
 
 - Dans le menu des réglages : choix de densité (serré, normal, aéré).
 - Le numéro de la page en cours fixé en haut de la marge de la bande.
-- Détacher davantage la bande de la page d'encre : ombre portée, frises
+- Détacher davantage la bande de la page : ombre portée, frises
   gravées et ombre intérieure essayées sur maquettes, aucune retenue.
 - Sélection multiple de quelques entrées et actions groupées : à discuter
   avec l'export.

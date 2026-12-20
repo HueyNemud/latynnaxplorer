@@ -92,18 +92,20 @@ de revenir.
 - Une barre de la sélection (critères, export) commune à toutes les vues,
   puis les réglages (`docs/DESIGN.md`, « Barre de la sélection et
   réglages »).
-- Radix Themes pour toute l'interface (iris sur gris mauve), feuille
+- Radix Themes pour toute l'interface (iris sur gris sable), feuille
   importée entière, et ses icônes (`@radix-ui/react-icons`) ;
   `app/globals.css` ne garde que ce que Radix n'a pas. Écartés sur maquette : Primer React, shadcn/ui (Tailwind obligatoire).
-- Habillage (`docs/DESIGN.md`, « Habillage ») : page à l'encre, un seul
-  papier, presque neutre ; une seule couleur, un or clair, dit
-  « sélectionné » ; Sections et la bande forment une fenêtre sous la barre,
+- Habillage (`docs/DESIGN.md`, « Habillage ») : style clair, page de lin,
+  un seul papier, crème ; une seule couleur, le vermillon, dit
+  « sélectionné » (pâli pour le survol, la rubrique cochée et le texte
+  cherché). Choisi sur maquette parmi une douzaine de gammes, sombres et
+  claires (dont l'encre et l'or, et une proposition de Gemini) ; Sections et la bande forment une fenêtre sous la barre,
   dont le volume ouvert est l'onglet ; la bande de la Liste est l'objet
   central, la colonne du temps une marge (un tiers par défaut, poignée).
 - Superfamille Alegreya (serif pour le texte imprimé de la bande,
   sans-serif pour tout le reste), servie par `next/font`.
-- Barre dans le thème sombre de Radix (`<Theme appearance="dark">`) plutôt
-  que des styles propres ; l'état d'un bouton dit par sa variante (zone
+- Barre de papier, avec les composants de Radix sans style propre ;
+  l'état d'un bouton dit par sa variante (zone
   enfoncée : `soft` ; relâchée : `outline`). La loupe est le bouton Search,
   soudée au début du champ ; les zones sont dans le champ.
 - Onglets des vues dès maintenant, au bord droit ; Page et Map désactivés
@@ -124,7 +126,7 @@ de revenir.
   ne se distinguent que par leur texte.
 - Fiche rendue au premier dépliage.
 - Correspondances surlignées là où elles sélectionnent (texte plié, zones
-  fouillées), contexte compris, sur le jaune opaque de la sélection ; un empan reste un seul élément.
+  fouillées), contexte compris, sur le vermillon pâli, opaque ; un empan reste un seul élément.
 - Sélection montrée par tranches de 200 nœuds ; écartées : la pagination
   (lecture coupée) et la virtualisation (dépendance, mal accordée aux
   rubriques emboîtées et aux intitulés fixés).

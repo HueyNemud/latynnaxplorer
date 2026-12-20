@@ -77,6 +77,17 @@ Ce qui a été fait, en bref, le plus récent en haut ; le détail est dans
   build d'avant, puis comparer au pixel près après ; deux passages sur le
   même build disent d'abord si la comparaison est fiable.
 
+## 2026-12-21 — Gamme lin (sprint 28)
+
+- Une douzaine de gammes comparées sur le site (CSS en ligne, menu
+  d'essai) : l'encre et l'or, une proposition de Gemini, des gammes
+  sombres, claires, modernes et néon. Retenue : le lin et le vermillon,
+  en style clair.
+- Signets et onglets des vues sur le papier, détachés du lin par un filet ;
+  survol, rubrique cochée et texte cherché au vermillon pâli ; lignées
+  brun-gris ; barre sans thème sombre.
+- Vérifié par captures dans Chromium (huit états).
+
 ## 2026-12-21 — Sections et vues (sprint 27)
 
 - Maquettes dans le site, à partir de croquis et de propositions de
