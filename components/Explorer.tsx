@@ -1,12 +1,12 @@
 "use client";
 
-// Page d'exploration (docs/DESIGN.md) : les facettes, puis la barre et la vue. L'index des volumes
+// Page d'exploration (docs/DESIGN.md) : les facettes, puis la barre, la vue et les onglets des vues. L'index des volumes
 // est lu à l'arrivée, les fichiers dont la vue a besoin téléchargés quand on les demande
 // (useDownloads), puis la requête de l'URL résolue sur le volume au focus (explore).
 // Facettes et recherche changent l'URL par l'API History, sans recharger la
 // page ; Next garde useSearchParams à jour.
 
-import { Text, VisuallyHidden } from "@radix-ui/themes";
+import { Text, Theme, VisuallyHidden } from "@radix-ui/themes";
 import { useSearchParams } from "next/navigation";
 import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import { type Exploration, explore } from "../lib/query/explore.ts";
@@ -30,6 +30,7 @@ import { type GripPlace, NodeList } from "./NodeList.tsx";
 import { SearchForm } from "./SearchForm.tsx";
 import { Settings, useSetting } from "./Settings.tsx";
 import { useDownloads } from "./useDownloads.ts";
+import { ViewTabs } from "./ViewTabs.tsx";
 
 /** L'index, les adresses de ses fichiers rendues absolues (relatives à la sienne). */
 function absoluteIndex({ volumes, links }: VolumeIndex, url: string): VolumeIndex {
@@ -165,16 +166,17 @@ function Volumes({ index }: { index: VolumeIndex }) {
         focus={focused.id}
         ready={shown.volume === volume}
       />
-      {/* la barre, commune à toutes les vues : la recherche alignée sur la bande, au bord
-          droit le décompte de la sélection, l'export et les réglages de l'application */}
-      <div className="bar">
+      {/* la barre, commune à toutes les vues, dans le thème sombre de Radix (sur l'encre) : la
+          recherche centrée sur la bande, au bord droit le décompte de la sélection, l'export et
+          les réglages de l'application */}
+      <Theme appearance="dark" hasBackground={false} className="bar">
         <SearchForm query={shown.query} />
         <div className="bar-end">
           <Text className="count">{selection.length.toLocaleString("en")} selected</Text>
           <ExportButton selection={selection} volume={shown.volume} />
           <Settings outOfScope={outOfScope} onOutOfScope={setOutOfScope} />
         </div>
-      </div>
+      </Theme>
       <div className="view" onScroll={(event) => markReading(event.currentTarget)}>
         {selection.length === 0 ? (
           <Message>No match</Message>
@@ -190,6 +192,8 @@ function Volumes({ index }: { index: VolumeIndex }) {
           />
         )}
       </div>
+      {/* au bord droit, les onglets des vues */}
+      <ViewTabs />
     </div>
   );
 }
