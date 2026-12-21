@@ -830,6 +830,7 @@ details[open] > summary .chevron {
 }
 
 .volume-card:hover:not([aria-current]) {
+  cursor: pointer;
   margin-left: -0.3rem;
 }
 

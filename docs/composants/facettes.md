@@ -49,7 +49,8 @@ un filet et une ombre légère.
   donc entier (nouvelle entrée d'historique) ; recherche et zones gardées.
   Il est téléchargé s'il ne l'est pas : Sections attend (Spinner).
 - **Clic sur le signet du volume ouvert** : sans effet.
-- **Survol** : le signet s'avance vers la gauche.
+- **Survol** : le signet s'avance vers la gauche, curseur en main (sauf celui
+  du volume ouvert, sans effet au clic).
 - **Carrousel** : la pile s'estompe en haut et en bas ; deux flèches la
   font défiler d'un écran, seulement quand elle déborde.
 - **Décennies** : à gauche, un rail ; un clic fait défiler la pile jusqu'à
