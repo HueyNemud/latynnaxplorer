@@ -1,5 +1,3 @@
-"use client";
-
 // Bouton d'export de la barre de la sélection (docs/DESIGN.md, « Export ») : il ouvre le menu des
 // formats, pour l'instant CSV seul. Le fichier est fabriqué dans le navigateur au choix du format,
 // puis téléchargé ; inactif quand rien n'est sélectionné.

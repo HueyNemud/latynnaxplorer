@@ -1,5 +1,3 @@
-"use client";
-
 // Réglages de l'application (docs/DESIGN.md) : hors de l'URL, mémorisés dans le navigateur. Le
 // menu a une section générale, puis une par vue (aucune pour l'instant).
 

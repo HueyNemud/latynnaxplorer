@@ -1,5 +1,3 @@
-"use client";
-
 // Facettes de structure (docs/composants/facettes.md) : la pile des volumes (components/VolumePile.tsx),
 // puis Sections ; règles des cases dans lib/facets/selection.ts. Les cases cochées sont l'état de ce composant, que
 // l'URL suit ; relu dans l'URL quand elle change sans elles (retour arrière) ; elles appartiennent au formulaire de la recherche (attribut

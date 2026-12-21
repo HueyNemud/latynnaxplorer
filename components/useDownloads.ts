@@ -1,5 +1,3 @@
-"use client";
-
 // Téléchargement des fichiers JSON (index, volumes, liens) : chacun une fois, gardé décodé pour
 // un retour immédiat (docs/DECISIONS.md, « Requête »).
 

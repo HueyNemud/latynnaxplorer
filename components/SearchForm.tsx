@@ -1,5 +1,3 @@
-"use client";
-
 // Formulaire de la requête (docs/SCENARIOS.md) : le volume interrogé, le bouton Search (une loupe)
 // soudé au début du champ, les boutons des zones dans le champ, et les cases des facettes,
 // rattachées par l'attribut `form` (components/Facets.tsx).
