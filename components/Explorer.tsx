@@ -46,7 +46,7 @@ export function Explorer({ index }: { index: string }) {
   const urls = useMemo(() => [index], [index]);
   const { files, failed } = useDownloads(urls, absoluteIndex);
   const loaded = files.get(index);
-  if (failed) return <Message>The list of volumes could not be loaded.</Message>;
+  if (failed.has(index)) return <Message>The list of volumes could not be loaded.</Message>;
   if (loaded === undefined) return <Waiting />;
   if (loaded.volumes.length === 0) return <Message>No volume.</Message>;
   return <Volumes index={loaded} />;
@@ -133,7 +133,8 @@ function Volumes({ index }: { index: VolumeIndex }) {
 
   if (query === "bad-request") return <Message>Invalid query.</Message>;
   if (focused === undefined) return <Message>No volume has this identifier.</Message>;
-  if (failed) return <Message>The volume could not be loaded.</Message>;
+  // seul le volume au focus est indispensable : sans un autre, il ne manque que les lignées
+  if (failed.has(focused.url)) return <Message>The volume could not be loaded.</Message>;
   if (shown === undefined) return <Waiting />;
   if (shown === "not-found") return <Message>No node has this identifier.</Message>;
 

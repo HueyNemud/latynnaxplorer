@@ -6,15 +6,16 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Les fichiers demandés déjà téléchargés, par adresse, décodés par `decode` (qui
- * reçoit aussi l'adresse) ; `failed` dès qu'un téléchargement échoue. `decode` doit être stable (une fonction du module).
+ * Les fichiers demandés déjà téléchargés, par adresse, décodés par `decode` (qui reçoit aussi
+ * l'adresse) ; `failed` : les adresses dont le téléchargement a échoué, à l'appelant de dire si
+ * c'est grave. `decode` doit être stable (une fonction du module).
  */
 export function useDownloads<F, T>(
   urls: readonly string[],
   decode: (file: F, url: string) => T,
-): { files: ReadonlyMap<string, T>; failed: boolean } {
+): { files: ReadonlyMap<string, T>; failed: ReadonlySet<string> } {
   const [files, setFiles] = useState<ReadonlyMap<string, T>>(new Map());
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
   const requested = useRef(new Set<string>());
   useEffect(() => {
     for (const url of urls) {
@@ -26,7 +27,10 @@ export function useDownloads<F, T>(
           return response.json();
         })
         .then((file) => setFiles((files) => new Map(files).set(url, decode(file, url))))
-        .catch(() => setFailed(true));
+        .catch((error) => {
+          console.error(error);
+          setFailed((failed) => new Set(failed).add(url));
+        });
     }
   }, [urls, decode]);
   return { files, failed };
