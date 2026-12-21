@@ -28,8 +28,9 @@ import { Facets } from "./Facets.tsx";
 import { Message, Waiting } from "./Message.tsx";
 import { type GripPlace, NodeList } from "./NodeList.tsx";
 import { SearchForm } from "./SearchForm.tsx";
-import { Settings, useSetting } from "./Settings.tsx";
+import { Settings } from "./Settings.tsx";
 import { useDownloads } from "./useDownloads.ts";
+import { useSetting } from "./useSetting.ts";
 import { ViewTabs } from "./ViewTabs.tsx";
 
 /** L'index, les adresses de ses fichiers rendues absolues (relatives à la sienne). */
