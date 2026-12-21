@@ -49,7 +49,8 @@ un filet et une ombre légère.
   donc entier (nouvelle entrée d'historique) ; recherche et zones gardées.
   Il est téléchargé s'il ne l'est pas : Sections attend (Spinner).
 - **Clic sur le signet du volume ouvert** : sans effet.
-- **Survol** : le signet s'avance vers la gauche.
+- **Survol** : le signet s'avance vers la gauche, curseur en main (sauf celui
+  du volume ouvert, sans effet au clic).
 - **Carrousel** : la pile s'estompe en haut et en bas ; deux flèches la
   font défiler d'un écran, seulement quand elle déborde.
 - **Décennies** : à gauche, un rail ; un clic fait défiler la pile jusqu'à
@@ -111,11 +112,13 @@ Les rubriques du volume ouvert. Une rubrique qui a des sous-rubriques est un
 
 ## Implémentation : ce qui est inévitable
 
-- **État** : les cases cochées sont l'état du composant, lu une fois depuis
-  l'URL ; l'URL les suit, aucune synchronisation.
+- **État** : les cases cochées sont l'état du composant, et l'URL les suit ;
+  quand l'URL change sans elles (retour arrière), elles y sont relues, sauf
+  si un clic attend encore d'être appliqué.
 - **Case dans un `<summary>`** : cliquer la case ne déplie pas la rubrique.
-- **Rendu seulement quand il change** : les facettes (`memo`) ignorent les
-  rubriques de la requête, lues une seule fois.
+- **Rendu seulement quand il change** : les facettes (`memo`) ne sont
+  rendues de nouveau que si le volume, les rubriques cochées, la recherche
+  ou les décomptes changent.
 - **Rubrique en cours** écrite dans le DOM (`data-here`,
   `components/Explorer.tsx`), sans état : Sections ne se redessine pas
   pendant le défilement ; la rubrique repliée qui la contient est marquée

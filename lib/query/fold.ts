@@ -17,7 +17,6 @@ const SIMPLE: Record<string, string> = {
   Ð: "D",
   ð: "d",
   ı: "i",
-  ſ: "s",
   "«": "<<",
   "»": ">>",
   "‹": "<",
@@ -36,7 +35,6 @@ const SIMPLE: Record<string, string> = {
   "“": '"',
   "”": '"',
   "„": ",,",
-  "…": "...",
 };
 const SPECIAL = new RegExp(`[${Object.keys(SIMPLE).join("")}]`, "gu");
 

@@ -77,6 +77,22 @@ Ce qui a été fait, en bref, le plus récent en haut ; le détail est dans
   build d'avant, puis comparer au pixel près après ; deux passages sur le
   même build disent d'abord si la comparaison est fiable.
 
+## 2026-12-21 — Audit du code
+
+- Deux bugs corrigés : un volume secondaire qui ne se charge pas ne remplace
+  plus la page par un message (il ne manque que les lignées) ; au retour
+  arrière, les cases sont relues dans l'URL. Onglet actif lisible au survol.
+- Code mieux réparti, sans changement de comportement : `navigation.ts`
+  (seul à écrire l'URL), `useVolumes`, `useSetting`, `Grip` ; pile des
+  volumes simplifiée ; un seul `"use client"` ; remise à zéro des boutons et
+  papier des signets écrits une fois en CSS.
+- Choix faits main justifiés en commentaire (téléchargements, CSV, poignée,
+  signets, onglets, délai des cases) ; aucune dépendance ajoutée.
+- Vérifié avant et après : exports identiques à l'octet, 19 états identiques
+  au pixel dans Chromium. 128 tests.
+- Mesuré : un pas de la poignée coûte 35 à 40 ms, presque tout en recalcul
+  des styles (`docs/IDEES.md`).
+
 ## 2026-12-21 — Gamme lin (sprint 28)
 
 - Une douzaine de gammes comparées sur le site (CSS en ligne, menu

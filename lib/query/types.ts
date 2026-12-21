@@ -54,6 +54,6 @@ export interface FacetSection {
   parentId: string | null;
   /** intitulé tel que soduco le donne */
   text: string;
-  /** entrées du sous-arbre, la rubrique comprise, qui contiennent le texte cherché s'il y en a un */
+  /** entrées du sous-arbre, la rubrique comprise ; qui contiennent le texte cherché, s'il y en a */
   entries: number;
 }

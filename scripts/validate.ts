@@ -67,7 +67,8 @@ function conform<T>(validate: ValidateFunction<T>, data: unknown, file: string):
   throw new Error(`${file} : non conforme au schéma : ${errors.join(" ; ")}`);
 }
 
-/** Vérifie les trois fichiers d'un volume contre leur schéma, puis qu'ils décrivent le même volume. */
+/** Vérifie les trois fichiers d'un volume contre leur schéma, puis qu'ils décrivent le même
+ * volume. */
 export function validateVolume(files: {
   volume: unknown;
   document: unknown;

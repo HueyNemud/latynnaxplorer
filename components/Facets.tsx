@@ -1,11 +1,10 @@
-"use client";
-
-// Facettes de structure (docs/composants/facettes.md) : la pile des volumes (components/VolumePile.tsx),
-// puis Sections ; règles des cases dans lib/facets/selection.ts. Les cases cochées sont l'état de ce composant, lu une fois
-// depuis l'URL, que l'URL suit ; elles appartiennent au formulaire de la recherche (attribut
-// `form`). Aucune case cochée ne filtre rien : tout le volume. Le volume au focus est celui de la
-// requête ; cliquer un autre signet ouvre ce volume : la page (components/Explorer.tsx) le charge,
-// puis remonte les facettes.
+// Facettes de structure (docs/composants/facettes.md) : la pile des volumes
+// (components/VolumePile.tsx), puis Sections ; règles des cases dans lib/facets/selection.ts.
+// Les cases cochées sont l'état de ce composant, que l'URL suit ; relu dans l'URL quand elle change
+// sans elles (retour arrière). Elles appartiennent au formulaire de la recherche (attribut `form`).
+// Aucune case cochée ne filtre rien : tout le volume. Le volume au focus est celui de la requête ;
+// cliquer un autre signet ouvre ce volume : la page (components/Explorer.tsx) le charge, puis
+// remonte les facettes.
 
 import { ChevronRightIcon } from "@radix-ui/react-icons";
 import { Button, Checkbox, Flex, Heading, Spinner } from "@radix-ui/themes";
@@ -27,11 +26,15 @@ import {
   sectionTree,
   toggleSection,
 } from "../lib/facets/selection.ts";
-import { type Query, queryUrl, sameSearch } from "../lib/query/query.ts";
+import { type Query, sameSearch } from "../lib/query/query.ts";
 import type { FacetSection, Volume } from "../lib/query/types.ts";
 import { plainText } from "../lib/text/segments.ts";
-import { go, QUERY_FORM } from "./SearchForm.tsx";
+import { pushQuery, replaceQuery } from "./navigation.ts";
+import { QUERY_FORM } from "./SearchForm.tsx";
 import { VolumePile } from "./VolumePile.tsx";
+
+/** Attente après le dernier clic sur une case avant d'appliquer, en millisecondes. */
+const APPLY_DELAY = 100;
 
 interface FacetsProps {
   /** tous les volumes de l'index */
@@ -48,8 +51,8 @@ interface FacetsProps {
 }
 
 /**
- * Les cases cochées ne sont lues dans la requête qu'une fois : une requête qui n'en diffère que
- * par ses rubriques (l'URL qui suit les cases), aux mêmes décomptes, ne change rien aux facettes.
+ * Les mêmes facettes : même volume, mêmes rubriques cochées, même recherche, mêmes décomptes (la
+ * requête et les rubriques sont des objets neufs à chaque sélection).
  */
 function sameFacets(a: FacetsProps, b: FacetsProps): boolean {
   return (
@@ -57,6 +60,7 @@ function sameFacets(a: FacetsProps, b: FacetsProps): boolean {
     a.focus === b.focus &&
     a.ready === b.ready &&
     sameSearch(a.query, b.query) &&
+    a.query.subtree?.join() === b.query.subtree?.join() &&
     a.sections.length === b.sections.length &&
     a.sections.every((s, i) => s.id === b.sections[i]?.id && s.entries === b.sections[i]?.entries)
   );
@@ -70,16 +74,25 @@ export const Facets = memo(function Facets({
   ready,
 }: FacetsProps) {
   const tree = useMemo(() => sectionTree(sections), [sections]);
-  // les rubriques cochées, lues une fois depuis l'URL
+  // les rubriques cochées, d'abord celles de l'URL
   const [checked, setChecked] = useState(() => checkedOf(tree, query.subtree ?? []));
   // à l'arrivée, le chemin des rubriques cochées est déplié
   const [open] = useState(() => pathTo(tree, checked));
 
-  // appliquer : l'URL suit les cases, 100 ms après le dernier clic (des clics rapides donnent un
-  // seul calcul) ; la Liste passe sous un verre dès le clic, jusqu'à la nouvelle sélection
+  // appliquer : l'URL suit les cases, peu après le dernier clic (des clics rapides donnent un seul
+  // calcul) ; la Liste passe sous un verre dès le clic, jusqu'à la nouvelle sélection. Un simple
+  // setTimeout : useDeferredValue n'attend pas la fin des clics, et un seul délai ne justifie pas une
+  // bibliothèque.
   const [computing, startTransition] = useTransition();
   const [waiting, setWaiting] = useState(false);
   const loading = waiting || computing;
+  // l'URL a changé de rubriques : le plus souvent elle suit les cases, déjà à jour ; sinon (retour
+  // arrière) les cases la suivent, sauf si un clic plus récent attend d'être appliqué
+  const [subtree, setSubtree] = useState(query.subtree);
+  if (query.subtree !== subtree) {
+    setSubtree(query.subtree);
+    if (!waiting) setChecked(checkedOf(tree, query.subtree ?? []));
+  }
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const select = (next: Set<string>) => {
@@ -87,12 +100,11 @@ export const Facets = memo(function Facets({
     setWaiting(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      const url = queryUrl({ ...query, subtree: [...next] });
       startTransition(() => {
         setWaiting(false);
-        window.history.replaceState(null, "", url);
+        replaceQuery({ ...query, subtree: [...next] });
       });
-    }, 100);
+    }, APPLY_DELAY);
   };
   // jauge sous chaque décompte : sa part du plus grand, en racine carrée (les petits restent
   // visibles), au moins un trait
@@ -163,7 +175,7 @@ export const Facets = memo(function Facets({
       <VolumePile
         volumes={volumes}
         focus={focus}
-        open={(v) => go({ volume: v.id, text: query.text, zones: query.zones })}
+        open={(v) => pushQuery({ volume: v.id, text: query.text, zones: query.zones })}
       />
       <section className="sections" aria-labelledby="sections-title">
         <div className="sections-head">

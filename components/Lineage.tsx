@@ -18,7 +18,7 @@ export interface Time {
   loaded?: { links: Links; volumes: ReadonlyMap<string, LoadedVolume> };
 }
 
-/** Une entrée d'une lignée : son nœud, son volume, son année et le début de sa case sur la piste. */
+/** Une entrée d'une lignée : son nœud, son volume, son année, le début de sa case sur la piste. */
 export interface Step {
   node: SubgraphNode;
   volume: LoadedVolume;

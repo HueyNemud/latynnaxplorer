@@ -14,6 +14,11 @@ d'ici.
   chaque case de Radix pèse plusieurs composants. Si cela gêne : ne rendre
   que les cases qui changent.
 
+- Un pas de la poignée coûte 35 à 40 ms, dont 22 à 25 de recalcul des
+  styles : sa variable CSS (`--grip-set`), posée sur `.explorer`, est
+  héritée par toute la page. Le rendu React n'en prend que 2 à 3. Si cela
+  gêne : poser la variable plus bas (la barre et la vue), hors de Sections.
+
 ## Plusieurs volumes
 
 - Le nombre de résultats de chaque volume sur sa carte : il faudrait

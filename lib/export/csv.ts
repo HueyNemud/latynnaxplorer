@@ -1,11 +1,16 @@
 // Export de la sélection en CSV (docs/DESIGN.md, « Export ») : une ligne par nœud, dans l'ordre
-// de lecture ; une colonne par niveau de rubrique du chemin, une par libellé d'empan. Textes tels que soduco les donne. Fonction pure.
+// de lecture ; une colonne par niveau de rubrique du chemin, une par libellé d'empan. Textes tels
+// que soduco les donne. Fonction pure. Écrit sans bibliothèque : tout est déjà du texte, il ne
+// reste que la règle des guillemets (field).
 
 import type { SpanLabel, SubgraphNode } from "../query/types.ts";
 import { type LoadedVolume, pathOf } from "../query/volume.ts";
 
 /** Séparateur de plusieurs valeurs dans une case : empans de même libellé, pages. */
 const MANY = " | ";
+
+/** Marque d'ordre des octets, en tête du fichier. */
+const BOM = "\uFEFF";
 
 /**
  * Les nœuds sélectionnés, en CSV (RFC 4180, fins de ligne CRLF), précédé d'un BOM pour que les
@@ -50,7 +55,7 @@ export function selectionCsv(volume: LoadedVolume, selection: readonly SubgraphN
     spans(node, "ADDR"),
     [...new Set(node.anchors.map((a) => a.page))].join(MANY),
   ]);
-  return `﻿${[header, ...lines].map((line) => `${line.map(field).join(",")}\r\n`).join("")}`;
+  return `${BOM}${[header, ...lines].map((line) => `${line.map(field).join(",")}\r\n`).join("")}`;
 }
 
 /** Une case : entre guillemets, doublés, si elle contient une virgule, un guillemet ou un saut
