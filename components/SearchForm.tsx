@@ -9,14 +9,10 @@ import { Box, Button, Flex, IconButton, TextField } from "@radix-ui/themes";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { parseQuery, type Query, queryUrl, ZONES, type Zone } from "../lib/query/query.ts";
+import { pushQuery } from "./navigation.ts";
 
 /** Identifiant du formulaire de la requête, auquel les cases des facettes se rattachent. */
 export const QUERY_FORM = "query";
-
-/** Change la requête de l'URL, en une nouvelle entrée d'historique, sans recharger la page. */
-export function go(query: Query) {
-  window.history.pushState(null, "", queryUrl(query));
-}
 
 /** `query` : la requête de la sélection affichée ; effacer la recherche garde son volume et ses
  * rubriques, et oublie ses zones. */
@@ -33,7 +29,7 @@ export function SearchForm({ query }: { query: Query }) {
             const params = new URLSearchParams();
             for (const [name, value] of new FormData(event.currentTarget))
               if (typeof value === "string") params.append(name, value);
-            go(parseQuery(params));
+            pushQuery(parseQuery(params));
           }}
         >
           {query.volume !== undefined && <input type="hidden" name="volume" value={query.volume} />}
@@ -73,7 +69,7 @@ export function SearchForm({ query }: { query: Query }) {
                         aria-label="Clear search"
                         onClick={(event) => {
                           event.preventDefault();
-                          go(cleared);
+                          pushQuery(cleared);
                         }}
                       >
                         <Cross2Icon aria-hidden="true" />

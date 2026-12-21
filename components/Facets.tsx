@@ -27,10 +27,11 @@ import {
   sectionTree,
   toggleSection,
 } from "../lib/facets/selection.ts";
-import { type Query, queryUrl, sameSearch } from "../lib/query/query.ts";
+import { type Query, sameSearch } from "../lib/query/query.ts";
 import type { FacetSection, Volume } from "../lib/query/types.ts";
 import { plainText } from "../lib/text/segments.ts";
-import { go, QUERY_FORM } from "./SearchForm.tsx";
+import { pushQuery, replaceQuery } from "./navigation.ts";
+import { QUERY_FORM } from "./SearchForm.tsx";
 import { VolumePile } from "./VolumePile.tsx";
 
 interface FacetsProps {
@@ -95,10 +96,9 @@ export const Facets = memo(function Facets({
     setWaiting(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      const url = queryUrl({ ...query, subtree: [...next] });
       startTransition(() => {
         setWaiting(false);
-        window.history.replaceState(null, "", url);
+        replaceQuery({ ...query, subtree: [...next] });
       });
     }, 100);
   };
@@ -171,7 +171,7 @@ export const Facets = memo(function Facets({
       <VolumePile
         volumes={volumes}
         focus={focus}
-        open={(v) => go({ volume: v.id, text: query.text, zones: query.zones })}
+        open={(v) => pushQuery({ volume: v.id, text: query.text, zones: query.zones })}
       />
       <section className="sections" aria-labelledby="sections-title">
         <div className="sections-head">
