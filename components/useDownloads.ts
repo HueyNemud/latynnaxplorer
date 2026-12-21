@@ -1,5 +1,6 @@
 // Téléchargement des fichiers JSON (index, volumes, liens) : chacun une fois, gardé décodé pour
-// un retour immédiat (docs/DECISIONS.md, « Requête »).
+// un retour immédiat (docs/DECISIONS.md, « Requête »). Pas de bibliothèque (SWR, TanStack Query) :
+// ces fichiers ne changent pas pendant une visite, il n'y a rien à revalider ni à invalider.
 
 import { useEffect, useRef, useState } from "react";
 

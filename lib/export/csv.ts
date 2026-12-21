@@ -1,5 +1,7 @@
 // Export de la sélection en CSV (docs/DESIGN.md, « Export ») : une ligne par nœud, dans l'ordre
-// de lecture ; une colonne par niveau de rubrique du chemin, une par libellé d'empan. Textes tels que soduco les donne. Fonction pure.
+// de lecture ; une colonne par niveau de rubrique du chemin, une par libellé d'empan. Textes tels
+// que soduco les donne. Fonction pure. Écrit sans bibliothèque : tout est déjà du texte, il ne
+// reste que la règle des guillemets (field).
 
 import type { SpanLabel, SubgraphNode } from "../query/types.ts";
 import { type LoadedVolume, pathOf } from "../query/volume.ts";

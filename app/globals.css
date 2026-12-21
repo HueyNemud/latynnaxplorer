@@ -1,8 +1,8 @@
 /* Feuille de style unique, par-dessus celle de Radix Themes (app/layout.tsx) : seulement ce que
    Radix n'a pas. Ordre : jetons, base, texte imprimé, styles partagés (ce qui se répète d'un
    composant à l'autre, écrit une fois), puis chaque composant : barre, message, vue Liste et sa
-   colonne du temps, fiche, facettes, onglets des vues. Fiches de composant : docs/composants/. Sur le
-   lin, les ombres et les fonds légers sont les noirs transparents de Radix (--black-a*). */
+   colonne du temps, fiche, facettes, onglets des vues. Fiches de composant : docs/composants/.
+   Sur le lin, les ombres et les fonds légers sont les noirs transparents de Radix (--black-a*). */
 
 /* ── Jetons ── */
 
@@ -147,8 +147,9 @@ summary::-webkit-details-marker {
 }
 
 /* Empan : marqué par la typographie seule (sujet en petites capitales grasses, description en
-   italique, adresse en gris) ; sa couleur (--hue) sur un fond aux coins arrondis qui déborde un peu sans décaler le texte, seulement à la demande :
-   ligne survolée, ligne ouverte et sa fiche, bouton de sa zone survolé ou au focus. */
+   italique, adresse en gris) ; sa couleur (--hue) sur un fond aux coins arrondis qui déborde un
+   peu sans décaler le texte, seulement à la demande : ligne survolée, ligne ouverte et sa fiche,
+   bouton de sa zone survolé ou au focus. */
 .span {
   padding: 0.08em;
   margin: 0 -0.08em;
@@ -398,8 +399,8 @@ details[open] > summary .chevron {
 }
 
 /* Poignée (components/Grip.tsx) : contre le bord droit de la bande, sur toute la hauteur de la
-   Liste ; sa languette striée reste au milieu de la vue ; au survol ou au focus, en vermillon, et un
-   filet marque la frontière qu'elle déplace */
+   Liste ; sa languette striée reste au milieu de la vue ; au survol ou au focus, en vermillon, et
+   un filet marque la frontière qu'elle déplace */
 .grip {
   position: absolute;
   z-index: 12;
@@ -605,8 +606,8 @@ details[open] > summary .chevron {
   margin: 0 var(--space-3);
 }
 
-/* années de l'axe, nettes sur le lin, en sans-serif comme tout ce qui est hors de la bande ; colonne du temps étroite : « An XII » sur deux lignes, puis
-   une année sur deux */
+/* années de l'axe, nettes sur le lin, en sans-serif comme tout ce qui est hors de la bande ;
+   colonne du temps étroite : « An XII » sur deux lignes, puis une année sur deux */
 .columns > .track {
   container-type: inline-size;
 }
@@ -812,8 +813,8 @@ details[open] > summary .chevron {
   );
 }
 
-/* Signet : coins gauches arrondis ; sa droite passe sous le liseré. Au survol, il s'avance vers la gauche, sa droite ne
-   bouge pas. */
+/* Signet : coins gauches arrondis ; sa droite passe sous le liseré. Au survol, il s'avance vers la
+   gauche, sa droite ne bouge pas. */
 .volume-card {
   position: relative;
   flex: none;

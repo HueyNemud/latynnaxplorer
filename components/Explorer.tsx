@@ -1,10 +1,9 @@
 "use client";
 
-// Page d'exploration (docs/DESIGN.md) : les facettes, puis la barre, la vue et les onglets des vues. L'index des volumes
-// est lu à l'arrivée, les fichiers dont la vue a besoin téléchargés quand on les demande
-// (useDownloads), puis la requête de l'URL résolue sur le volume au focus (explore).
-// Facettes et recherche changent l'URL par l'API History, sans recharger la
-// page ; Next garde useSearchParams à jour.
+// Page d'exploration (docs/DESIGN.md) : les facettes, puis la barre, la vue et les onglets des
+// vues. L'index des volumes est lu à l'arrivée, les fichiers dont la vue a besoin téléchargés quand
+// on les demande (useVolumes), puis la requête de l'URL résolue sur le volume au focus (explore).
+// Facettes et recherche changent l'URL (components/navigation.ts), sans recharger la page.
 
 import { Text, VisuallyHidden } from "@radix-ui/themes";
 import { useSearchParams } from "next/navigation";
@@ -101,6 +100,8 @@ function Volumes({ index }: { index: VolumeIndex }) {
       throw error;
     }
   }, [query, volume, outOfScope]);
+  // état ajusté pendant le rendu (react.dev, « You Might Not Need an Effect ») : pas d'image où
+  // l'ancien résultat passerait pour le nouveau
   if (result !== undefined && result !== shown) setShown(result);
 
   if (query === "bad-request") return <Message>Invalid query.</Message>;
@@ -170,13 +171,16 @@ function Volumes({ index }: { index: VolumeIndex }) {
   );
 }
 
+/** Où lire dans la bande, en pixels depuis son bord gauche : dans la largeur de toute ligne. */
+const READING_X = 40;
+
 /** La rubrique en cours de lecture, celle du texte au tiers de la vue, marquée dans Sections
  * (data-here). Écrite dans le DOM, sans état : Sections ne se redessine pas à chaque défilement. */
 function markReading(scroller: HTMLElement) {
   const list = scroller.querySelector(".list")?.getBoundingClientRect();
   if (!list) return;
   const view = scroller.getBoundingClientRect();
-  const at = document.elementFromPoint(list.left + 40, view.top + view.height / 3);
+  const at = document.elementFromPoint(list.left + READING_X, view.top + view.height / 3);
   const id = at?.closest<HTMLElement>(".section")?.dataset.id;
   const line = id && document.getElementById(`tree-${id}`)?.closest(".tree-line");
   if (!line || line.matches("[data-here]")) return;

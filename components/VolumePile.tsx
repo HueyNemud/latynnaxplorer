@@ -1,6 +1,7 @@
 // Pile des volumes (docs/composants/facettes.md) : un signet par volume, le volume ouvert en onglet
 // de Sections ; à gauche, les décennies, pour aller vite dans une longue pile. Les décennies ne
-// sont montrées qu'à partir de deux, les flèches que si la pile déborde.
+// sont montrées qu'à partir de deux, les flèches que si la pile déborde. Des boutons natifs, pas
+// ceux de Radix : leur forme d'onglet, soudée à Sections, n'existe pas chez lui.
 
 import { ChevronDownIcon, ChevronUpIcon } from "@radix-ui/react-icons";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -12,6 +13,9 @@ const decadeOf = (year: number) => Math.floor(year / 10) * 10;
 /** Haut de la pile estompé par le fondu (.volume-cards, app/globals.css), en pixels : un volume n'y
  * compte pas comme visible. */
 const FADE = 40;
+
+/** Part de la pile que fait défiler une flèche : les derniers volumes vus restent visibles. */
+const STEP = 0.8;
 
 /** Les décennies, puis la pile des volumes. `focus` : le volume ouvert ; `open` : ouvre un autre
  * volume. */
@@ -42,10 +46,9 @@ export function VolumePile({
     const card = cards().find((c) => decadeOf(Number(c.dataset.year)) === d);
     if (card) pile.current?.scrollTo({ top: card.offsetTop - FADE, behavior: "smooth" });
   };
-  // d'un peu moins d'un écran : les derniers volumes vus restent visibles
   const step = (sign: 1 | -1) => {
     const box = pile.current;
-    box?.scrollBy({ top: sign * box.clientHeight * 0.8, behavior: "smooth" });
+    box?.scrollBy({ top: sign * box.clientHeight * STEP, behavior: "smooth" });
   };
   // la décennie du premier volume visible
   const onScroll = () => {

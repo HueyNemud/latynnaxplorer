@@ -1,4 +1,6 @@
 // Poignée de la Liste (docs/DESIGN.md, « Habillage »), entre la bande et la colonne du temps.
+// Faite main : les bibliothèques de panneaux séparent deux blocs voisins, alors que cette frontière
+// traverse chaque ligne de la Liste (une grille texte | piste).
 
 /** Place de la poignée : en rem depuis le bord droit de la Liste, au milieu, ou par défaut. */
 export type GripPlace = number | "half" | null;

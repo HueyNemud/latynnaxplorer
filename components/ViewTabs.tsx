@@ -1,5 +1,6 @@
-// Onglets des vues (docs/DESIGN.md), au bord droit de la page : la vue active au vermillon ; Page et
-// Map, pas encore faites, désactivées.
+// Onglets des vues (docs/DESIGN.md), au bord droit de la page : la vue active au vermillon ; Page
+// et Map, pas encore faites, désactivées. Des boutons natifs : les onglets de Radix (Tabs, TabNav,
+// SegmentedControl) sont dessinés en ligne, pas en colonne au bord de la page.
 
 import { FileIcon, ListBulletIcon, SewingPinIcon } from "@radix-ui/react-icons";
 
