@@ -1,8 +1,8 @@
 "use client";
 
 // Facettes de structure (docs/composants/facettes.md) : la pile des volumes (components/VolumePile.tsx),
-// puis Sections ; règles des cases dans lib/facets/selection.ts. Les cases cochées sont l'état de ce composant, lu une fois
-// depuis l'URL, que l'URL suit ; elles appartiennent au formulaire de la recherche (attribut
+// puis Sections ; règles des cases dans lib/facets/selection.ts. Les cases cochées sont l'état de ce composant, que
+// l'URL suit ; relu dans l'URL quand elle change sans elles (retour arrière) ; elles appartiennent au formulaire de la recherche (attribut
 // `form`). Aucune case cochée ne filtre rien : tout le volume. Le volume au focus est celui de la
 // requête ; cliquer un autre signet ouvre ce volume : la page (components/Explorer.tsx) le charge,
 // puis remonte les facettes.
@@ -48,8 +48,8 @@ interface FacetsProps {
 }
 
 /**
- * Les cases cochées ne sont lues dans la requête qu'une fois : une requête qui n'en diffère que
- * par ses rubriques (l'URL qui suit les cases), aux mêmes décomptes, ne change rien aux facettes.
+ * Les mêmes facettes : même volume, mêmes rubriques cochées, même recherche, mêmes décomptes (la
+ * requête et les rubriques sont des objets neufs à chaque sélection).
  */
 function sameFacets(a: FacetsProps, b: FacetsProps): boolean {
   return (
@@ -57,6 +57,7 @@ function sameFacets(a: FacetsProps, b: FacetsProps): boolean {
     a.focus === b.focus &&
     a.ready === b.ready &&
     sameSearch(a.query, b.query) &&
+    a.query.subtree?.join() === b.query.subtree?.join() &&
     a.sections.length === b.sections.length &&
     a.sections.every((s, i) => s.id === b.sections[i]?.id && s.entries === b.sections[i]?.entries)
   );
@@ -70,7 +71,7 @@ export const Facets = memo(function Facets({
   ready,
 }: FacetsProps) {
   const tree = useMemo(() => sectionTree(sections), [sections]);
-  // les rubriques cochées, lues une fois depuis l'URL
+  // les rubriques cochées, d'abord celles de l'URL
   const [checked, setChecked] = useState(() => checkedOf(tree, query.subtree ?? []));
   // à l'arrivée, le chemin des rubriques cochées est déplié
   const [open] = useState(() => pathTo(tree, checked));
@@ -80,6 +81,13 @@ export const Facets = memo(function Facets({
   const [computing, startTransition] = useTransition();
   const [waiting, setWaiting] = useState(false);
   const loading = waiting || computing;
+  // l'URL a changé de rubriques : le plus souvent elle suit les cases, déjà à jour ; sinon (retour
+  // arrière) les cases la suivent, sauf si un clic plus récent attend d'être appliqué
+  const [subtree, setSubtree] = useState(query.subtree);
+  if (query.subtree !== subtree) {
+    setSubtree(query.subtree);
+    if (!waiting) setChecked(checkedOf(tree, query.subtree ?? []));
+  }
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const select = (next: Set<string>) => {

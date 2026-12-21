@@ -160,8 +160,8 @@ de revenir.
   décennies et flèches seulement quand elles servent.
 - Une rubrique cochée prend tout son sous-arbre ; « A sauf B » ne
   s'exprime pas en union de sous-arbres.
-- Chaque case s'applique aussitôt ; l'URL suit les cases sans les
-  synchroniser.
+- Chaque case s'applique aussitôt ; l'URL suit les cases ; un retour
+  arrière les y relit.
 - Cliquer le signet d'un volume l'ouvre, sans rien cocher ; un bouton
   Clear décoche tout. Pas de bouton All : tout cocher revient à ne rien
   cocher.
