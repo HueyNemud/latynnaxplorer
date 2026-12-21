@@ -12,7 +12,7 @@ const lines = (text: string) => text.split("\r\n");
 describe("selectionCsv", () => {
   it("une ligne par nœud, dans l'ordre de lecture, une colonne par niveau de rubrique", () => {
     expect(lines(csv({ subtree: [T1] }))).toEqual([
-      "﻿volume,id,kind,parent_id,reading_order,section_1,section_2,text,subject,description,address,pages",
+      "\uFEFFvolume,id,kind,parent_id,reading_order,section_1,section_2,text,subject,description,address,pages",
       `TEST,${T1},section,,0,,,PARTIE.,,,,1`,
       `TEST,${E3},entry,${T1},1,PARTIE.,,Durand.,,,,`,
       `TEST,${T2},section,${T1},2,PARTIE.,,RUBRIQUE.,,,,1`,
@@ -29,7 +29,7 @@ describe("selectionCsv", () => {
 
   it("sélection vide : l'en-tête seul", () => {
     expect(csv({ text: "introuvable" })).toBe(
-      "﻿volume,id,kind,parent_id,reading_order,text,subject,description,address,pages\r\n",
+      "\uFEFFvolume,id,kind,parent_id,reading_order,text,subject,description,address,pages\r\n",
     );
   });
 

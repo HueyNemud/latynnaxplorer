@@ -7,6 +7,9 @@ import { type LoadedVolume, pathOf } from "../query/volume.ts";
 /** Séparateur de plusieurs valeurs dans une case : empans de même libellé, pages. */
 const MANY = " | ";
 
+/** Marque d'ordre des octets, en tête du fichier. */
+const BOM = "\uFEFF";
+
 /**
  * Les nœuds sélectionnés, en CSV (RFC 4180, fins de ligne CRLF), précédé d'un BOM pour que les
  * tableurs le lisent en UTF-8. Autant de colonnes `section_<n>` que le chemin le plus long.
@@ -50,7 +53,7 @@ export function selectionCsv(volume: LoadedVolume, selection: readonly SubgraphN
     spans(node, "ADDR"),
     [...new Set(node.anchors.map((a) => a.page))].join(MANY),
   ]);
-  return `﻿${[header, ...lines].map((line) => `${line.map(field).join(",")}\r\n`).join("")}`;
+  return `${BOM}${[header, ...lines].map((line) => `${line.map(field).join(",")}\r\n`).join("")}`;
 }
 
 /** Une case : entre guillemets, doublés, si elle contient une virgule, un guillemet ou un saut
