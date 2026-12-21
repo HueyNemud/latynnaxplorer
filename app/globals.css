@@ -980,7 +980,7 @@ details[open] > summary .chevron {
   height: 20px;
 }
 
-.view-tab:hover:not(:disabled) {
+.view-tab:hover:not(:disabled, [aria-current]) {
   background: var(--gray-2);
 }
 
