@@ -25,8 +25,9 @@ import { plainText } from "../lib/text/segments.ts";
 import { timeScale } from "../lib/timeline/scale.ts";
 import { ExportButton } from "./ExportButton.tsx";
 import { Facets } from "./Facets.tsx";
+import type { GripPlace } from "./Grip.tsx";
 import { Message, Waiting } from "./Message.tsx";
-import { type GripPlace, NodeList } from "./NodeList.tsx";
+import { NodeList } from "./NodeList.tsx";
 import { SearchForm } from "./SearchForm.tsx";
 import { Settings } from "./Settings.tsx";
 import { useDownloads } from "./useDownloads.ts";
@@ -112,7 +113,7 @@ function Volumes({ index }: { index: VolumeIndex }) {
   >();
   // éléments hors champ écartés de la sélection, sauf si le réglage les montre
   const [outOfScope, setOutOfScope] = useSetting("latynnaxplorer:out-of-scope", false);
-  // place de la poignée de la Liste, (components/NodeList.tsx) ; null : celle par défaut
+  // place de la poignée de la Liste (components/Grip.tsx) ; null : celle par défaut
   // (app/globals.css). La barre en a besoin aussi, pour aligner la recherche sur la bande.
   const [grip, setGrip] = useSetting<GripPlace>("latynnaxplorer:grip", null);
   const result = useMemo(() => {

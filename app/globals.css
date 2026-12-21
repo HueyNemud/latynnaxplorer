@@ -376,7 +376,7 @@ details[open] > summary .chevron {
   background: linear-gradient(to right, var(--paper) var(--strip), var(--lin) 0);
 }
 
-/* Poignée (components/NodeList.tsx) : contre le bord droit de la bande, sur toute la hauteur de la
+/* Poignée (components/Grip.tsx) : contre le bord droit de la bande, sur toute la hauteur de la
    Liste ; sa languette striée reste au milieu de la vue ; au survol ou au focus, en vermillon, et un
    filet marque la frontière qu'elle déplace */
 .grip {
