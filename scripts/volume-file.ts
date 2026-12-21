@@ -63,16 +63,14 @@ export function toVolumeFile({ volume: meta, document, structure }: VolumeFiles)
   const parentOf = (parent: string) => (parent === structure.root ? null : parent);
 
   // document.json donne les pages et leurs lignes dans l'ordre de lecture du volume.
-  const lines = new Map<string, Line>();
-  const lineReadingOrder = new Map<string, number>();
+  const lines = new Map<string, Line & { order: number }>();
   for (const page of document.pages) {
     for (const line of page.lines) {
-      lines.set(line.id, { page: page.page, bbox: line.bbox_estimate });
-      lineReadingOrder.set(line.id, lineReadingOrder.size);
+      lines.set(line.id, { page: page.page, bbox: line.bbox_estimate, order: lines.size });
     }
   }
   const firstLineOrder = (id: string, refs: { line: string }[]) => {
-    const order = refs[0] && lineReadingOrder.get(refs[0].line);
+    const order = refs[0] && lines.get(refs[0].line)?.order;
     if (order === undefined)
       throw new Error(`nœud ${id} : première ligne absente de document.json`);
     return order;
