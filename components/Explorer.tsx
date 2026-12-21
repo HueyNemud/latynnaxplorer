@@ -10,12 +10,9 @@ import { Text, VisuallyHidden } from "@radix-ui/themes";
 import { useSearchParams } from "next/navigation";
 import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import { type Exploration, explore } from "../lib/query/explore.ts";
-import { indexLinks } from "../lib/query/lineage.ts";
 import { parseQuery, type Query, QueryError } from "../lib/query/query.ts";
 import { NodeNotFoundError } from "../lib/query/resolve.ts";
 import {
-  indexVolume,
-  type LinksFile,
   type LoadedVolume,
   type VolumeIndex,
   volumeName,
@@ -32,6 +29,7 @@ import { SearchForm } from "./SearchForm.tsx";
 import { Settings } from "./Settings.tsx";
 import { useDownloads } from "./useDownloads.ts";
 import { useSetting } from "./useSetting.ts";
+import { useVolumes } from "./useVolumes.ts";
 import { ViewTabs } from "./ViewTabs.tsx";
 
 /** L'index, les adresses de ses fichiers rendues absolues (relatives à la sienne). */
@@ -40,8 +38,6 @@ function absoluteIndex({ volumes, links }: VolumeIndex, url: string): VolumeInde
   const absolute = <T extends { url: string }>(f: T) => ({ ...f, url: new URL(f.url, base).href });
   return { volumes: volumes.map(absolute), links: links.map(absolute) };
 }
-
-const asLinks = (file: LinksFile) => file;
 
 /** `index` : adresse de l'index des volumes, absolue ou relative à la page. */
 export function Explorer({ index }: { index: string }) {
@@ -54,8 +50,7 @@ export function Explorer({ index }: { index: string }) {
   return <Volumes index={loaded} />;
 }
 
-/** Les fichiers dont la vue a besoin, chargés à la demande, et la requête résolue sur le volume
- * au focus. */
+/** La page, une fois l'index lu : la requête de l'URL, résolue sur le volume au focus. */
 function Volumes({ index }: { index: VolumeIndex }) {
   const { volumes } = index;
   const search = useSearchParams().toString();
@@ -77,32 +72,7 @@ function Volumes({ index }: { index: VolumeIndex }) {
     if (focused) document.title = volumeName(focused);
   }, [focused]);
 
-  // le volume au focus d'abord, pour montrer la Liste au plus tôt ; une fois là, tous les autres
-  // et les liens, pour la colonne du temps
-  const [everything, setEverything] = useState(false);
-  const volumeUrls = useMemo(
-    () => (everything ? volumes.map((v) => v.url) : focused ? [focused.url] : []),
-    [everything, volumes, focused],
-  );
-  const { files: loaded, failed } = useDownloads(volumeUrls, indexVolume);
-  const linkUrls = useMemo(
-    () => (everything ? index.links.map((l) => l.url) : []),
-    [everything, index],
-  );
-  const { files: linkFiles } = useDownloads(linkUrls, asLinks);
-  const volume = focused && loaded.get(focused.url);
-  if (volume && !everything) setEverything(true);
-  // tous les volumes et leurs liens indexés, une fois tous arrivés (un échec : pas de lignées)
-  const all = useMemo(
-    () =>
-      volumes.every((v) => loaded.has(v.url)) && index.links.every((l) => linkFiles.has(l.url))
-        ? {
-            volumes: new Map(volumes.map((v) => [v.id, loaded.get(v.url) as LoadedVolume])),
-            links: indexLinks(index.links.map((l) => linkFiles.get(l.url) as LinksFile)),
-          }
-        : undefined,
-    [volumes, loaded, index, linkFiles],
-  );
+  const { volume, failed, lineages } = useVolumes(index, focused);
   // l'échelle du temps : les dates de tous les volumes de l'index, connues d'emblée
   const x = useMemo(() => timeScale(volumes.map(volumeYear)), [volumes]);
 
@@ -136,7 +106,7 @@ function Volumes({ index }: { index: VolumeIndex }) {
   if (query === "bad-request") return <Message>Invalid query.</Message>;
   if (focused === undefined) return <Message>No volume has this identifier.</Message>;
   // seul le volume au focus est indispensable : sans un autre, il ne manque que les lignées
-  if (failed.has(focused.url)) return <Message>The volume could not be loaded.</Message>;
+  if (failed) return <Message>The volume could not be loaded.</Message>;
   if (shown === undefined) return <Waiting />;
   if (shown === "not-found") return <Message>No node has this identifier.</Message>;
 
@@ -188,7 +158,7 @@ function Volumes({ index }: { index: VolumeIndex }) {
             volume={shown.volume}
             search={shown.query}
             x={x}
-            lineages={all}
+            lineages={lineages}
             grip={grip}
             onGrip={setGrip}
           />
