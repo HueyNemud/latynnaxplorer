@@ -104,9 +104,12 @@ ol {
   list-style: none;
 }
 
-/* les boutons, la police de la page (ceux de Radix ont déjà la leur) */
-button {
+/* nos boutons : la police de la page, sans le cadre ni le fond du navigateur (ceux de Radix,
+   .rt-reset, ont leur propre remise à zéro) ; :where, pour céder à toute classe */
+:where(button:not(.rt-reset)) {
+  border: 0;
   font-family: inherit;
+  background: none;
 }
 
 /* tout <summary> est une ligne dessinée par le site, sans le triangle du navigateur */
@@ -240,6 +243,24 @@ summary::-webkit-details-marker {
 
 details[open] > summary .chevron {
   transform: rotate(90deg);
+}
+
+/* Signet d'un volume, onglet d'une vue : le papier, qu'un filet et une ombre légère détachent du
+   lin ; celui qui est ouvert, plein de vermillon */
+.volume-card,
+.view-tab {
+  color: var(--gray-12);
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 1px var(--black-a4),
+    0 1px 2px var(--black-a3);
+}
+
+.volume-card[aria-current],
+.view-tab[aria-current] {
+  color: var(--red-contrast);
+  background: var(--red-9);
+  box-shadow: none;
 }
 
 /* ── Barre (components/Explorer.tsx) ── */
@@ -723,8 +744,6 @@ details[open] > summary .chevron {
   flex-direction: column;
   align-items: center;
   padding: 0;
-  border: 0;
-  background: none;
   font-size: var(--font-size-2);
   font-variant-numeric: tabular-nums;
   color: var(--black-a9);
@@ -766,8 +785,6 @@ details[open] > summary .chevron {
   display: grid;
   place-items: center;
   height: 1.5rem;
-  border: 0;
-  background: none;
   color: var(--black-a9);
 }
 
@@ -795,8 +812,7 @@ details[open] > summary .chevron {
   );
 }
 
-/* Signet : le papier, coins gauches arrondis, un filet et une ombre légère qui le détachent du
-   lin ; sa droite passe sous le liseré. Au survol, il s'avance vers la gauche, sa droite ne
+/* Signet : coins gauches arrondis ; sa droite passe sous le liseré. Au survol, il s'avance vers la gauche, sa droite ne
    bouge pas. */
 .volume-card {
   position: relative;
@@ -804,17 +820,11 @@ details[open] > summary .chevron {
   height: 3.1rem;
   margin-right: var(--edge);
   padding: 0 0 0 1.4rem;
-  border: 0;
   border-radius: var(--tab-r) 0 0 var(--tab-r);
   font-size: 1.125rem;
   font-weight: 500;
   line-height: 1;
   text-align: left;
-  color: var(--gray-12);
-  background: var(--paper);
-  box-shadow:
-    inset 0 0 0 1px var(--black-a4),
-    0 1px 2px var(--black-a3);
   transition: margin-left 0.15s;
 }
 
@@ -828,9 +838,6 @@ details[open] > summary .chevron {
   z-index: 1;
   height: 3.9rem;
   margin: 0 0 0 -0.6rem;
-  color: #fff;
-  background: var(--red-9);
-  box-shadow: none;
 }
 
 .volume-card[aria-current]::before,
@@ -964,14 +971,8 @@ details[open] > summary .chevron {
   height: 4.25rem;
   margin-right: -0.75rem;
   padding-right: 0.75rem;
-  border: 0;
   border-radius: var(--radius-4);
   font-size: var(--font-size-2);
-  color: var(--gray-12);
-  background: var(--paper);
-  box-shadow:
-    inset 0 0 0 1px var(--black-a4),
-    0 1px 2px var(--black-a3);
 }
 
 .view-tab svg {
@@ -981,12 +982,6 @@ details[open] > summary .chevron {
 
 .view-tab:hover:not(:disabled) {
   background: var(--gray-2);
-}
-
-.view-tab[aria-current] {
-  color: #fff;
-  background: var(--red-9);
-  box-shadow: none;
 }
 
 .view-tab:disabled {
