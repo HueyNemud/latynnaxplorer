@@ -42,7 +42,7 @@ dépendances, choix discutables).
 | 26, habillage | #45 | page à l'encre, bande de papier, Alegreya, barre en verre ; volumes en signets, Sections ; colonne du temps en marge avec poignée ; une seule couleur de sélection |
 | 27, sections et vues | #46 | Sections et la bande en une fenêtre, volume ouvert en onglet ; pile en carrousel et décennies ; onglets des vues ; barre en thème sombre, loupe et zones dans le champ ; papier et or |
 | 28, gamme lin | #47 | style clair : page de lin, papier crème, vermillon pour la sélection, lignées brun-gris ; barre et signets sur le papier ; zones sarcelle, vert, prune |
-| Audit du code | à venir | trois bugs corrigés (volume en échec, cases au retour arrière, onglet survolé), code et CSS factorisés, choix faits main justifiés |
+| Audit du code | #48 | trois bugs corrigés (volume en échec, cases au retour arrière, onglet survolé), code et CSS factorisés, choix faits main justifiés |
 
 ## Prochain : sprint 29, collection (`feat/collection`)
 
