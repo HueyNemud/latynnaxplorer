@@ -5,10 +5,9 @@
 // l'ajoute à <dossier>/index.json.
 
 import { readFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename } from "node:path";
 import { parse } from "csv-parse/sync";
-import type { VolumeFile, VolumeIndex } from "../lib/query/volume.ts";
-import { exportFile, OUT, readJson } from "./index-file.ts";
+import { exportedVolume, exportFile, OUT } from "./index-file.ts";
 import { type Pair, toLinksFile, withLinks } from "./links-file.ts";
 
 const SUFFIX = ".splink.csv";
@@ -19,17 +18,8 @@ if (!csv?.endsWith(SUFFIX))
 const [leftId, rightId] = basename(csv, SUFFIX).split("__");
 if (!leftId || !rightId) throw new Error(`${csv} : nom attendu <A>__<B>${SUFFIX}`);
 
-const index: VolumeIndex = readJson(join(out, "index.json"));
-
-/** Le fichier d'un volume exporté dans le dossier. */
-const volumeFile = (id: string): VolumeFile => {
-  const entry = index.volumes.find((v) => v.id === id);
-  if (!entry) throw new Error(`${id} n'est pas dans l'index de ${out} : l'exporter d'abord`);
-  return readJson(join(out, entry.url));
-};
-
 const pairs: Pair[] = parse(readFileSync(csv), { columns: true });
-const file = toLinksFile(volumeFile(leftId), volumeFile(rightId), pairs);
+const file = toLinksFile(exportedVolume(out, leftId), exportedVolume(out, rightId), pairs);
 const url = `${leftId}__${rightId}.links.json`;
 exportFile(
   out,

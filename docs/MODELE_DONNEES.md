@@ -88,7 +88,7 @@ Choix à garder en tête :
 - pas de page ni de taille d'image : un numéro de page du PDF suffit, la
   taille viendra du serveur IIIF ;
 - un empan n'a pas d'identifiant : il se désigne par son nœud et son rang
-  dans le texte (point d'accroche du géocodage, plus tard).
+  dans le texte (point d'accroche des adresses géocodées).
 
 ## 3. Les fichiers
 
@@ -107,8 +107,14 @@ attendant sa jointure (`<A>__<B>.splink.join.csv`, demandée à soduco :
 `docs/demandes/soduco_jointure_splink.md`) ; seuls les uuid sont repris,
 présents dans les deux.
 
+`scripts/export-locations.ts <volume>.locations.geojson [dossier]` lit les
+adresses géocodées par soduco (`soduco locate`,
+`../latynnaextract/annuaires/<volume>/`), les valide contre leur schéma,
+vérifie que chacune est, au même texte, une adresse du volume exporté,
+écrit `<volume>.locations.json` et l'ajoute à `index.json`.
+
 **L'index** liste les volumes dans l'ordre des dates, puis les fichiers de
-liens ; `url` est relative à l'index ou absolue :
+liens et de positions (un volume non géocodé n'en a pas) ; `url` est relative à l'index ou absolue :
 
 ```json
 { "volumes": [
@@ -116,7 +122,10 @@ liens ; `url` est relative à l'index ou absolue :
       "url": "1807_AD75-PER292.json" } ],
   "links": [
     { "left": "1807_AD75-PER292", "right": "1808_AD75-PER292",
-      "url": "1807_AD75-PER292__1808_AD75-PER292.links.json" } ] }
+      "url": "1807_AD75-PER292__1808_AD75-PER292.links.json" } ],
+  "locations": [
+    { "volume": "1807_AD75-PER292",
+      "url": "1807_AD75-PER292.locations.json" } ] }
 ```
 
 **Le fichier de liens** d'une paire de volumes donne ses liens, uuid de
@@ -127,6 +136,24 @@ gauche puis de droite, dans l'ordre de lecture du volume de gauche :
   "links": [ [ "94314853-0eff-5081-a0ed-da8768ec40b2",
                "6f27e297-15ef-5ea4-a370-b183e9e8d256" ] ] }
 ```
+
+**Le fichier de positions** d'un volume donne ses adresses lues par le
+géocodeur, dans l'ordre du document. Une adresse est désignée par son
+entrée (`entry`) et le rang de son empan parmi ceux de l'entrée, à partir
+de 0 (`span`) ; un empan peut en contenir plusieurs. Elle a un point
+(longitude, latitude, WGS84) et la taille de l'endroit (`scale` :
+`building`, `vicinity`, `street`, `area`), ou la raison de son absence
+(`unplaced` : `ambiguous`, `unknown`, `outside`, `no_address`) :
+
+```json
+{ "volume": "1807_AD75-PER292",
+  "locations": [
+    { "entry": "94314853-0eff-5081-a0ed-da8768ec40b2", "span": 1,
+      "point": [ 2.325715, 48.868429 ], "scale": "vicinity" } ] }
+```
+
+1807 : 20 156 adresses, dont 18 040 placées ; 17 879 entrées sur 20 709
+ont au moins un point. 2,1 Mo, 0,6 Mo compressés en gzip.
 
 **Le fichier d'un volume** donne ses métadonnées et ses nœuds dans l'ordre
 de lecture ; il omet ce qui se déduit : l'ordre de lecture (le rang dans la
@@ -168,8 +195,6 @@ sélection est son rendu : la Liste la montre par tranches
 
 ## Plus tard
 
-- **Géocodage** : un résultat par empan ADDR (nœud et rang), géométrie,
-  score, méthode ; critère par secteur de la carte. À trancher : point
-  seul ou géométrie de voie pour les adresses sans numéro (1 130 en 1807).
+- **Espace** : critère par secteur de la carte.
 - **Liens** : leur certitude, quand la jointure de soduco la donnera ;
   liens entre rubriques (`docs/IDEES.md`).

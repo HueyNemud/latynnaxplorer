@@ -57,7 +57,7 @@ describe("withLinks", () => {
   it("ajoute les liens d'une paire, ou les remplace, dans l'ordre des volumes de gauche", () => {
     const v = (id: string) => ({ id, title: null, temporalStart: `${id}-01-01`, url: "" });
     const l = (a: string, b: string) => ({ left: a, right: b, url: `${a}__${b}.links.json` });
-    const empty = { volumes: [v("1806"), v("1807"), v("1808")], links: [] };
+    const empty = { volumes: [v("1806"), v("1807"), v("1808")], links: [], locations: [] };
     const index = withLinks(withLinks(empty, l("1807", "1808")), l("1806", "1807"));
     expect(index.links.map((x) => x.left)).toEqual(["1806", "1807"]);
     const replaced = withLinks(index, { ...l("1807", "1808"), url: "autre.json" });

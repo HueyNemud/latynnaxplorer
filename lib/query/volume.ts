@@ -4,7 +4,17 @@
 
 import { fold } from "./fold.ts";
 import type { Zone } from "./query.ts";
-import type { Anchor, NodeKind, Span, SpanRange, SubgraphNode, Volume } from "./types.ts";
+import type {
+  Anchor,
+  LocationScale,
+  LonLat,
+  NodeKind,
+  Span,
+  SpanRange,
+  SubgraphNode,
+  UnplacedReason,
+  Volume,
+} from "./types.ts";
 
 /** Index des volumes : leurs métadonnées et celles de leurs liens, et l'adresse des fichiers. */
 export interface VolumeIndex {
@@ -12,6 +22,8 @@ export interface VolumeIndex {
   volumes: IndexedVolume[];
   /** dans l'ordre des volumes de gauche */
   links: IndexedLinks[];
+  /** dans l'ordre des volumes ; un volume non géocodé n'y est pas */
+  locations: IndexedLocations[];
 }
 
 export interface IndexedVolume extends Volume {
@@ -35,6 +47,27 @@ export interface LinksFile {
   /** uuid de l'entrée de gauche puis de celle de droite, dans l'ordre de lecture de gauche */
   links: [string, string][];
 }
+
+/** Les adresses géocodées d'un volume, dans l'index. */
+export interface IndexedLocations {
+  volume: string;
+  /** adresse du fichier de positions, absolue ou relative à celle de l'index */
+  url: string;
+}
+
+/** Fichier de positions d'un volume (écrit par scripts/export-locations.ts). */
+export interface LocationsFile {
+  volume: string;
+  /** dans l'ordre du document ; un empan peut contenir plusieurs adresses */
+  locations: FileLocation[];
+}
+
+/** Une adresse lue par le géocodeur de soduco : son entrée, le rang de son empan parmi ceux de
+ * l'entrée, et son point, ou pourquoi elle n'en a pas. */
+export type FileLocation = { entry: string; span: number } & (
+  | { point: LonLat; scale: LocationScale }
+  | { unplaced: UnplacedReason }
+);
 
 /** Année d'un volume : celle où il commence. */
 export function volumeYear(volume: Volume): number {

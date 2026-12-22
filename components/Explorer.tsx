@@ -32,10 +32,14 @@ import { useVolumes } from "./useVolumes.ts";
 import { ViewTabs } from "./ViewTabs.tsx";
 
 /** L'index, les adresses de ses fichiers rendues absolues (relatives à la sienne). */
-function absoluteIndex({ volumes, links }: VolumeIndex, url: string): VolumeIndex {
+function absoluteIndex(index: VolumeIndex, url: string): VolumeIndex {
   const base = new URL(url, window.location.href);
   const absolute = <T extends { url: string }>(f: T) => ({ ...f, url: new URL(f.url, base).href });
-  return { volumes: volumes.map(absolute), links: links.map(absolute) };
+  return {
+    volumes: index.volumes.map(absolute),
+    links: index.links.map(absolute),
+    locations: index.locations.map(absolute),
+  };
 }
 
 /** `index` : adresse de l'index des volumes, absolue ou relative à la page. */

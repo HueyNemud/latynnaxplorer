@@ -26,6 +26,17 @@ export interface Anchor {
   y1: number;
 }
 
+/** Longitude et latitude, en degrés WGS84. */
+export type LonLat = [number, number];
+
+/** Taille de l'endroit où une adresse est placée : la maison, ses abords, une portion de voie, ou
+ * une zone sans voie connue. */
+export type LocationScale = "building" | "vicinity" | "street" | "area";
+
+/** Pourquoi une adresse n'est pas placée : plusieurs endroits possibles, aucun connu, hors de
+ * Paris, ou rien d'une adresse dans le texte. */
+export type UnplacedReason = "ambiguous" | "unknown" | "outside" | "no_address";
+
 export interface SubgraphNode {
   id: string;
   kind: NodeKind;

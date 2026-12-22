@@ -45,6 +45,9 @@ de revenir.
   l'appariement `splink` de soduco en attendant sa jointure ; lignées
   calculées dans le navigateur. Tous les liens sont montrés, sans
   distinction de certitude.
+- Géocodage fait par soduco (`soduco locate`) : un fichier de positions par
+  volume, à part car seule la carte le lit ; une adresse sans point garde
+  la raison de son absence.
 - Rien ne suppose qu'une rubrique soit d'un seul tenant tant que soduco ne
   le garantit pas.
 

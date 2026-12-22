@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "volume:export": "node scripts/export-volume.ts",
-    "links:export": "node scripts/export-links.ts"
+    "links:export": "node scripts/export-links.ts",
+    "locations:export": "node scripts/export-locations.ts"
   },
   "commitlint": {
     "extends": [
