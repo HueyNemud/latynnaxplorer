@@ -339,6 +339,16 @@ details[open] > summary .chevron {
   background: var(--paper);
 }
 
+/* ── Vue Carte (components/MapView.tsx) : à la place de la bande et de la colonne du temps, sur le
+   papier que laisse voir le plan pâli ── */
+.map {
+  height: 100%;
+  margin-left: var(--facets);
+  border-radius: var(--radius-4) var(--radius-4) 0 0;
+  font-family: inherit;
+  background: var(--paper);
+}
+
 /* ── Vue Liste (components/NodeList.tsx, docs/composants/noeud-liste.md) ── */
 
 /* La bande : le texte sur le papier, qui flotte sur le lin ; la colonne du temps à sa droite,

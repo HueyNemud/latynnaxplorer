@@ -7,9 +7,9 @@
 
 import { Text, VisuallyHidden } from "@radix-ui/themes";
 import { useSearchParams } from "next/navigation";
-import { type CSSProperties, useEffect, useMemo, useState } from "react";
+import { type CSSProperties, lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { type Exploration, explore } from "../lib/query/explore.ts";
-import { parseQuery, type Query, QueryError } from "../lib/query/query.ts";
+import { parseQuery, parseView, type Query, QueryError } from "../lib/query/query.ts";
 import { NodeNotFoundError } from "../lib/query/resolve.ts";
 import {
   type LoadedVolume,
@@ -42,6 +42,9 @@ function absoluteIndex(index: VolumeIndex, url: string): VolumeIndex {
   };
 }
 
+// la vue Carte et MapLibre, téléchargés à la première ouverture de la carte
+const MapView = lazy(() => import("./MapView.tsx").then((m) => ({ default: m.MapView })));
+
 /** `index` : adresse de l'index des volumes, absolue ou relative à la page. */
 export function Explorer({ index }: { index: string }) {
   const urls = useMemo(() => [index], [index]);
@@ -56,7 +59,9 @@ export function Explorer({ index }: { index: string }) {
 /** La page, une fois l'index lu : la requête de l'URL, résolue sur le volume au focus. */
 function Volumes({ index }: { index: VolumeIndex }) {
   const { volumes } = index;
-  const search = useSearchParams().toString();
+  const params = useSearchParams();
+  const view = parseView(params);
+  const search = params.toString();
   const query = useMemo(() => {
     try {
       return parseQuery(new URLSearchParams(search));
@@ -155,7 +160,11 @@ function Volumes({ index }: { index: VolumeIndex }) {
         </div>
       </div>
       <div className="view" onScroll={(event) => markReading(event.currentTarget)}>
-        {selection.length === 0 ? (
+        {view === "map" ? (
+          <Suspense fallback={<Waiting />}>
+            <MapView />
+          </Suspense>
+        ) : selection.length === 0 ? (
           <Message>No match</Message>
         ) : (
           <NodeList
@@ -170,7 +179,7 @@ function Volumes({ index }: { index: VolumeIndex }) {
         )}
       </div>
       {/* au bord droit, les onglets des vues */}
-      <ViewTabs />
+      <ViewTabs active={view} />
     </div>
   );
 }

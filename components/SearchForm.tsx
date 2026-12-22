@@ -6,8 +6,8 @@ import { Cross2Icon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { Box, Button, Flex, IconButton, TextField } from "@radix-ui/themes";
 import { useState } from "react";
 import { flushSync } from "react-dom";
-import { parseQuery, type Query, queryUrl, ZONES, type Zone } from "../lib/query/query.ts";
-import { pushQuery } from "./navigation.ts";
+import { parseQuery, type Query, ZONES, type Zone } from "../lib/query/query.ts";
+import { pushQuery, urlOf } from "./navigation.ts";
 
 /** Identifiant du formulaire de la requête, auquel les cases des facettes se rattachent. */
 export const QUERY_FORM = "query";
@@ -62,7 +62,7 @@ export function SearchForm({ query }: { query: Query }) {
                   <TextField.Slot side="right">
                     <IconButton asChild size="1" variant="ghost" color="gray">
                       <a
-                        href={queryUrl(cleared)}
+                        href={urlOf(cleared)}
                         title="Clear search"
                         aria-label="Clear search"
                         onClick={(event) => {

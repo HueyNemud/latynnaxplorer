@@ -111,8 +111,9 @@ de revenir.
   l'état d'un bouton dit par sa variante (zone
   enfoncée : `soft` ; relâchée : `outline`). La loupe est le bouton Search,
   soudée au début du champ ; les zones sont dans le champ.
-- Onglets des vues dès maintenant, au bord droit ; Page et Map désactivés
-  jusqu'à leur sprint.
+- Onglets des vues au bord droit ; Page désactivé jusqu'à son sprint. La vue
+  est dans l'URL (`view=map` ; la Liste, par défaut, n'y est pas écrite),
+  mais pas dans la requête : en changer garde la sélection.
 - Une seule navigation : seules les facettes et la recherche changent la
   sélection. Pas de `nuqs`.
 - Script assumé : sans lui, rien ne s'affiche.
@@ -154,6 +155,19 @@ de revenir.
   qui défile, l'année du volume au focus à gauche), il cachait une partie
   des lignées et captait les gestes du navigateur, pour 6 ans qui tiennent
   déjà (`docs/IDEES.md`).
+
+## Vue Carte (`components/MapView.tsx`)
+
+- MapLibre GL JS (BSD-3), téléchargé à la première ouverture de la carte,
+  plutôt que Leaflet : dessin par la carte graphique, tuiles vectorielles
+  lues sans extension (un serveur Martin viendra).
+- Fond : le plan de Verniquet (1785-1791) de l'Apur, pâli sur le papier.
+  Écartés : Vasserot (sans noms de rues), Picquet (trop chargé sous des
+  points). Ses tuiles sont en Lambert-93, que MapLibre ne lit pas : chaque
+  image est demandée au service d'export de l'Apur, qui la reprojette. Le
+  premier appel peut prendre 5 s, le temps que ce service se réveille.
+- Cadrage d'arrivée fixe, tout Paris, quelle que soit la sélection : deux
+  cartes se comparent. Il n'est pas dans l'URL.
 
 ## Facettes (`docs/composants/facettes.md`)
 

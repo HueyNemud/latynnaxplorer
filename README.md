@@ -41,6 +41,7 @@ La requête est dans l'URL (`docs/SCENARIOS.md`) :
 - `?text=<texte>` garde les nœuds qui contiennent le texte, sans tenir
   compte des accents ni de la casse ; `&in=subj` (répétable : `subj`,
   `desc`, `addr`, `other`) le cherche seulement dans ces zones ;
+- `&view=map` montre la sélection sur la carte plutôt qu'en liste ;
 - les critères se combinent ; sans critère, tout le volume est
   sélectionné.
 
