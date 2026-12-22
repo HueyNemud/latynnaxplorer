@@ -51,6 +51,21 @@ signet Collection dans la pile des volumes, qu'on ouvre comme un
 volume ; on y glisse une ligne de la Liste (ou bouton « Pin » de la
 fiche). La Liste et l'export montrent alors la collection.
 
+## Sprint 30, vue Carte (`feat/carte`)
+
+Voir comment la sélection se répartit dans Paris, sur le plan Verniquet de
+l'APUR, avec MapLibre. 1807 d'abord, seul volume géocodé.
+
+1. Données : export des positions (fait).
+2. Fond : MapLibre, onglet Map, `view=map`, plan Verniquet.
+3. Points : un cercle par position, d'aire proportionnelle au nombre
+   d'entrées ; plein (maison, abords) ou vide (rue, quartier).
+4. Détail : décompte des entrées non placées ; un clic sur un cercle liste
+   ses entrées.
+
+Hors du sprint : critère par secteur, coordonnées dans l'export CSV,
+déménagements, choix du fond, tuiles vectorielles (serveur Martin).
+
 ## Ensuite
 
 - Sprint 23, facettes (`feat/facettes`) :
@@ -63,6 +78,8 @@ fiche). La Liste et l'export montrent alors la collection.
 
 À transmettre par l'utilisateur ; rien n'est contourné ici.
 
+- `docs/demandes/soduco_geocodage.md` : géocoder les trois autres volumes,
+  pour la carte.
 - `docs/demandes/soduco_intitules_titres.md` : deux intitulés de titres
   gardent des marques Markdown (`##` au milieu, `\` final).
 - `docs/demandes/soduco_jointure_splink.md` : la jointure des
@@ -74,7 +91,7 @@ fiche). La Liste et l'export montrent alors la collection.
 
 ## Plus tard (non planifié)
 
-Vues Page (IIIF) et Carte, avec leurs critères (page, zone) ; critère de
-période posé sur la colonne du temps ; géocodage ; « suivre » ; autres annuaires ;
+Vue Page (IIIF) ; critères par page et par secteur de la carte ; critère de
+période posé sur la colonne du temps ; « suivre » ; autres annuaires ;
 deux vues côte à côte. Pistes détaillées dans `docs/IDEES.md`. Chacun aura
 son sprint, proposé le moment venu.
