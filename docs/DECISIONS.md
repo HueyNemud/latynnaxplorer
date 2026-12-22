@@ -161,16 +161,14 @@ de revenir.
 - MapLibre GL JS (BSD-3), téléchargé à la première ouverture de la carte,
   plutôt que Leaflet : dessin par la carte graphique, tuiles vectorielles
   lues sans extension (un serveur Martin viendra).
-- Fond : le plan de Verniquet (1785-1791) de l'Apur, pâli sur le papier.
-  Écartés : Vasserot (sans noms de rues), Picquet (trop chargé sous des
-  points). Ses tuiles sont en Lambert-93, que MapLibre ne lit pas : chaque
-  image est demandée au service d'export de l'Apur, qui la reprojette. Le
-  premier appel peut prendre 5 s, le temps que ce service se réveille.
+- Pas de fond de plan jusqu'au serveur Martin. Écartés en attendant : les
+  plans anciens de l'Apur, aux tuiles en Lambert-93, que MapLibre ne lit
+  pas, et au service de reprojection peu fiable.
 - Un cercle par endroit, d'aire proportionnelle à son nombre d'entrées ;
   plein à la maison ou à ses abords, un anneau au milieu d'une rue ou d'une
-  zone. Pas de regroupement automatique, qui inventerait des zones. La
-  taille d'une entrée dépend du nombre d'endroits montrés : les aires se
-  comparent dans une carte, pas d'une carte à l'autre.
+  zone. Une seule échelle, quels que soient la sélection et le zoom : la
+  légende est fixe et les cartes se comparent. Pas de regroupement
+  automatique, qui inventerait des zones.
 - Cadrage d'arrivée fixe, tout Paris, quelle que soit la sélection : deux
   cartes se comparent. Il n'est pas dans l'URL.
 

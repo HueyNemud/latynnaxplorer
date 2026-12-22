@@ -13,6 +13,10 @@ export interface Place {
   entries: string[];
 }
 
+/** Rayon du cercle d'un endroit, en pixels : son aire est proportionnelle au nombre d'entrées.
+ * Une seule échelle, quels que soient la sélection et le zoom : la légende ne change pas. */
+export const radiusOf = (entries: number) => 3 * Math.sqrt(entries);
+
 /**
  * Les endroits d'une sélection. Une entrée à plusieurs adresses est à plusieurs endroits, mais une
  * seule fois au même. Au même point, les adresses précises et les autres font deux endroits : le
