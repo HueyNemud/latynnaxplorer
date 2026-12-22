@@ -153,6 +153,45 @@ export function fixture() {
   };
 }
 
+/** Adresses géocodées du volume TEST : l'empan ADDR de E1, lu comme deux adresses, la première
+ * placée, la seconde ambiguë. */
+export function fixtureLocations() {
+  const { coordinates: _, provenance, ...head } = header;
+  const feature = (rank: number, point: number[] | null) => ({
+    type: "Feature",
+    id: `30000000-0000-0000-0000-000000000002/${rank}`,
+    geometry: point && { type: "Point", coordinates: point },
+    properties: {
+      span: "30000000-0000-0000-0000-000000000002",
+      entry: E1,
+      rank,
+      text: "rue de la Paix, 12.",
+      read: null,
+      status: point ? "placed" : "ambiguous",
+      scale: point ? "building" : null,
+      extent: point ? 20 : null,
+      probability: point ? 0.99 : null,
+      street: null,
+      number: null,
+      number_surveyed: null,
+      streets: [],
+      landmarks: [],
+      alerts: [],
+    },
+  });
+  return {
+    type: "FeatureCollection",
+    schema: "numrev-locations/1",
+    ...head,
+    date: 1807,
+    provenance: {
+      ...provenance,
+      latynnalocate: { commit: "", uncommitted_changes: false, fingerprint: "0".repeat(64) },
+    },
+    features: [feature(1, [2.331, 48.869]), feature(2, null)],
+  };
+}
+
 /** Le fichier du volume TEST, tel que l'export l'écrit. */
 export function fixtureFile(): VolumeFile {
   return toVolumeFile(validateVolume(fixture()));

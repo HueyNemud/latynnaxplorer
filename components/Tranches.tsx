@@ -17,7 +17,7 @@ export function useTranches(items: readonly unknown[]): { count: number; more: (
 
 /**
  * Fin d'une vue incomplète : appelle `onVisible` quand elle est à moins d'un écran du bas de la
- * zone qui défile (`.view`, components/Explorer.tsx). Une instance par tranche (clé), dont
+ * zone qui défile (`.view`, components/Explorer.tsx, ou le panneau de la carte). Une instance par tranche (clé), dont
  * l'observation commence par l'état présent : la tranche suivante suit si la fin reste proche.
  */
 export function More({ onVisible }: { onVisible: () => void }) {
@@ -29,7 +29,7 @@ export function More({ onVisible }: { onVisible: () => void }) {
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) onVisible();
       },
-      { root: end.closest(".view"), rootMargin: "0px 0px 100% 0px" },
+      { root: end.closest(".map-panel, .view"), rootMargin: "0px 0px 100% 0px" },
     );
     observer.observe(end);
     return () => observer.disconnect();

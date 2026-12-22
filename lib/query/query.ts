@@ -81,7 +81,19 @@ export function serializeQuery(query: Query): URLSearchParams {
   return params;
 }
 
-/** Adresse de la requête, relative à la page. */
-export function queryUrl(query: Query): string {
-  return `?${serializeQuery(query)}`;
+/** Vue où la sélection est montrée (docs/DESIGN.md) : hors de la requête, qu'elle ne change pas,
+ * mais dans l'URL, pour partager une carte. */
+export type View = "list" | "map";
+
+/** Lit la vue dans les paramètres d'une URL : la Liste, sauf `view=map`. */
+export function parseView(params: URLSearchParams): View {
+  return params.get("view") === "map" ? "map" : "list";
+}
+
+/** Adresse de la requête dans une vue, relative à la page ; la Liste, par défaut, n'y est pas
+ * écrite. */
+export function queryUrl(query: Query, view: View): string {
+  const params = serializeQuery(query);
+  if (view !== "list") params.set("view", view);
+  return `?${params}`;
 }

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { parseQuery, type Query, QueryError, queryUrl, serializeQuery } from "./query.ts";
+import {
+  parseQuery,
+  parseView,
+  type Query,
+  QueryError,
+  queryUrl,
+  serializeQuery,
+} from "./query.ts";
 
 const ID = "10000000-0000-0000-0000-000000000002";
 const ID2 = "20000000-0000-0000-0000-00000000000a";
@@ -111,7 +118,19 @@ describe("serializeQuery", () => {
 
 describe("queryUrl", () => {
   it("donne une adresse relative à la page", () => {
-    expect(queryUrl({ subtree: [ID], text: "paix" })).toBe(`?subtree=${ID}&text=paix`);
-    expect(queryUrl({})).toBe("?");
+    expect(queryUrl({ subtree: [ID], text: "paix" }, "list")).toBe(`?subtree=${ID}&text=paix`);
+    expect(queryUrl({}, "list")).toBe("?");
+  });
+
+  it("porte la vue, relue à l'identique, à côté de la requête", () => {
+    const url = queryUrl({ text: "paix" }, "map");
+    expect(url).toBe("?text=paix&view=map");
+    expect(parseView(new URLSearchParams(url))).toBe("map");
+    expect(parseQuery(new URLSearchParams(url))).toEqual({ text: "paix" });
+  });
+
+  it("montre la Liste sans vue, ou avec une vue inconnue", () => {
+    expect(parseView(new URLSearchParams(""))).toBe("list");
+    expect(parseView(new URLSearchParams("view=page"))).toBe("list");
   });
 });

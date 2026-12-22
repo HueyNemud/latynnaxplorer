@@ -7,10 +7,11 @@
 
 import { Text, VisuallyHidden } from "@radix-ui/themes";
 import { useSearchParams } from "next/navigation";
-import { type CSSProperties, useEffect, useMemo, useState } from "react";
+import { type CSSProperties, lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { type Exploration, explore } from "../lib/query/explore.ts";
-import { parseQuery, type Query, QueryError } from "../lib/query/query.ts";
+import { parseQuery, parseView, type Query, QueryError, type Search } from "../lib/query/query.ts";
 import { NodeNotFoundError } from "../lib/query/resolve.ts";
+import type { SubgraphNode } from "../lib/query/types.ts";
 import {
   type LoadedVolume,
   type VolumeIndex,
@@ -28,15 +29,22 @@ import { SearchForm } from "./SearchForm.tsx";
 import { Settings } from "./Settings.tsx";
 import { useDownloads } from "./useDownloads.ts";
 import { useSetting } from "./useSetting.ts";
-import { useVolumes } from "./useVolumes.ts";
+import { useLocations, useVolumes } from "./useVolumes.ts";
 import { ViewTabs } from "./ViewTabs.tsx";
 
 /** L'index, les adresses de ses fichiers rendues absolues (relatives à la sienne). */
-function absoluteIndex({ volumes, links }: VolumeIndex, url: string): VolumeIndex {
+function absoluteIndex(index: VolumeIndex, url: string): VolumeIndex {
   const base = new URL(url, window.location.href);
   const absolute = <T extends { url: string }>(f: T) => ({ ...f, url: new URL(f.url, base).href });
-  return { volumes: volumes.map(absolute), links: links.map(absolute) };
+  return {
+    volumes: index.volumes.map(absolute),
+    links: index.links.map(absolute),
+    locations: index.locations.map(absolute),
+  };
 }
+
+// la vue Carte et MapLibre, téléchargés à la première ouverture de la carte
+const MapView = lazy(() => import("./MapView.tsx").then((m) => ({ default: m.MapView })));
 
 /** `index` : adresse de l'index des volumes, absolue ou relative à la page. */
 export function Explorer({ index }: { index: string }) {
@@ -52,7 +60,9 @@ export function Explorer({ index }: { index: string }) {
 /** La page, une fois l'index lu : la requête de l'URL, résolue sur le volume au focus. */
 function Volumes({ index }: { index: VolumeIndex }) {
   const { volumes } = index;
-  const search = useSearchParams().toString();
+  const params = useSearchParams();
+  const view = parseView(params);
+  const search = params.toString();
   const query = useMemo(() => {
     try {
       return parseQuery(new URLSearchParams(search));
@@ -103,6 +113,8 @@ function Volumes({ index }: { index: VolumeIndex }) {
   // état ajusté pendant le rendu (react.dev, « You Might Not Need an Effect ») : pas d'image où
   // l'ancien résultat passerait pour le nouveau
   if (result !== undefined && result !== shown) setShown(result);
+  const located = shown === undefined || shown === "not-found" ? undefined : shown.volume.meta.id;
+  const locations = useLocations(index, located, view === "map");
 
   if (query === "bad-request") return <Message>Invalid query.</Message>;
   if (focused === undefined) return <Message>No volume has this identifier.</Message>;
@@ -151,7 +163,14 @@ function Volumes({ index }: { index: VolumeIndex }) {
         </div>
       </div>
       <div className="view" onScroll={(event) => markReading(event.currentTarget)}>
-        {selection.length === 0 ? (
+        {view === "map" ? (
+          <MapPane
+            selection={selection}
+            volume={shown.volume}
+            search={shown.query}
+            locations={locations}
+          />
+        ) : selection.length === 0 ? (
           <Message>No match</Message>
         ) : (
           <NodeList
@@ -166,8 +185,28 @@ function Volumes({ index }: { index: VolumeIndex }) {
         )}
       </div>
       {/* au bord droit, les onglets des vues */}
-      <ViewTabs />
+      <ViewTabs active={view} />
     </div>
+  );
+}
+
+/** La vue Carte, ou pourquoi elle ne peut rien montrer. */
+function MapPane({
+  locations,
+  ...shown
+}: {
+  selection: readonly SubgraphNode[];
+  volume: LoadedVolume;
+  search: Search;
+  locations: ReturnType<typeof useLocations>;
+}) {
+  if (locations === "none")
+    return <Message>The addresses of this volume are not on the map yet.</Message>;
+  if (locations === "failed") return <Message>The addresses could not be loaded.</Message>;
+  return (
+    <Suspense fallback={<Waiting />}>
+      <MapView {...shown} locations={locations} />
+    </Suspense>
   );
 }
 

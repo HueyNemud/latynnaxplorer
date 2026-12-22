@@ -8,6 +8,7 @@ import {
   indexVolume,
   type LinksFile,
   type LoadedVolume,
+  type LocationsFile,
   type VolumeIndex,
 } from "../lib/query/volume.ts";
 import type { Time } from "./Lineage.tsx";
@@ -56,4 +57,20 @@ export function useVolumes(
     [volumes, links, loaded, linkFiles],
   );
   return { volume, failed: focused !== undefined && failed.has(focused.url), lineages };
+}
+
+const asLocations = (file: LocationsFile) => file;
+
+/** Les adresses géocodées d'un volume, téléchargées quand la carte les demande (`wanted`) ;
+ * « none » : il n'est pas géocodé ; « failed » : leur téléchargement a échoué. */
+export function useLocations(
+  { locations }: VolumeIndex,
+  volume: string | undefined,
+  wanted: boolean,
+): LocationsFile | "none" | "failed" | undefined {
+  const url = locations.find((l) => l.volume === volume)?.url;
+  const urls = useMemo(() => (wanted && url !== undefined ? [url] : []), [wanted, url]);
+  const { files, failed } = useDownloads(urls, asLocations);
+  if (url === undefined) return "none";
+  return failed.has(url) ? "failed" : files.get(url);
 }

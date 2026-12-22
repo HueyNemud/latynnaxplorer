@@ -43,6 +43,7 @@ dépendances, choix discutables).
 | 27, sections et vues | #46 | Sections et la bande en une fenêtre, volume ouvert en onglet ; pile en carrousel et décennies ; onglets des vues ; barre en thème sombre, loupe et zones dans le champ ; papier et or |
 | 28, gamme lin | #47 | style clair : page de lin, papier crème, vermillon pour la sélection, lignées brun-gris ; barre et signets sur le papier ; zones sarcelle, vert, prune |
 | Audit du code | #48 | trois bugs corrigés (volume en échec, cases au retour arrière, onglet survolé), code et CSS factorisés, choix faits main justifiés |
+| 30, vue Carte | #49 | adresses géocodées de 1807 exportées ; onglet Map (`view=map`), MapLibre ; un cercle par endroit, légende fixe ; entrées d'un cercle, entrées absentes par raison |
 
 ## Prochain : sprint 29, collection (`feat/collection`)
 
@@ -63,6 +64,8 @@ fiche). La Liste et l'export montrent alors la collection.
 
 À transmettre par l'utilisateur ; rien n'est contourné ici.
 
+- `docs/demandes/soduco_geocodage.md` : géocoder les trois autres volumes,
+  pour la carte.
 - `docs/demandes/soduco_intitules_titres.md` : deux intitulés de titres
   gardent des marques Markdown (`##` au milieu, `\` final).
 - `docs/demandes/soduco_jointure_splink.md` : la jointure des
@@ -74,7 +77,8 @@ fiche). La Liste et l'export montrent alors la collection.
 
 ## Plus tard (non planifié)
 
-Vues Page (IIIF) et Carte, avec leurs critères (page, zone) ; critère de
-période posé sur la colonne du temps ; géocodage ; « suivre » ; autres annuaires ;
-deux vues côte à côte. Pistes détaillées dans `docs/IDEES.md`. Chacun aura
+Vue Page (IIIF) ; critères par page et par secteur de la carte ; fond de
+plan (serveur Martin), coordonnées dans l'export et déménagements sur la
+carte ; critère de période posé sur la colonne du temps ; « suivre » ;
+autres annuaires ; deux vues côte à côte. Pistes détaillées dans `docs/IDEES.md`. Chacun aura
 son sprint, proposé le moment venu.

@@ -41,6 +41,7 @@ La requête est dans l'URL (`docs/SCENARIOS.md`) :
 - `?text=<texte>` garde les nœuds qui contiennent le texte, sans tenir
   compte des accents ni de la casse ; `&in=subj` (répétable : `subj`,
   `desc`, `addr`, `other`) le cherche seulement dans ces zones ;
+- `&view=map` montre la sélection sur la carte plutôt qu'en liste ;
 - les critères se combinent ; sans critère, tout le volume est
   sélectionné.
 
@@ -52,6 +53,7 @@ La requête est dans l'URL (`docs/SCENARIOS.md`) :
 | `pnpm build` | site statique dans `out/` |
 | `pnpm volume:export data/<volume> [dossier]` | valide un volume et l'exporte, l'ajoute à l'index (`public/volumes` par défaut) |
 | `pnpm links:export <A>__<B>.splink.csv [dossier]` | vérifie l'appariement de deux volumes exportés, exporte leurs liens, les ajoute à l'index |
+| `pnpm locations:export <volume>.locations.geojson [dossier]` | vérifie les adresses géocodées d'un volume exporté, exporte leurs positions, les ajoute à l'index |
 | `pnpm lint` / `pnpm format` | Biome : vérifier / corriger |
 | `pnpm typecheck` | `tsc --noEmit` |
 | `pnpm test` | Vitest, sur une petite fixture (`scripts/fixture.ts`) |
@@ -69,6 +71,10 @@ Les liens entre deux volumes successifs viennent de l'appariement soduco
 `<A>__<B>.splink.csv` (`annuaires/alignments/` du projet soduco), lu sur
 place.
 
+Les positions des adresses viennent du géocodage de soduco,
+`<volume>.locations.geojson` (`soduco locate`, `annuaires/<volume>/` du
+projet soduco), lu sur place.
+
 L'export refuse un fichier non conforme à son schéma (`scripts/schemas/`),
 et un appariement dont un uuid n'est pas une entrée de son volume exporté.
 Format des fichiers exportés : `docs/MODELE_DONNEES.md`.
@@ -85,6 +91,7 @@ relancer la publication :
 ```bash
 pnpm volume:export data/1807
 pnpm links:export ../latynnaextract/annuaires/alignments/<A>__<B>.splink.csv
+pnpm locations:export ../latynnaextract/annuaires/<volume>/<volume>.locations.geojson
 gh release upload volumes public/volumes/* --clobber
 gh workflow run deploy.yml
 ```

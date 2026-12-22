@@ -45,6 +45,9 @@ de revenir.
   l'appariement `splink` de soduco en attendant sa jointure ; lignées
   calculées dans le navigateur. Tous les liens sont montrés, sans
   distinction de certitude.
+- Géocodage fait par soduco (`soduco locate`) : un fichier de positions par
+  volume, à part car seule la carte le lit ; une adresse sans point garde
+  la raison de son absence.
 - Rien ne suppose qu'une rubrique soit d'un seul tenant tant que soduco ne
   le garantit pas.
 
@@ -108,8 +111,9 @@ de revenir.
   l'état d'un bouton dit par sa variante (zone
   enfoncée : `soft` ; relâchée : `outline`). La loupe est le bouton Search,
   soudée au début du champ ; les zones sont dans le champ.
-- Onglets des vues dès maintenant, au bord droit ; Page et Map désactivés
-  jusqu'à leur sprint.
+- Onglets des vues au bord droit ; Page désactivé jusqu'à son sprint. La vue
+  est dans l'URL (`view=map` ; la Liste, par défaut, n'y est pas écrite),
+  mais pas dans la requête : en changer garde la sélection.
 - Une seule navigation : seules les facettes et la recherche changent la
   sélection. Pas de `nuqs`.
 - Script assumé : sans lui, rien ne s'affiche.
@@ -151,6 +155,25 @@ de revenir.
   qui défile, l'année du volume au focus à gauche), il cachait une partie
   des lignées et captait les gestes du navigateur, pour 6 ans qui tiennent
   déjà (`docs/IDEES.md`).
+
+## Vue Carte (`components/MapView.tsx`)
+
+- MapLibre GL JS (BSD-3), téléchargé à la première ouverture de la carte,
+  plutôt que Leaflet : dessin par la carte graphique, tuiles vectorielles
+  lues sans extension (un serveur Martin viendra).
+- Pas de fond de plan jusqu'au serveur Martin. Écartés en attendant : les
+  plans anciens de l'Apur, aux tuiles en Lambert-93, que MapLibre ne lit
+  pas, et au service de reprojection peu fiable.
+- Un cercle par endroit, d'aire proportionnelle à son nombre d'entrées ;
+  plein à la maison ou à ses abords, un anneau au milieu d'une rue ou d'une
+  zone. Une seule échelle, quels que soient la sélection et le zoom : la
+  légende est fixe et les cartes se comparent. Pas de regroupement
+  automatique, qui inventerait des zones.
+- Un clic sur un cercle ouvre un panneau de ses entrées, avec l'élément de
+  la Liste ; le cercle au focus est cerné de noir. Les entrées sans point
+  sont toujours comptées, et listées par raison dans le même panneau.
+- Cadrage d'arrivée fixe, tout Paris, quelle que soit la sélection : deux
+  cartes se comparent. Il n'est pas dans l'URL.
 
 ## Facettes (`docs/composants/facettes.md`)
 

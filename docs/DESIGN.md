@@ -75,13 +75,13 @@ indépendantes : **sélectionner** (des critères) et **afficher** (une vue).
   domaine (tracer un secteur sur la carte, une période sur la frise) ; une
   fois posé, le critère vaut pour toutes les vues.
 - Une vue montre toute la sélection, ou dit ce qu'elle ne peut pas placer
-  (« 12 nœuds sans coordonnées »).
+  (« 12 entries not on the map »).
 
 | Vue | Disposition | Arcs montrés |
 |---|---|---|
 | Liste | ordre de lecture, et le temps sur la colonne de droite | `member_of` / `child_of` (rubriques), `follows` (contiguïté), liens (lignées) |
 | Page | la page source | ordre de lecture |
-| Carte | la géographie | à définir (déménagements, par les liens temporels ?) |
+| Carte | la géographie | aucun (plus tard, les déménagements, par les liens temporels) |
 
 ## Sélection et focus
 
@@ -177,8 +177,8 @@ reste s'organise autour.
   La **poignée** déplace la seule frontière entre les deux (glisser,
   flèches ; un double-clic partage la place en deux, le suivant revient au
   défaut) ; la largeur est mémorisée dans le navigateur.
-- **Les onglets des vues**, au bord droit : la vue active au vermillon ; Page
-  et Map, désactivés jusqu'à leur sprint.
+- **Les onglets des vues**, au bord droit : la vue active au vermillon ; Page,
+  désactivé jusqu'à son sprint.
 - **Fenêtre de moins de 1 430 px** : Export réduit à ses icônes. Sous
   1 100 px, rien n'est prévu (`docs/IDEES.md`).
 
@@ -232,6 +232,26 @@ piste. Il n'y a pas de vue Frise à part.
 - **Chargement** : la Liste paraît dès le volume au focus chargé ; les
   lignées, une fois tous les volumes et leurs liens arrivés.
 
+## Carte
+
+La sélection là où sont ses adresses (`components/MapView.tsx`), sur le
+papier, sans fond de plan pour l'instant. Même cadrage d'arrivée pour toute
+sélection : tout Paris.
+
+- **Un cercle par endroit**, d'aire proportionnelle à son nombre d'entrées :
+  plein à la maison ou à ses abords (200 m au plus), un anneau quand seule
+  la rue ou la zone est connue. Une entrée à plusieurs adresses est à
+  plusieurs endroits.
+- **Une seule échelle**, quels que soient la sélection et le zoom ; la
+  légende, en bas à droite, ne change jamais.
+- **Un clic sur un cercle** le met au focus, cerné de noir, et ouvre un
+  panneau de ses entrées : l'élément de la Liste, sans piste, qui déplie sa
+  fiche. La carte glisse si le panneau cache le cercle.
+- **Les entrées absentes de la carte** sont toujours comptées, en haut à
+  gauche ; un clic les liste par raison (plusieurs endroits possibles, lieu
+  introuvable, hors de Paris, pas d'adresse).
+- **Un volume non géocodé** le dit, à la place de la carte.
+
 ## Export
 
 Toute la sélection (pas seulement ce que la vue montre, jamais le
@@ -258,7 +278,7 @@ détaillée (sa fiche). Le contenu (texte, empans) est porté par toutes.
 |---|---|---|---|
 | Liste | une ligne de texte imprimé, empans par la typographie, correspondances en vermillon pâli, sa lignée en cases sur sa piste ; une rubrique est marquée par son intitulé centré, fixé en haut | dépliée sous la ligne ; pour une entrée liée, sa lignée d'abord | maintenant |
 | Page | la boîte du nœud sur sa page (vignette) | la page, boîte surlignée | ancres présentes, images à venir (IIIF) |
-| Carte | un point | le point dans son quartier | après le géocodage |
+| Carte | un cercle par endroit, commun à ses entrées | dépliée dans le panneau du cercle | maintenant, pour les volumes géocodés |
 
 Une sélection d'un seul nœud est ce nœud dans toutes ses représentations
 disponibles, en fiche, chacune dans son contexte : pas de page « fiche » à
