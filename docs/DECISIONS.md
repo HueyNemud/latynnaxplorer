@@ -166,6 +166,11 @@ de revenir.
   points). Ses tuiles sont en Lambert-93, que MapLibre ne lit pas : chaque
   image est demandée au service d'export de l'Apur, qui la reprojette. Le
   premier appel peut prendre 5 s, le temps que ce service se réveille.
+- Un cercle par endroit, d'aire proportionnelle à son nombre d'entrées ;
+  plein à la maison ou à ses abords, un anneau au milieu d'une rue ou d'une
+  zone. Pas de regroupement automatique, qui inventerait des zones. La
+  taille d'une entrée dépend du nombre d'endroits montrés : les aires se
+  comparent dans une carte, pas d'une carte à l'autre.
 - Cadrage d'arrivée fixe, tout Paris, quelle que soit la sélection : deux
   cartes se comparent. Il n'est pas dans l'URL.
 

@@ -11,6 +11,7 @@ import { type CSSProperties, lazy, Suspense, useEffect, useMemo, useState } from
 import { type Exploration, explore } from "../lib/query/explore.ts";
 import { parseQuery, parseView, type Query, QueryError } from "../lib/query/query.ts";
 import { NodeNotFoundError } from "../lib/query/resolve.ts";
+import type { SubgraphNode } from "../lib/query/types.ts";
 import {
   type LoadedVolume,
   type VolumeIndex,
@@ -28,7 +29,7 @@ import { SearchForm } from "./SearchForm.tsx";
 import { Settings } from "./Settings.tsx";
 import { useDownloads } from "./useDownloads.ts";
 import { useSetting } from "./useSetting.ts";
-import { useVolumes } from "./useVolumes.ts";
+import { useLocations, useVolumes } from "./useVolumes.ts";
 import { ViewTabs } from "./ViewTabs.tsx";
 
 /** L'index, les adresses de ses fichiers rendues absolues (relatives à la sienne). */
@@ -112,6 +113,8 @@ function Volumes({ index }: { index: VolumeIndex }) {
   // état ajusté pendant le rendu (react.dev, « You Might Not Need an Effect ») : pas d'image où
   // l'ancien résultat passerait pour le nouveau
   if (result !== undefined && result !== shown) setShown(result);
+  const located = shown === undefined || shown === "not-found" ? undefined : shown.volume.meta.id;
+  const locations = useLocations(index, located, view === "map");
 
   if (query === "bad-request") return <Message>Invalid query.</Message>;
   if (focused === undefined) return <Message>No volume has this identifier.</Message>;
@@ -161,9 +164,7 @@ function Volumes({ index }: { index: VolumeIndex }) {
       </div>
       <div className="view" onScroll={(event) => markReading(event.currentTarget)}>
         {view === "map" ? (
-          <Suspense fallback={<Waiting />}>
-            <MapView />
-          </Suspense>
+          <MapPane selection={selection} locations={locations} />
         ) : selection.length === 0 ? (
           <Message>No match</Message>
         ) : (
@@ -181,6 +182,24 @@ function Volumes({ index }: { index: VolumeIndex }) {
       {/* au bord droit, les onglets des vues */}
       <ViewTabs active={view} />
     </div>
+  );
+}
+
+/** La vue Carte, ou pourquoi elle ne peut rien montrer. */
+function MapPane({
+  selection,
+  locations,
+}: {
+  selection: readonly SubgraphNode[];
+  locations: ReturnType<typeof useLocations>;
+}) {
+  if (locations === "none")
+    return <Message>The addresses of this volume are not on the map yet.</Message>;
+  if (locations === "failed") return <Message>The addresses could not be loaded.</Message>;
+  return (
+    <Suspense fallback={<Waiting />}>
+      <MapView selection={selection} locations={locations} />
+    </Suspense>
   );
 }
 

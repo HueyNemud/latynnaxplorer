@@ -59,7 +59,7 @@ l'APUR, avec MapLibre. 1807 d'abord, seul volume géocodé.
 1. Données : export des positions (fait).
 2. Fond : MapLibre, onglet Map, `view=map`, plan Verniquet (fait).
 3. Points : un cercle par position, d'aire proportionnelle au nombre
-   d'entrées ; plein (maison, abords) ou vide (rue, quartier).
+   d'entrées ; plein (maison, abords) ou vide (rue, quartier) (fait).
 4. Détail : décompte des entrées non placées ; un clic sur un cercle liste
    ses entrées.
 
