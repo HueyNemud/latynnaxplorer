@@ -768,6 +768,7 @@ details[open] > summary .chevron {
 }
 
 .map-panel {
+  z-index: 3; /* devant l'échelle et les boutons de MapLibre (2) */
   box-sizing: border-box;
   width: min(28rem, 60%);
   max-height: calc(100% - 2 * var(--space-3));
@@ -791,7 +792,7 @@ details[open] > summary .chevron {
 }
 
 /* les lignes de la Liste, sans piste, et leurs fiches à la même marge que le texte */
-.map-panel .line {
+.map-panel .row {
   grid-template-columns: minmax(0, 1fr);
 }
 

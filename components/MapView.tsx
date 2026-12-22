@@ -75,6 +75,12 @@ function geojson(places: readonly Place[], focus?: Place): Parameters<GeoJSONSou
 /** Tolérance d'un clic autour d'un petit cercle, en pixels. */
 const NEAR = 4;
 
+/** Écart gardé entre le panneau et le cercle au focus, en pixels. */
+const CLEAR = 40;
+
+const panelOf = (canvas: HTMLElement | null) =>
+  canvas?.parentElement?.querySelector<HTMLElement>(".map-panel");
+
 /** Rang de l'endroit sous le pointeur : le cercle du dessus, sinon un cercle tout proche. */
 function placeAt(map: MapLibre, { point: { x, y } }: MapMouseEvent): number | undefined {
   const layers = ["places"];
@@ -143,6 +149,14 @@ export function MapView({
   useEffect(() => {
     ready?.getSource<GeoJSONSource>("places")?.setData(geojson(places, focus));
   }, [ready, places, focus]);
+  // le cercle au focus sous son propre panneau : la carte glisse, juste assez pour le dégager
+  useEffect(() => {
+    const panel = panelOf(container.current);
+    if (!ready || !focus || !panel) return;
+    const { x, y } = ready.project(focus.point);
+    const hidden = panel.offsetLeft + panel.offsetWidth + CLEAR - x;
+    if (hidden > 0 && y < panel.offsetTop + panel.offsetHeight + CLEAR) ready.panBy([-hidden, 0]);
+  }, [ready, focus]);
   useEffect(() => {
     if (!ready) return;
     const click = (event: MapMouseEvent) => setOpened(places[placeAt(ready, event) ?? -1]);
