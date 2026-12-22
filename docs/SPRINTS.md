@@ -43,6 +43,7 @@ dépendances, choix discutables).
 | 27, sections et vues | #46 | Sections et la bande en une fenêtre, volume ouvert en onglet ; pile en carrousel et décennies ; onglets des vues ; barre en thème sombre, loupe et zones dans le champ ; papier et or |
 | 28, gamme lin | #47 | style clair : page de lin, papier crème, vermillon pour la sélection, lignées brun-gris ; barre et signets sur le papier ; zones sarcelle, vert, prune |
 | Audit du code | #48 | trois bugs corrigés (volume en échec, cases au retour arrière, onglet survolé), code et CSS factorisés, choix faits main justifiés |
+| 30, vue Carte | #PR | adresses géocodées de 1807 exportées ; onglet Map (`view=map`), MapLibre ; un cercle par endroit, légende fixe ; entrées d'un cercle, entrées absentes par raison |
 
 ## Prochain : sprint 29, collection (`feat/collection`)
 
@@ -50,21 +51,6 @@ Des entrées retenues à la main, de tous les volumes, dans l'URL ; un
 signet Collection dans la pile des volumes, qu'on ouvre comme un
 volume ; on y glisse une ligne de la Liste (ou bouton « Pin » de la
 fiche). La Liste et l'export montrent alors la collection.
-
-## Sprint 30, vue Carte (`feat/carte`)
-
-Voir comment la sélection se répartit dans Paris, avec MapLibre, sans fond
-de plan. 1807 d'abord, seul volume géocodé.
-
-1. Données : export des positions (fait).
-2. Carte : MapLibre, onglet Map, `view=map` (fait).
-3. Points : un cercle par position, d'aire proportionnelle au nombre
-   d'entrées ; plein (maison, abords) ou vide (rue, quartier) ; légende fixe (fait).
-4. Détail : décompte des entrées non placées ; un clic sur un cercle liste
-   ses entrées (fait).
-
-Hors du sprint : critère par secteur, coordonnées dans l'export CSV,
-déménagements, fond de plan (tuiles vectorielles d'un serveur Martin).
 
 ## Ensuite
 
@@ -91,7 +77,8 @@ déménagements, fond de plan (tuiles vectorielles d'un serveur Martin).
 
 ## Plus tard (non planifié)
 
-Vue Page (IIIF) ; critères par page et par secteur de la carte ; critère de
-période posé sur la colonne du temps ; « suivre » ; autres annuaires ;
-deux vues côte à côte. Pistes détaillées dans `docs/IDEES.md`. Chacun aura
+Vue Page (IIIF) ; critères par page et par secteur de la carte ; fond de
+plan (serveur Martin), coordonnées dans l'export et déménagements sur la
+carte ; critère de période posé sur la colonne du temps ; « suivre » ;
+autres annuaires ; deux vues côte à côte. Pistes détaillées dans `docs/IDEES.md`. Chacun aura
 son sprint, proposé le moment venu.
