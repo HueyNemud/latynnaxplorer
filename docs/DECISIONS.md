@@ -169,6 +169,9 @@ de revenir.
   zone. Une seule échelle, quels que soient la sélection et le zoom : la
   légende est fixe et les cartes se comparent. Pas de regroupement
   automatique, qui inventerait des zones.
+- Un clic sur un cercle ouvre un panneau de ses entrées, avec l'élément de
+  la Liste ; le cercle au focus est cerné de noir. Les entrées sans point
+  sont toujours comptées, et listées par raison dans le même panneau.
 - Cadrage d'arrivée fixe, tout Paris, quelle que soit la sélection : deux
   cartes se comparent. Il n'est pas dans l'URL.
 

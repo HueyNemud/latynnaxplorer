@@ -6,17 +6,21 @@ import {
   type GeoJSONSource,
   type LngLatBoundsLike,
   Map as MapLibre,
+  type MapMouseEvent,
   NavigationControl,
   ScaleControl,
   type StyleSpecification,
   setWorkerUrl,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { Button } from "@radix-ui/themes";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { type Place, placesOf, radiusOf } from "../lib/map/places.ts";
+import { type Place, placesOf, radiusOf, unplacedOf } from "../lib/map/places.ts";
+import type { Search } from "../lib/query/query.ts";
 import type { SubgraphNode } from "../lib/query/types.ts";
-import type { LocationsFile } from "../lib/query/volume.ts";
+import type { LoadedVolume, LocationsFile } from "../lib/query/volume.ts";
 import { MapLegend } from "./MapLegend.tsx";
+import { entriesLabel, PlacePanel, UnplacedPanel } from "./MapPanel.tsx";
 
 // le worker de MapLibre, servi avec le site : MapLibre ne sait pas le retrouver dans un paquet
 setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
@@ -43,31 +47,60 @@ const style = (selected: string): StyleSpecification => ({
         "circle-radius": ["get", "radius"],
         "circle-color": selected,
         "circle-opacity": ["case", ["get", "precise"], 0.6, 0.1],
-        "circle-stroke-color": selected,
-        "circle-stroke-width": ["case", ["get", "precise"], 0, 1],
+        // au focus (le cercle dont le panneau montre les entrées) : cerné de noir
+        "circle-stroke-color": ["case", ["get", "focus"], "black", selected],
+        "circle-stroke-width": ["case", ["get", "focus"], 2, ["get", "precise"], 0, 1],
       },
     },
   ],
 });
 
-/** Les endroits en GeoJSON, pour MapLibre. */
-function geojson(places: readonly Place[]): Parameters<GeoJSONSource["setData"]>[0] {
+/** Les endroits en GeoJSON, pour MapLibre ; `index` : leur rang ; `focus` : celui au focus. */
+function geojson(places: readonly Place[], focus?: Place): Parameters<GeoJSONSource["setData"]>[0] {
   return {
     type: "FeatureCollection",
-    features: places.map(({ point, precise, entries }) => ({
+    features: places.map((place, index) => ({
       type: "Feature",
-      geometry: { type: "Point", coordinates: point },
-      properties: { precise, radius: radiusOf(entries.length) },
+      geometry: { type: "Point", coordinates: place.point },
+      properties: {
+        index,
+        precise: place.precise,
+        focus: place === focus,
+        radius: radiusOf(place.entries.length),
+      },
     })),
   };
 }
 
-/** `locations` : absentes tant qu'elles se téléchargent. */
+/** Tolérance d'un clic autour d'un petit cercle, en pixels. */
+const NEAR = 4;
+
+/** Rang de l'endroit sous le pointeur : le cercle du dessus, sinon un cercle tout proche. */
+function placeAt(map: MapLibre, { point: { x, y } }: MapMouseEvent): number | undefined {
+  const layers = ["places"];
+  const [hit] = map.queryRenderedFeatures([x, y], { layers });
+  const [near] = hit
+    ? [hit]
+    : map.queryRenderedFeatures(
+        [
+          [x - NEAR, y - NEAR],
+          [x + NEAR, y + NEAR],
+        ],
+        { layers },
+      );
+  return near?.properties.index;
+}
+
+/** `volume`, `search` : pour montrer les entrées comme la Liste ; `locations` : absentes tant qu'elles se téléchargent. */
 export function MapView({
   selection,
+  volume,
+  search,
   locations,
 }: {
   selection: readonly SubgraphNode[];
+  volume: LoadedVolume;
+  search: Search;
   locations: LocationsFile | undefined;
 }) {
   const container = useRef<HTMLDivElement>(null);
@@ -77,6 +110,15 @@ export function MapView({
     () => (locations ? placesOf(selection, locations) : []),
     [selection, locations],
   );
+  const unplaced = useMemo(
+    () => (locations ? unplacedOf(selection, locations) : []),
+    [selection, locations],
+  );
+  const missing = unplaced.reduce((n, { entries }) => n + entries.length, 0);
+  // ce que montre le panneau ; un endroit d'une autre sélection n'est plus sur la carte
+  const [opened, setOpened] = useState<Place | "unplaced">();
+  const focus = opened !== "unplaced" && opened && places.includes(opened) ? opened : undefined;
+  const close = () => setOpened(undefined);
   useEffect(() => {
     if (!container.current) return;
     const map = new MapLibre({
@@ -99,13 +141,49 @@ export function MapView({
     return () => map.remove();
   }, []);
   useEffect(() => {
-    ready?.getSource<GeoJSONSource>("places")?.setData(geojson(places));
+    ready?.getSource<GeoJSONSource>("places")?.setData(geojson(places, focus));
+  }, [ready, places, focus]);
+  useEffect(() => {
+    if (!ready) return;
+    const click = (event: MapMouseEvent) => setOpened(places[placeAt(ready, event) ?? -1]);
+    const move = (event: MapMouseEvent) => {
+      ready.getCanvas().style.cursor = placeAt(ready, event) === undefined ? "" : "pointer";
+    };
+    ready.on("click", click);
+    ready.on("mousemove", move);
+    return () => {
+      ready.off("click", click);
+      ready.off("mousemove", move);
+    };
   }, [ready, places]);
   return (
     <section className="map" aria-label="Map">
       {/* à MapLibre seul : React n'y écrit rien */}
       <div className="map-canvas" ref={container} />
       <MapLegend />
+      {missing > 0 && (
+        <Button
+          className="map-missing"
+          variant="surface"
+          color="gray"
+          onClick={() => setOpened("unplaced")}
+        >
+          {entriesLabel(missing)} not on the map
+        </Button>
+      )}
+      {focus && (
+        // clé : un panneau neuf à chaque endroit, défilé en haut
+        <PlacePanel
+          key={places.indexOf(focus)}
+          entries={focus.entries}
+          volume={volume}
+          search={search}
+          onClose={close}
+        />
+      )}
+      {opened === "unplaced" && missing > 0 && (
+        <UnplacedPanel unplaced={unplaced} volume={volume} search={search} onClose={close} />
+      )}
     </section>
   );
 }

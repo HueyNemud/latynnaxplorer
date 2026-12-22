@@ -9,7 +9,7 @@ import { Text, VisuallyHidden } from "@radix-ui/themes";
 import { useSearchParams } from "next/navigation";
 import { type CSSProperties, lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { type Exploration, explore } from "../lib/query/explore.ts";
-import { parseQuery, parseView, type Query, QueryError } from "../lib/query/query.ts";
+import { parseQuery, parseView, type Query, QueryError, type Search } from "../lib/query/query.ts";
 import { NodeNotFoundError } from "../lib/query/resolve.ts";
 import type { SubgraphNode } from "../lib/query/types.ts";
 import {
@@ -164,7 +164,12 @@ function Volumes({ index }: { index: VolumeIndex }) {
       </div>
       <div className="view" onScroll={(event) => markReading(event.currentTarget)}>
         {view === "map" ? (
-          <MapPane selection={selection} locations={locations} />
+          <MapPane
+            selection={selection}
+            volume={shown.volume}
+            search={shown.query}
+            locations={locations}
+          />
         ) : selection.length === 0 ? (
           <Message>No match</Message>
         ) : (
@@ -187,10 +192,12 @@ function Volumes({ index }: { index: VolumeIndex }) {
 
 /** La vue Carte, ou pourquoi elle ne peut rien montrer. */
 function MapPane({
-  selection,
   locations,
+  ...shown
 }: {
   selection: readonly SubgraphNode[];
+  volume: LoadedVolume;
+  search: Search;
   locations: ReturnType<typeof useLocations>;
 }) {
   if (locations === "none")
@@ -198,7 +205,7 @@ function MapPane({
   if (locations === "failed") return <Message>The addresses could not be loaded.</Message>;
   return (
     <Suspense fallback={<Waiting />}>
-      <MapView selection={selection} locations={locations} />
+      <MapView {...shown} locations={locations} />
     </Suspense>
   );
 }

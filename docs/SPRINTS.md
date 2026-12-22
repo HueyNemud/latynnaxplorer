@@ -61,7 +61,7 @@ de plan. 1807 d'abord, seul volume géocodé.
 3. Points : un cercle par position, d'aire proportionnelle au nombre
    d'entrées ; plein (maison, abords) ou vide (rue, quartier) ; légende fixe (fait).
 4. Détail : décompte des entrées non placées ; un clic sur un cercle liste
-   ses entrées.
+   ses entrées (fait).
 
 Hors du sprint : critère par secteur, coordonnées dans l'export CSV,
 déménagements, fond de plan (tuiles vectorielles d'un serveur Martin).
