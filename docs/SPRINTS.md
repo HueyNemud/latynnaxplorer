@@ -43,7 +43,7 @@ dépendances, choix discutables).
 | 27, sections et vues | #46 | Sections et la bande en une fenêtre, volume ouvert en onglet ; pile en carrousel et décennies ; onglets des vues ; barre en thème sombre, loupe et zones dans le champ ; papier et or |
 | 28, gamme lin | #47 | style clair : page de lin, papier crème, vermillon pour la sélection, lignées brun-gris ; barre et signets sur le papier ; zones sarcelle, vert, prune |
 | Audit du code | #48 | trois bugs corrigés (volume en échec, cases au retour arrière, onglet survolé), code et CSS factorisés, choix faits main justifiés |
-| 30, vue Carte | #PR | adresses géocodées de 1807 exportées ; onglet Map (`view=map`), MapLibre ; un cercle par endroit, légende fixe ; entrées d'un cercle, entrées absentes par raison |
+| 30, vue Carte | #49 | adresses géocodées de 1807 exportées ; onglet Map (`view=map`), MapLibre ; un cercle par endroit, légende fixe ; entrées d'un cercle, entrées absentes par raison |
 
 ## Prochain : sprint 29, collection (`feat/collection`)
 
