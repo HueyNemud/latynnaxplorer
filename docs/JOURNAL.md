@@ -30,6 +30,9 @@ Ce qui a été fait, en bref, le plus récent en haut ; le détail est dans
   vue ; le placer hors du texte coupé. Pas d'élément interactif dans un
   `<summary>` (Biome le croit statique : exception justifiée pour y
   suivre le survol).
+- **MapLibre** : sans WebGL2 (Firefox sans affichage, par exemple), il lève
+  une erreur qui vide la page : la vue le vérifie avant. Son worker se
+  déclare par `setWorkerUrl`, son paquet ne le retrouvant pas seul.
 - **Boutons** : un `<button>` à nous ne prend pas la police de la page
   (`font-family: inherit` dans la base) ; ceux de Radix ont la leur.
 - **CSS** : `calc()` refuse un `0` sans unité dans une somme ; épaisseurs en
@@ -76,6 +79,15 @@ Ce qui a été fait, en bref, le plus récent en haut ; le détail est dans
 - **Refactor CSS** : capturer chaque état (survol, ouvert, fixé, vide…) du
   build d'avant, puis comparer au pixel près après ; deux passages sur le
   même build disent d'abord si la comparaison est fiable.
+
+## 2026-12-22 — Sprint 30 : vue Carte
+
+- Adresses géocodées par soduco exportées (`locations:export`), un fichier
+  par volume ; 1807 seulement : 18 040 adresses placées sur 20 156.
+- Onglet Map (`view=map`), MapLibre à la demande ; un cercle par endroit,
+  légende fixe, panneau des entrées, entrées absentes par raison.
+- Fond de plan de l'Apur essayé puis retiré ; il viendra d'un serveur
+  Martin.
 
 ## 2026-12-21 — Audit du code
 

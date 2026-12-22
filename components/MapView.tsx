@@ -21,6 +21,7 @@ import type { SubgraphNode } from "../lib/query/types.ts";
 import type { LoadedVolume, LocationsFile } from "../lib/query/volume.ts";
 import { MapLegend } from "./MapLegend.tsx";
 import { entriesLabel, PlacePanel, UnplacedPanel } from "./MapPanel.tsx";
+import { Message } from "./Message.tsx";
 
 // le worker de MapLibre, servi avec le site : MapLibre ne sait pas le retrouver dans un paquet
 setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
@@ -98,7 +99,7 @@ function placeAt(map: MapLibre, { point: { x, y } }: MapMouseEvent): number | un
 }
 
 /** `volume`, `search` : pour montrer les entrées comme la Liste ; `locations` : absentes tant qu'elles se téléchargent. */
-export function MapView({
+function PlacesMap({
   selection,
   volume,
   search,
@@ -201,3 +202,10 @@ export function MapView({
     </section>
   );
 }
+
+/** MapLibre dessine avec WebGL2 ; sans lui, il lève une erreur qui viderait toute la page. */
+const drawable = document.createElement("canvas").getContext("webgl2") !== null;
+
+export const MapView = drawable
+  ? PlacesMap
+  : () => <Message>The map needs WebGL2, which this browser does not provide.</Message>;
